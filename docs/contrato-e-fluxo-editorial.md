@@ -1,0 +1,27 @@
+# Contrato oficial e fluxo editorial
+
+## Revisão incorporada
+
+O núcleo vem do commit `b6020645d944047829c8f04c8f45bf6b5e5da891` da Casa da Platina. O commit de aceitação `5f0dadfa59b96d3f913b4fd8957d8e8e031ace1d` altera apenas documentação. A verificação editorial da cobertura por plataforma já está em `b602064`. A cópia preserva os caminhos e o conteúdo dos blobs oficiais de `src/contrato-dos-guias/`, `src/midias-dos-guias-oficiais.ts` e `src/validacao-do-guia-online.ts`. [Manual de integração](https://github.com/kawan-bastos/casa-da-platina/blob/5f0dadfa59b96d3f913b4fd8957d8e8e031ace1d/docs/integracao-com-o-studio.md) · [Aceitação](https://github.com/kawan-bastos/casa-da-platina/blob/5f0dadfa59b96d3f913b4fd8957d8e8e031ace1d/docs/aceitacao-integracao-studio.md)
+
+## Fluxo no Studio
+
+1. Crie o projeto ou selecione a fonte editorial com `ficha` ou o pacote publicado no esquema 2. Ao importar, o Studio guarda a identidade e a revisão do pacote. O nome do arquivo editorial pode sugerir o ID para a seleção posterior.
+2. Adicione a entrada individual ou selecione o jogo em um catálogo de esquema 1. Título, estimativas, plataformas, coleção e destaque vêm da entrada bruta. Se o catálogo anunciar um mapa, importe o arquivo correspondente. Guia e mapa possuem revisões independentes.
+3. Edite os campos iniciais e salve o projeto mesmo se houver pendências. O Studio conserva a revisão importada para comparação. Os IDs publicados e as chaves Steam permanecem nos objetos originais.
+4. Confira o painel de validação. **Rascunho incompleto** indica insuficiência estrutural ou de arquivos. **Estrutura válida** indica leitura estrutural aceita com uma pendência de publicação. **Pronto para revisão editorial** indica aceitação pelas verificações automatizadas disponíveis, incluindo a comparação com a referência do projeto quando fornecida.
+5. Exporte cópias. A pasta criada para a operação contém `guia-<id>.json`, `catalogo-<id>.json` e `mapa-<id>.json`, conforme os arquivos presentes. Sem ID identificado, os nomes ficam `guia.json`, `catalogo.json` e `mapa.json`. Projetos em leitura recuperam o conteúdo em `original.json`.
+
+A exportação é deliberadamente permissiva para permitir que o autor recupere os dados de rascunho. A fonte e o pacote importado conservam sua forma original, inclusive o envelope quando presente. A projeção do catálogo serve à validação. A saída usa os objetos brutos. A operação mantém a revisão atual do conteúdo, inclusive em uma exportação sem edição.
+
+## Conferência editorial e publicação
+
+O Studio usa `lerEntradaDoCatalogo`, `validarFichaOficial` e `validarMapaOficial` para a leitura estrutural, `validarPublicacaoDeGuia` para o conjunto atual e `conferirRevisaoDeGuia` para a compatibilidade com os dados importados. O validador fornece um problema por chamada. Caminho, código e mensagem aparecem no painel. O Studio compara as versões informadas nos envelopes e aplica a regra de incremento do publicador quando o conteúdo bruto muda. Alterações restritas aos metadados do catálogo podem manter a revisão.
+
+Entregue os arquivos ao mantenedor para conferir instruções, fontes, permissões de uso e a base oficial anterior. O mantenedor incorpora a entrada ao catálogo, confirma as mídias e executa o fluxo de publicação do aplicativo principal. O publicador confere a revisão do Git, monta os envelopes para o Pages e verifica o tamanho do catálogo completo, que não está disponível para o Studio quando somente uma entrada é importada. [Contrato dos guias](https://github.com/kawan-bastos/casa-da-platina/blob/5f0dadfa59b96d3f913b4fd8957d8e8e031ace1d/docs/contrato-dos-guias.md) · [Revisar uma exportação do Studio](https://github.com/kawan-bastos/casa-da-platina/blob/5f0dadfa59b96d3f913b4fd8957d8e8e031ace1d/docs/publicar-guias-no-github-pages.md#revisar-uma-exportação-do-studio)
+
+## Verificação e atualização do contrato
+
+Por padrão, `pnpm testar:referencias` procura um checkout vizinho chamado `Casa-da-Platina`. Para apontar para outro, defina `CASA_DA_PLATINA_CHECKOUT` no shell antes de rodar a suíte. O checkout precisa conter o commit fixado. Os testes leem objetos por `git show`. A Short Hike cobre passos sem ID e chaves Steam. Elden Ring cobre edições, vínculos e cartografia em blocos.
+
+Para atualizar, revise as mudanças no contrato e nas notas de integração e escolha um único commit aprovado. Copie os caminhos oficiais dessa revisão (por exemplo, via `git archive`), atualize `revisaoDoContrato` em `src/editorial/projeto.ts` e registre a decisão neste documento. Compare todos os arquivos com os blobs do commit, execute as suítes e teste a abertura de projetos salvos pela versão anterior. Uma mudança incompatível no formato interno exige uma versão de projeto nova com migração explícita.
