@@ -1,0 +1,31 @@
+{
+  "name": "casa-da-platina-studio",
+  "version": "0.1.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "tauri dev",
+    "dev:web": "vite",
+    "verificar-tipos": "tsc --noEmit",
+    "compilar:web": "tsc --noEmit && vite build",
+    "testar": "node --test testes/projeto.test.mjs",
+    "testar:referencias": "node --test testes/referencias.test.mjs"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "typescript": "~5.9.0",
+    "vite": "^7.2.0"
+  },
+  "pnpm": { "onlyBuiltDependencies": ["esbuild"] }
+}

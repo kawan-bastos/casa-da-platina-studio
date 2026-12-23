@@ -1,0 +1,28 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Casa da Platina Studio",
+  "version": "0.1.0",
+  "identifier": "com.casadaplatina.studio",
+  "build": {
+    "beforeDevCommand": "pnpm dev:web",
+    "devUrl": "http://127.0.0.1:1431",
+    "beforeBuildCommand": "pnpm compilar:web",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{
+      "label": "principal",
+      "title": "Casa da Platina Studio",
+      "width": 1320,
+      "height": 860,
+      "minWidth": 760,
+      "minHeight": 560
+    }],
+    "security": {
+      "capabilities": ["projetos-locais"],
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'",
+      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:1431; img-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.ico"] }
+}
