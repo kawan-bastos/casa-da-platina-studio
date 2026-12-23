@@ -2,9 +2,11 @@
 
 Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa da Platina](https://github.com/kawan-bastos/casa-da-platina). O Studio é independente, gratuito, offline e licenciado sob a [GNU GPLv3](LICENSE).
 
-## Versão 0.1.0
+## Versão 0.2.0
 
-Crie um rascunho, importe fichas oficiais genéricas, adicione a entrada do catálogo e o mapa, e salve o trabalho em um projeto local. A interface permite editar nome, resumo, descrição e revisão do guia. O Studio mostra o primeiro diagnóstico do contrato e exporta cópias dos dados, inclusive de rascunhos incompletos. Arquivos de formatos legados, instaláveis e desconhecidos ficam disponíveis para consulta e exportação do original.
+Crie um rascunho, importe fichas oficiais genéricas com catálogo e mapa, ou continue de um projeto recente. O Studio salva alterações automaticamente, oferece recuperação de rascunhos, protege o fechamento e mantém um histórico local para projetos com destino. Projetos da 0.1.0 abrem no mesmo formato.
+
+O editor permite alterar nome, resumo, descrição e revisão do guia. O Studio valida os dados pelo contrato oficial e exporta cópias JSON, inclusive de rascunhos incompletos. Arquivos de formatos legados, instaláveis e desconhecidos ficam disponíveis para consulta e exportação do original.
 
 ## Executar no Windows
 
@@ -32,5 +34,6 @@ cargo test --manifest-path src-tauri/Cargo.toml --locked
 ## Documentação
 
 - [Arquitetura, formato de projeto e desenvolvimento](docs/arquitetura.md)
+- [Salvamento, recuperação, recentes, histórico e atalhos](docs/gerenciamento-de-projetos.md)
 - [Contrato oficial, validação e fluxo editorial](docs/contrato-e-fluxo-editorial.md)
-- [Roadmap e limites da 0.1.0](docs/roadmap.md)
+- [Roadmap e limites da 0.2.0](docs/roadmap.md)

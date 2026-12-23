@@ -7,13 +7,13 @@ O Studio é um aplicativo desktop independente. React, TypeScript e CSS compõem
 | Caminho | Responsabilidade |
 | --- | --- |
 | `src/interface/` | Início, formulários iniciais, seleção de catálogo, leitura de arquivos preservados e diagnósticos. |
-| `src/editorial/` | Projetos, leitura e escrita de JSON, importação, exportação e adaptação do validador. |
+| `src/editorial/` | Projetos, fila de gravação da sessão, leitura e escrita de JSON, importação, exportação e adaptação do validador. |
 | `src/contrato-dos-guias/` | Cópia do núcleo oficial, acompanhado pelos dois módulos auxiliares na raiz de `src/`. |
 | `src/nativo/` | Chamadas tipadas ao IPC do Studio. |
-| `src-tauri/` | Diálogos nativos, arquivos, configuração e permissões da janela principal. |
-| `testes/` | Testes do domínio editorial e das referências do aplicativo principal. |
+| `src-tauri/` | Diálogos nativos, gravações, armazenamento local, configuração e permissões da janela principal. |
+| `testes/` | Testes do domínio editorial, do salvamento e das referências do aplicativo principal. |
 
-O estado editorial fica em React e cada operação substitui apenas os objetos do caminho alterado. Os validadores oficiais recebem objetos em memória. Os únicos comandos de arquivo do IPC pedem a seleção da origem ou do destino em um diálogo nativo. A configuração disponibiliza quatro comandos à janela principal e mantém as permissões de plugins fora da interface web. A interface exibe conteúdo importado como texto.
+O editor entrega cada edição à sessão observada por React. A sessão guarda o conteúdo atual e os números das últimas revisões gravadas no projeto e na recuperação. Cada edição substitui apenas os objetos do caminho alterado. Os validadores oficiais recebem objetos em memória. O Rust vincula o destino de escrita à sessão após seleção em diálogo ou abertura de um projeto autorizado. Os comandos de recentes e recuperação consultam os registros do Studio. Os comandos de histórico usam o caminho registrado na sessão. Nenhum campo editorial fornece um caminho de escrita. A capability da janela principal permite somente os comandos do Studio e a inscrição nos eventos de fechamento. A interface exibe conteúdo importado como texto.
 
 ## Projeto local
 
@@ -24,11 +24,11 @@ Um arquivo UTF-8 com extensão `.platina-studio` contém JSON. `formato` é `cas
 
 Os objetos importados preservam campos desconhecidos, valores nulos, ausências, listas e números JSON acima da precisão de `Number`. Essa preservação usa `JSON.parse` com acesso ao token original e `JSON.rawJSON`, disponíveis no WebView2 atualizado. Espaçamento e escapes podem variar na serialização. [Referência de JSON.rawJSON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/rawJSON)
 
-## Gravação e limites
+## Intercâmbio e limites
 
-O Studio escreve um temporário na pasta escolhida, sincroniza os dados e publica o arquivo na mesma pasta. Uma nova gravação só substitui um destino existente do formato de projeto reconhecido. O fluxo de exportação cria uma pasta própria para cada tentativa e remove os arquivos parciais se detectar uma falha durante a escrita. Cada arquivo é aberto em modo de criação exclusiva. O código nativo verifica nomes e extensão antes de montar os caminhos de saída.
+O fluxo de exportação cria uma pasta própria para cada tentativa e remove os arquivos parciais se detectar uma falha durante a escrita. Cada arquivo exportado é aberto em modo de criação exclusiva. O código nativo verifica nomes e extensão antes de montar os caminhos de saída.
 
-Cada origem tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O salvamento atual é manual. O aviso de alterações pendentes ajuda a evitar o descarte ao fechar o projeto ou a janela. Uma interrupção do processo pode perder as alterações feitas desde o último salvamento.
+Cada origem tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.2.0 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
 
 ## Interface e contribuição
 
