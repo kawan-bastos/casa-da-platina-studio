@@ -2,5 +2,9 @@
   "identifier": "projetos-locais",
   "description": "Permite operações editoriais locais na janela principal do Studio.",
   "windows": ["principal"],
-  "permissions": ["allow-ler-arquivo", "allow-salvar-projeto", "allow-exportar-dados", "allow-marcar-pendente"]
+  "permissions": [
+    "allow-ler-arquivo", "allow-selecionar-projeto", "allow-salvar-projeto",
+    "allow-gravar-recuperacao", "allow-gerenciar", "allow-exportar-dados",
+    "allow-fechar-studio", "core:event:allow-listen", "core:event:allow-unlisten"
+  ]
 }

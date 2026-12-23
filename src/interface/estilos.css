@@ -178,6 +178,23 @@ h2 { line-height: 1.25; font-size: 1.06rem; font-weight: 670; }
 .inicio-contexto dd { margin-block: 2px 12px; color: var(--secundario); font-size: .84rem; }
 .inicio-contexto dd:last-child { margin-bottom: 0; }
 .aviso-web { margin-top: 24px; color: var(--secundario); font-size: .84rem; }
+.projetos-locais { margin-top: 27px; }
+.cabecalho-lista { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lista-projetos, .lista-historico { list-style: none; margin: 10px 0 0; padding: 0; }
+.lista-projetos li, .lista-historico li {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px 18px;
+  flex-wrap: wrap; border-bottom: 1px solid var(--linha); padding: 11px 0;
+}
+.dados-projeto { flex: 1 1 195px; min-width: 0; overflow-wrap: anywhere; }
+.dados-projeto strong { font-size: .9rem; }
+.dados-projeto small { display: block; margin-top: 4px; color: var(--secundario); }
+.dados-projeto .arquivo-indisponivel { color: var(--alerta); }
+.acoes-lista { display: flex; flex-wrap: wrap; gap: 7px; }
+.projetos-locais > .dica { margin-top: 9px; }
+.aviso-gravacao { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.aviso-gravacao p { overflow-wrap: anywhere; }
+.secoes-navegacao button { font-weight: 500; font-size: .83rem; padding-inline: 10px; }
+.lista-historico { max-height: 45vh; overflow-y: auto; }
 
 .cabecalho-projeto { border-bottom: 1px solid var(--linha); margin-bottom: 25px; padding-bottom: 23px; overflow-wrap: anywhere; }
 .cabecalho-projeto h1 { margin-top: 7px; }
@@ -226,6 +243,9 @@ textarea { resize: vertical; line-height: 1.5; }
 .somente-leitura pre { margin-top: 10px; padding: 14px; overflow: auto; max-height: 46vh; background: var(--entrada); border: 1px solid var(--borda); border-radius: 6px; }
 
 .barra-status {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
   min-height: 30px;
   border-top: 1px solid var(--linha);
   background: #111c25;
@@ -238,6 +258,8 @@ textarea { resize: vertical; line-height: 1.5; }
   font-size: .75rem;
 }
 .notificacao { position: fixed; z-index: 2; inset: auto 18px 44px auto; width: min(540px, calc(100% - 36px)); display: flex; gap: 12px; justify-content: space-between; align-items: center; background: #182a35; border: 1px solid #3d5c70; padding: 12px; border-radius: 7px; font-size: .88rem; overflow-wrap: anywhere; }
+.notificacao span { min-width: 0; }
+.notificacao button { flex-shrink: 0; }
 .notificacao-erro { border-color: #9a5559; color: var(--erro); }
 dialog { width: min(450px, calc(100% - 38px)); padding: 22px; border: 1px solid #3d5c70; border-radius: 9px; background: var(--painel); color: var(--texto); }
 dialog::backdrop { background: #070d12b3; }

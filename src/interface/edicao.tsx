@@ -1,14 +1,8 @@
 import { useDeferredValue, useMemo } from 'react';
 import { diagnosticarProjeto, type DiagnosticoDoProjeto } from '../editorial/validacao.ts';
 import { escreverJson, objeto, type ObjetoJson } from '../editorial/json.ts';
-import { identificarGuia, type Projeto, type ProjetoDeGuia, type ProjetoDeLeitura } from '../editorial/projeto.ts';
+import { identificarGuia, type ProjetoDeGuia, type ProjetoDeLeitura } from '../editorial/projeto.ts';
 import type { ProblemaDoContrato } from '../contrato-dos-guias/diagnosticos.ts';
-
-export function tituloDoProjeto(projeto: Projeto) {
-  if (projeto.tipo === 'leitura') return projeto.origem;
-  const titulo = projeto.rascunho.catalogo?.titulo;
-  return (typeof titulo === 'string' && titulo.trim()) || identificarGuia(projeto) || 'Guia importado';
-}
 
 const estados = {
   rascunho: 'Rascunho incompleto',

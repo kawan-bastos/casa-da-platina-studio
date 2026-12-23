@@ -1,75 +1,245 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod armazenamento;
 mod arquivos;
 
+use armazenamento::{Armazenamento, Gravacao, Inicio, ProjetoAberto, Registro};
 use arquivos::{ArquivoLido, ArquivosExportados, EXTENSAO};
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use tauri::{Manager, WebviewWindow};
-use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+use std::sync::Mutex;
+use tauri::{Emitter, Manager, WebviewWindow};
+use tauri_plugin_dialog::DialogExt;
 
 #[derive(Default)]
-struct Edicao {
-    pendente: AtomicBool,
-    confirmando_saida: AtomicBool,
-}
+struct ProtecaoDaJanela(AtomicBool);
 
 async fn executar<T: Send + 'static>(
-    operacao: impl FnOnce() -> Result<Option<T>, String> + Send + 'static,
-) -> Result<Option<T>, String> {
+    operacao: impl FnOnce() -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
     tauri::async_runtime::spawn_blocking(operacao)
         .await
         .map_err(|erro| format!("A operação de arquivo foi interrompida. {erro}"))?
 }
 
 #[tauri::command]
-async fn ler_arquivo(janela: WebviewWindow, projeto: bool) -> Result<Option<ArquivoLido>, String> {
+async fn ler_arquivo(janela: WebviewWindow) -> Result<Option<ArquivoLido>, String> {
     executar(move || {
-        let dialogo = janela.dialog().file().set_parent(&janela);
-        let dialogo = if projeto {
-            dialogo
-                .set_title("Abrir projeto do Studio")
-                .add_filter("Projeto do Studio", &[EXTENSAO])
-        } else {
-            dialogo
-                .set_title("Selecionar arquivo JSON")
-                .add_filter("JSON", &["json"])
-        };
-        let Some(selecionado) = dialogo.blocking_pick_file() else {
+        let Some(selecionado) = janela
+            .dialog()
+            .file()
+            .set_parent(&janela)
+            .set_title("Selecionar arquivo JSON")
+            .add_filter("JSON", &["json"])
+            .blocking_pick_file()
+        else {
             return Ok(None);
         };
         let caminho = selecionado
             .into_path()
             .map_err(|_| "Selecione um arquivo local.")?;
-        arquivos::ler(&caminho, projeto).map(Some)
+        arquivos::ler(&caminho, false).map(Some)
     })
     .await
 }
 
 #[tauri::command]
-async fn salvar_projeto(
+async fn selecionar_projeto(
     janela: WebviewWindow,
-    texto: String,
-    id: Option<String>,
-) -> Result<Option<String>, String> {
+    sessao: String,
+) -> Result<Option<ProjetoAberto>, String> {
     executar(move || {
-        let nome = arquivos::id_para_arquivo(id.as_deref())
-            .map_or_else(|| "projeto".into(), |id| format!("guia-{id}"));
-        let selecionado = janela
+        let Some(selecionado) = janela
             .dialog()
             .file()
             .set_parent(&janela)
-            .set_title("Salvar projeto do Studio")
-            .set_file_name(format!("{nome}.{EXTENSAO}"))
+            .set_title("Abrir projeto do Studio")
             .add_filter("Projeto do Studio", &[EXTENSAO])
-            .blocking_save_file();
-        let Some(selecionado) = selecionado else {
+            .blocking_pick_file()
+        else {
             return Ok(None);
         };
         let caminho = selecionado
             .into_path()
-            .map_err(|_| "Selecione um caminho local.")?;
-        arquivos::salvar(&caminho, &texto)?;
-        Ok(Some(caminho.to_string_lossy().into_owned()))
+            .map_err(|_| "Selecione um arquivo local.")?;
+        armazenar(&janela, |dados| dados.abrir_projeto(&sessao, &caminho)).map(Some)
+    })
+    .await
+}
+
+fn armazenar<T>(
+    janela: &WebviewWindow,
+    operacao: impl FnOnce(&mut Armazenamento) -> Result<T, String>,
+) -> Result<T, String> {
+    let estado = janela.state::<Mutex<Armazenamento>>();
+    let mut dados = estado
+        .lock()
+        .map_err(|_| "O armazenamento local está indisponível.")?;
+    operacao(&mut dados)
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PedidoDeGravacao {
+    sessao: String,
+    titulo: String,
+    texto: String,
+    selecionar_destino: bool,
+    automatico: bool,
+    id_guia: Option<String>,
+}
+
+#[tauri::command]
+async fn salvar_projeto(
+    janela: WebviewWindow,
+    pedido: PedidoDeGravacao,
+) -> Result<Option<Gravacao>, String> {
+    executar(move || {
+        let caminho = if pedido.selecionar_destino {
+            let nome = arquivos::id_para_arquivo(pedido.id_guia.as_deref())
+                .map_or_else(|| "projeto".into(), |id| format!("guia-{id}"));
+            let Some(selecionado) = janela
+                .dialog()
+                .file()
+                .set_parent(&janela)
+                .set_title("Salvar projeto do Studio")
+                .set_file_name(format!("{nome}.{EXTENSAO}"))
+                .add_filter("Projeto do Studio", &[EXTENSAO])
+                .blocking_save_file()
+            else {
+                return Ok(None);
+            };
+            Some(
+                selecionado
+                    .into_path()
+                    .map_err(|_| "Selecione um caminho local.")?,
+            )
+        } else {
+            None
+        };
+        armazenar(&janela, |dados| {
+            dados.gravar_projeto(
+                &pedido.sessao,
+                &pedido.titulo,
+                pedido.texto,
+                caminho.as_deref(),
+                pedido.automatico,
+            )
+        })
+        .map(Some)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn gravar_recuperacao(
+    janela: WebviewWindow,
+    sessao: String,
+    titulo: String,
+    texto: String,
+) -> Result<(), String> {
+    executar(move || {
+        armazenar(&janela, |dados| {
+            dados.gravar_recuperacao(&sessao, &titulo, &texto)
+        })
+    })
+    .await
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "acao", rename_all = "camelCase")]
+enum Gerencia {
+    Inicio,
+    AbrirRecente {
+        sessao: String,
+        caminho: PathBuf,
+    },
+    RegistrarRecente {
+        sessao: String,
+        titulo: String,
+        anterior: Option<PathBuf>,
+    },
+    RemoverRecente {
+        caminho: Option<PathBuf>,
+    },
+    Recuperar {
+        sessao: String,
+    },
+    AbrirOriginal {
+        sessao: String,
+        recuperacao: String,
+    },
+    Encerrar {
+        sessao: String,
+        descartar: bool,
+    },
+    Historico {
+        sessao: String,
+    },
+    Restaurar {
+        sessao: String,
+        snapshot: String,
+        titulo: String,
+        atual: String,
+    },
+}
+
+#[derive(Serialize)]
+#[serde(untagged)]
+enum Resultado {
+    Inicio(Inicio),
+    Projeto(ProjetoAberto),
+    Historico(Vec<Registro>),
+    Restaurado(String),
+    Vazio,
+}
+
+#[tauri::command]
+async fn gerenciar(janela: WebviewWindow, pedido: Gerencia) -> Result<Resultado, String> {
+    executar(move || {
+        armazenar(&janela, |dados| match pedido {
+            Gerencia::Inicio => {
+                let inicio = dados.inicio();
+                janela
+                    .state::<ProtecaoDaJanela>()
+                    .0
+                    .store(true, Ordering::Release);
+                Ok(Resultado::Inicio(inicio))
+            }
+            Gerencia::AbrirRecente { sessao, caminho } => dados
+                .abrir_recente(&sessao, &caminho)
+                .map(Resultado::Projeto),
+            Gerencia::RegistrarRecente {
+                sessao,
+                titulo,
+                anterior,
+            } => dados
+                .registrar_recente(&sessao, &titulo, anterior.as_deref())
+                .map(|()| Resultado::Vazio),
+            Gerencia::RemoverRecente { caminho } => dados
+                .remover_recente(caminho.as_deref())
+                .map(|()| Resultado::Vazio),
+            Gerencia::Recuperar { sessao } => dados.recuperar(&sessao).map(Resultado::Projeto),
+            Gerencia::AbrirOriginal {
+                sessao,
+                recuperacao,
+            } => dados
+                .abrir_original(&recuperacao, &sessao)
+                .map(Resultado::Projeto),
+            Gerencia::Encerrar { sessao, descartar } => dados
+                .encerrar(&sessao, descartar)
+                .map(|()| Resultado::Vazio),
+            Gerencia::Historico { sessao } => dados.historico(&sessao).map(Resultado::Historico),
+            Gerencia::Restaurar {
+                sessao,
+                snapshot,
+                titulo,
+                atual,
+            } => dados
+                .restaurar(&sessao, &snapshot, &titulo, &atual)
+                .map(Resultado::Restaurado),
+        })
     })
     .await
 }
@@ -99,48 +269,41 @@ async fn exportar_dados(
 }
 
 #[tauri::command]
-fn marcar_pendente(edicao: tauri::State<'_, Edicao>, pendente: bool) {
-    edicao.pendente.store(pendente, Ordering::SeqCst);
+fn fechar_studio(janela: WebviewWindow) -> Result<(), String> {
+    janela.destroy().map_err(|erro| erro.to_string())
 }
 
 fn main() {
     tauri::Builder::default()
-        .manage(Edicao::default())
+        .manage(ProtecaoDaJanela::default())
         .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let pasta = app.path().app_local_data_dir()?;
+            #[cfg(debug_assertions)]
+            let pasta = std::env::var_os("PLATINA_STUDIO_DADOS_DEBUG")
+                .map(PathBuf::from)
+                .filter(|pasta| pasta.is_absolute())
+                .unwrap_or(pasta);
+            app.manage(Mutex::new(
+                Armazenamento::abrir(&pasta).map_err(std::io::Error::other)?,
+            ));
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             ler_arquivo,
+            selecionar_projeto,
             salvar_projeto,
+            gravar_recuperacao,
+            gerenciar,
             exportar_dados,
-            marcar_pendente
+            fechar_studio
         ])
         .on_window_event(|janela, evento| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = evento {
-                let estado = janela.state::<Edicao>();
-                if !estado.pendente.load(Ordering::SeqCst) {
-                    return;
+                if janela.state::<ProtecaoDaJanela>().0.load(Ordering::Acquire) {
+                    api.prevent_close();
+                    let _ = janela.emit("studio-fechar-solicitado", ());
                 }
-                api.prevent_close();
-                if estado.confirmando_saida.swap(true, Ordering::SeqCst) {
-                    return;
-                }
-                let janela = janela.clone();
-                janela
-                    .clone()
-                    .dialog()
-                    .message("Há alterações no projeto que ainda precisam ser salvas.")
-                    .title("Fechar o Studio?")
-                    .kind(MessageDialogKind::Warning)
-                    .buttons(MessageDialogButtons::OkCancelCustom(
-                        "Fechar sem salvar".into(),
-                        "Continuar no Studio".into(),
-                    ))
-                    .show(move |fechar| {
-                        let estado = janela.state::<Edicao>();
-                        estado.confirmando_saida.store(false, Ordering::SeqCst);
-                        if fechar {
-                            let _ = janela.destroy();
-                        }
-                    });
             }
         })
         .run(tauri::generate_context!())

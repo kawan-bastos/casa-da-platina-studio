@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { abrirProjeto, importarGuia, revisaoDoContrato, serializarProjeto } from '../src/editorial/projeto.ts';
 import { adicionarCatalogo, adicionarMapa, lerCatalogoImportado, prepararExportacao } from '../src/editorial/intercambio.ts';
 import { diagnosticarProjeto } from '../src/editorial/validacao.ts';
+import { SessaoDeProjeto } from '../src/editorial/sessao.ts';
 
 const checkout = process.env.CASA_DA_PLATINA_CHECKOUT ?? fileURLToPath(new URL('../../Casa-da-Platina', import.meta.url));
 const lerArquivo = (caminho) => execFileSync('git', ['-C', checkout, 'show', `${revisaoDoContrato}:${caminho}`], {
@@ -36,9 +40,30 @@ function preparar(id) {
   return { entrada, fonte, projeto: adicionarCatalogo(projeto, entrada, 'catalogo-dos-guias.json') };
 }
 
-test('A Short Hike mantém os passos sem ID, a ordem do roteiro e as chaves Steam', () => {
+async function passarPelaSessao(t, projeto) {
+  const pasta = await mkdtemp(join(tmpdir(), 'platina-referencia-'));
+  t.after(() => rm(pasta, { recursive: true, force: true }));
+  const caminho = join(pasta, 'guia.platina-studio');
+  const copia = join(pasta, 'recuperacao');
+  const sessao = new SessaoDeProjeto('teste', projeto, null, false, {
+    gravarRecuperacao: ({ texto }) => writeFile(copia, texto),
+    gravarProjeto: async ({ texto }) => {
+      await writeFile(caminho, texto);
+      return { caminho, aviso: null };
+    },
+  });
+  await sessao.salvar('manual');
+  sessao.suspender(true);
+  const gravado = await readFile(caminho, 'utf8');
+  const recuperado = await readFile(copia, 'utf8');
+  assert.equal(gravado, recuperado);
+  assert.equal(gravado, serializarProjeto(projeto));
+  return abrirProjeto(recuperado);
+}
+
+test('A Short Hike mantém os passos sem ID, a ordem do roteiro e as chaves Steam ao salvar e recuperar', async (t) => {
   const { entrada, fonte, projeto } = preparar('a-short-hike');
-  const reaberto = abrirProjeto(serializarProjeto(projeto));
+  const reaberto = await passarPelaSessao(t, projeto);
   const saida = prepararExportacao(reaberto);
   const ficha = JSON.parse(saida.guia);
   assert.deepEqual(ficha, fonte);
@@ -49,13 +74,13 @@ test('A Short Hike mantém os passos sem ID, a ordem do roteiro e as chaves Stea
   assert.equal(diagnosticarProjeto(reaberto).estado, 'publicavel');
 });
 
-test('Elden Ring mantém PS4 e PS5, dados de Steam, vínculos e terreno em blocos', () => {
+test('Elden Ring mantém PS4 e PS5, Steam, vínculos e terreno em blocos ao salvar e recuperar', async (t) => {
   const { entrada, fonte, projeto } = preparar('elden-ring');
   assert.match(diagnosticarProjeto(projeto).pendencias[0], /mapa/);
   const mapa = JSON.parse(lerConteudo('mapa-elden-ring'));
   mapa.mapa.regioes[0].campoFuturo = { ausenteNaInterface: null };
   const completo = adicionarMapa(projeto, JSON.stringify(mapa), 'mapa-elden-ring.json');
-  const reaberto = abrirProjeto(serializarProjeto(completo));
+  const reaberto = await passarPelaSessao(t, completo);
   const saida = prepararExportacao(reaberto);
   assert.deepEqual(JSON.parse(saida.guia), fonte);
   assert.deepEqual(JSON.parse(saida.catalogo), entrada);

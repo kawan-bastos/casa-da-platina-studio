@@ -1,22 +1,53 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
 import type { ArquivosExportados } from '../editorial/intercambio.ts';
+import type { Gravacao, Persistencia } from '../editorial/sessao.ts';
 
 type ArquivoLido = { nome: string; texto: string };
+export type ProjetoAberto = { arquivo: ArquivoLido; caminho: string | null };
+export type Registro = { id: string; titulo: string; data: number; caminho: string | null };
+export type Recente = { titulo: string; data: number; caminho: string; disponivel: boolean };
+export type DadosDoInicio = { recentes: Recente[]; recuperacoes: Registro[]; invalidas: number };
 
 export const emDesktop = isTauri();
 
-export function selecionarArquivo(projeto = false) {
-  return invoke<ArquivoLido | null>('ler_arquivo', { projeto });
+export function selecionarArquivo() {
+  return invoke<ArquivoLido | null>('ler_arquivo');
 }
 
-export function salvarProjeto(texto: string, id?: string) {
-  return invoke<string | null>('salvar_projeto', { texto, id });
+export function selecionarProjeto(sessao: string) {
+  return invoke<ProjetoAberto | null>('selecionar_projeto', { sessao });
+}
+
+export const persistencia: Persistencia = {
+  gravarRecuperacao: (dados) => invoke<void>('gravar_recuperacao', dados),
+  gravarProjeto: (pedido) => invoke<Gravacao | null>('salvar_projeto', { pedido }),
+};
+
+type Operacoes = {
+  inicio: [Record<never, never>, DadosDoInicio];
+  abrirRecente: [{ sessao: string; caminho: string }, ProjetoAberto];
+  registrarRecente: [{ sessao: string; titulo: string; anterior?: string }, void];
+  removerRecente: [{ caminho?: string }, void];
+  recuperar: [{ sessao: string }, ProjetoAberto];
+  abrirOriginal: [{ sessao: string; recuperacao: string }, ProjetoAberto];
+  encerrar: [{ sessao: string; descartar: boolean }, void];
+  historico: [{ sessao: string }, Registro[]];
+  restaurar: [{ sessao: string; snapshot: string; titulo: string; atual: string }, string];
+};
+
+export function gerenciar<T extends keyof Operacoes>(acao: T, dados: Operacoes[T][0]) {
+  return invoke<Operacoes[T][1]>('gerenciar', { pedido: { acao, ...dados } });
 }
 
 export function exportarDados(dados: ArquivosExportados) {
   return invoke<string | null>('exportar_dados', { dados });
 }
 
-export function marcarPendente(pendente: boolean) {
-  return invoke<void>('marcar_pendente', { pendente });
+export function ouvirFechamento(fechar: () => void) {
+  return listen('studio-fechar-solicitado', fechar);
+}
+
+export function fecharStudio() {
+  return invoke<void>('fechar_studio');
 }
