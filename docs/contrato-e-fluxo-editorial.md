@@ -8,7 +8,7 @@ O núcleo vem do commit `b6020645d944047829c8f04c8f45bf6b5e5da891` da Casa da Pl
 
 1. Crie o projeto ou selecione a fonte editorial com `ficha` ou o pacote publicado no esquema 2. Ao importar, o Studio guarda a identidade e a revisão do pacote. O nome do arquivo editorial pode sugerir o ID para a seleção posterior.
 2. Adicione a entrada individual ou selecione o jogo em um catálogo de esquema 1. Título, estimativas, plataformas, coleção e destaque vêm da entrada bruta. Se o catálogo anunciar um mapa, importe o arquivo correspondente. Guia e mapa possuem revisões independentes.
-3. Edite os campos iniciais e salve o projeto mesmo se houver pendências. O Studio conserva a revisão importada para comparação. Os IDs publicados e as chaves Steam permanecem nos objetos originais.
+3. Edite os [metadados, edições, expansões e conquistas](editores.md) e salve o projeto mesmo se houver pendências. O Studio conserva a revisão importada para comparação. Os IDs publicados e as chaves Steam permanecem nos objetos originais.
 4. Confira o painel de validação. **Rascunho incompleto** indica insuficiência estrutural ou de arquivos. **Estrutura válida** indica leitura estrutural aceita com uma pendência de publicação. **Pronto para revisão editorial** indica aceitação pelas verificações automatizadas disponíveis, incluindo a comparação com a referência do projeto quando fornecida.
 5. Exporte cópias. A pasta criada para a operação contém `guia-<id>.json`, `catalogo-<id>.json` e `mapa-<id>.json`, conforme os arquivos presentes. Sem ID identificado, os nomes ficam `guia.json`, `catalogo.json` e `mapa.json`. Projetos em leitura recuperam o conteúdo em `original.json`.
 

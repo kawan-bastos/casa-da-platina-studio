@@ -6,7 +6,7 @@ O Studio é um aplicativo desktop independente. React, TypeScript e CSS compõem
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `src/interface/` | Início, formulários iniciais, seleção de catálogo, leitura de arquivos preservados e diagnósticos. |
+| `src/interface/` | Início, navegação, editores, seleção de catálogo, leitura de arquivos preservados e diagnósticos. |
 | `src/editorial/` | Projetos, fila de gravação da sessão, leitura e escrita de JSON, importação, exportação e adaptação do validador. |
 | `src/contrato-dos-guias/` | Cópia do núcleo oficial, acompanhado pelos dois módulos auxiliares na raiz de `src/`. |
 | `src/nativo/` | Chamadas tipadas ao IPC do Studio. |
@@ -14,6 +14,8 @@ O Studio é um aplicativo desktop independente. React, TypeScript e CSS compõem
 | `testes/` | Testes do domínio editorial, do salvamento e das referências do aplicativo principal. |
 
 O editor entrega cada edição à sessão observada por React. A sessão guarda o conteúdo atual e os números das últimas revisões gravadas no projeto e na recuperação. Cada edição substitui apenas os objetos do caminho alterado. Os validadores oficiais recebem objetos em memória. O Rust vincula o destino de escrita à sessão após seleção em diálogo ou abertura de um projeto autorizado. Os comandos de recentes e recuperação consultam os registros do Studio. Os comandos de histórico usam o caminho registrado na sessão. Nenhum campo editorial fornece um caminho de escrita. A capability da janela principal permite somente os comandos do Studio e a inscrição nos eventos de fechamento. A interface exibe conteúdo importado como texto.
+
+O módulo `editorial/editores.ts` aplica as operações sobre objetos brutos e calcula seletores, dependências e filtros. `interface/edicao.tsx` coordena a navegação e a validação. `geral.tsx` edita os metadados. `colecoes.tsx` gerencia seleção, cadastro e ordem, com formulários em `propriedades.tsx`. A sessão recebe uma única alteração por operação, inclusive ao sincronizar edições e catálogo. Consulte os [editores](editores.md).
 
 ## Projeto local
 
@@ -28,7 +30,7 @@ Os objetos importados preservam campos desconhecidos, valores nulos, ausências,
 
 O fluxo de exportação cria uma pasta própria para cada tentativa e remove os arquivos parciais se detectar uma falha durante a escrita. Cada arquivo exportado é aberto em modo de criação exclusiva. O código nativo verifica nomes e extensão antes de montar os caminhos de saída.
 
-Cada origem tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.2.0 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
+Cada origem tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.3.0 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
 
 ## Interface e contribuição
 

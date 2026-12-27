@@ -52,8 +52,10 @@ A extensão `.platina-studio` continua com `versaoProjeto: 1` e carrega os proje
 | Ctrl + S | Salvar projeto |
 | Ctrl + Shift + S | Salvar como |
 | Ctrl + W | Fechar projeto |
+| Ctrl + Z | Desfazer alteração da sessão |
+| Ctrl + Y ou Ctrl + Shift + Z | Refazer alteração da sessão |
 
-Os atalhos respeitam diálogos abertos e a proteção de saída.
+Os atalhos respeitam diálogos abertos e a proteção de saída. O histórico de sessão mantém até 100 alterações em memória até fechar o projeto. Uma nova edição após desfazer limpa a fila de refazer. Desfazer e refazer agendam o salvamento automático. Consulte a [aceitação da versão 0.3.0](editores.md#verificação-no-windows).
 
 ## Aceitação da versão 0.2.0
 
