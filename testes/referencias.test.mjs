@@ -102,3 +102,27 @@ test('as três fontes legadas reais são preservadas em leitura', () => {
     assert.deepEqual(JSON.parse(prepararExportacao(projeto).original), JSON.parse(fonte));
   }
 });
+
+test('edições pontuais preservam os demais campos, a referência e o mapa nos dois guias', async (t) => {
+  const { alterarGeral, guardarRegistro, registros, origem } = await import('../src/editorial/editores.ts');
+  for (const id of ['a-short-hike', 'elden-ring']) {
+    const { projeto, entrada, fonte } = preparar(id);
+    const mapa = id === 'elden-ring' ? lerConteudo('mapa-elden-ring') : undefined;
+    const completo = mapa ? adicionarMapa(projeto, mapa, 'mapa-elden-ring.json') : projeto;
+    const alvo = registros(completo.rascunho, 'conquistas')[0];
+    const descricao = alvo.descricao + ' Confira o roteiro.';
+    const editado = guardarRegistro(completo, 'conquistas', alvo, { descricao });
+    assert.equal(diagnosticarProjeto(editado).publicacao.caminho, '/catalogo/versao');
+    const versao = '2.0.0';
+    const revisado = alterarGeral(editado, 'catalogo', { versao });
+    const reaberto = await passarPelaSessao(t, revisado);
+    const saida = prepararExportacao(reaberto);
+    assert.deepEqual(reaberto.original, completo.original);
+    assert.equal(origem(reaberto, 'conquistas', registros(reaberto.rascunho, 'conquistas')[0]), 'Modificado');
+    assert.deepEqual(JSON.parse(saida.catalogo), { ...entrada, versao });
+    fonte.ficha.conquistas[0].descricao = descricao;
+    assert.deepEqual(JSON.parse(saida.guia), fonte);
+    if (mapa) assert.deepEqual(JSON.parse(saida.mapa), JSON.parse(mapa));
+    assert.equal(diagnosticarProjeto(reaberto).estado, 'publicavel');
+  }
+});

@@ -51,6 +51,11 @@ export class SessaoDeProjeto {
   private falhouNaRevisao?: number;
   modoComFalha?: Modo;
   private suspensa = false;
+  private anteriores: Projeto[] = [];
+  private seguintes: Projeto[] = [];
+
+  get podeDesfazer() { return this.anteriores.length > 0; }
+  get podeRefazer() { return this.seguintes.length > 0; }
 
   constructor(
     id: string,
@@ -88,6 +93,27 @@ export class SessaoDeProjeto {
 
   alterar(projeto: Projeto) {
     if (projeto === this.estado.projeto) return;
+    this.anteriores.push(this.estado.projeto);
+    if (this.anteriores.length > 100) this.anteriores.shift();
+    this.seguintes = [];
+    this.aplicar(projeto);
+  }
+
+  desfazer() {
+    const anterior = this.anteriores.pop();
+    if (!anterior) return;
+    this.seguintes.push(this.estado.projeto);
+    this.aplicar(anterior);
+  }
+
+  refazer() {
+    const seguinte = this.seguintes.pop();
+    if (!seguinte) return;
+    this.anteriores.push(this.estado.projeto);
+    this.aplicar(seguinte);
+  }
+
+  private aplicar(projeto: Projeto) {
     this.primeiraAlteracao ??= Date.now();
     this.publicar({ projeto, revisao: this.estado.revisao + 1, erro: undefined });
     this.agendar();
