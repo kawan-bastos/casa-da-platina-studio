@@ -1,8 +1,19 @@
-import { useDeferredValue, useMemo } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { diagnosticarProjeto, type DiagnosticoDoProjeto } from '../editorial/validacao.ts';
-import { escreverJson, objeto, type ObjetoJson } from '../editorial/json.ts';
-import { identificarGuia, type ProjetoDeGuia, type ProjetoDeLeitura } from '../editorial/projeto.ts';
+import { escreverJson } from '../editorial/json.ts';
+import type { ProjetoDeGuia, ProjetoDeLeitura } from '../editorial/projeto.ts';
 import type { ProblemaDoContrato } from '../contrato-dos-guias/diagnosticos.ts';
+
+import { registros, texto, type Secao } from '../editorial/editores.ts';
+import { Geral } from './geral.tsx';
+import { Colecoes } from './colecoes.tsx';
+
+export const secoes = {
+  geral: 'Informações gerais',
+  edicoes: 'Plataformas e edições',
+  expansoes: 'Expansões',
+  conquistas: 'Conquistas',
+};
 
 const estados = {
   rascunho: 'Rascunho incompleto',
@@ -10,34 +21,32 @@ const estados = {
   publicavel: 'Pronto para revisão editorial',
 };
 
-function Problema({ dados, nivel }: { dados: ProblemaDoContrato; nivel: string }) {
+function Problema({ dados, nivel, ir }: { dados: ProblemaDoContrato; nivel: string; ir: (caminho: string) => void }) {
   return (
     <div className="diagnostico">
       <p className="rotulo-diagnostico">{nivel}</p>
       <p>{dados.mensagem}</p>
       <code>{dados.caminho}</code>
-      <small>{dados.codigo}</small>
+      <small>{dados.codigo === 'identidade_alterada' ? 'Alteração incompatível' : dados.codigo === 'referencia_invalida' ? 'Referência inválida' : dados.codigo === 'regra_editorial' ? 'Pendência editorial' : dados.codigo}</small>
+      {/^\/(catalogo|ficha\/(edicoes|expansoes|conquistas|descricao|capa|arte|sobrePlatina|informacoes))/.test(dados.caminho) &&
+        <button className="botao" onClick={() => ir(dados.caminho)}>Ir ao editor</button>}
     </div>
   );
 }
 
-function Validacao({ resultado, atualizando }: { resultado: DiagnosticoDoProjeto; atualizando: boolean }) {
+function Validacao({ resultado, atualizando, ir }: { resultado: DiagnosticoDoProjeto; atualizando: boolean; ir: (caminho: string) => void }) {
   return (
-    <section id="validacao" className="painel-validacao" aria-labelledby="titulo-validacao">
-      <h2 id="titulo-validacao">Validação</h2>
+    <details id="validacao" className="painel-validacao">
+      <summary>Validação · {atualizando ? 'Verificando…' : estados[resultado.estado]}</summary>
       <div aria-live="polite" aria-busy={atualizando}>
-        <p className={`estado estado-${resultado.estado}`}><i aria-hidden="true" />{estados[resultado.estado]}</p>
         {resultado.pendencias.length > 0 && <ul className="pendencias">{resultado.pendencias.map((item) => <li key={item}>{item}</li>)}</ul>}
-        {resultado.estrutural && <Problema dados={resultado.estrutural} nivel="Primeiro problema estrutural" />}
-        {resultado.publicacao && <Problema dados={resultado.publicacao} nivel="Primeiro problema de publicação" />}
+        {resultado.estrutural && <Problema ir={ir} dados={resultado.estrutural} nivel="Primeiro problema estrutural" />}
+        {resultado.publicacao && <Problema ir={ir} dados={resultado.publicacao} nivel="Primeiro problema de publicação" />}
         {resultado.estado === 'publicavel' && <p>O contrato oficial aceitou os dados. Entregue os arquivos para revisão de conteúdo, fontes e mídias.</p>}
       </div>
-    </section>
+    </details>
   );
 }
-
-const texto = (valor: unknown) => typeof valor === 'string' ? valor : '';
-
 export function Leitura({ projeto }: { projeto: ProjetoDeLeitura }) {
   const limite = 24_000;
   const json = useMemo(() => escreverJson(projeto.original, 2), [projeto.original]);
@@ -54,8 +63,10 @@ export function Leitura({ projeto }: { projeto: ProjetoDeLeitura }) {
   );
 }
 
-type EditorProps = {
+export type EditorProps = {
   projeto: ProjetoDeGuia;
+  secao: Secao;
+  navegar: (secao: Secao) => void;
   podeImportar: boolean;
   ocupado: boolean;
   alterar: (projeto: ProjetoDeGuia) => void;
@@ -63,58 +74,42 @@ type EditorProps = {
   importarMapa: () => void;
 };
 
-export function Editor({ projeto, podeImportar, ocupado, alterar, importarCatalogo, importarMapa }: EditorProps) {
-  const { guia, catalogo, mapa } = projeto.rascunho;
-  const ficha = objeto(guia.ficha) ? guia.ficha : undefined;
-  const resumo = objeto(catalogo?.ficha) ? catalogo.ficha : undefined;
+export function Editor(props: EditorProps) {
+  const { projeto, secao, navegar, alterar, ocupado } = props;
   const dadosParaValidar = useDeferredValue(projeto);
   const diagnostico = useMemo(() => diagnosticarProjeto(dadosParaValidar), [dadosParaValidar]);
-  const alterarCatalogo = (novoCatalogo: ObjetoJson, novoGuia = guia) => {
-    alterar({ ...projeto, rascunho: { ...projeto.rascunho, catalogo: novoCatalogo, guia: novoGuia } });
-  };
+  const [alvos, setAlvos] = useState<Partial<Record<Secao, string>>>({});
+  const [visita, setVisita] = useState(0);
 
-  return (
-    <div className="editor-grade">
-      <div className="editor-corpo">
-        <section id="dados-do-guia" className="secao-editor" aria-labelledby="titulo-dados">
-          <h2 id="titulo-dados">Informações gerais</h2>
-          <fieldset disabled={ocupado} className="campos-editor" aria-label="Informações gerais">
-            <div className="linha-campos">
-              <label>Identificador<input value={identificarGuia(projeto) ?? ''} placeholder="A definir pelo catálogo" readOnly /></label>
-              <label>Revisão do guia<input value={texto(catalogo?.versao ?? guia.versao)} placeholder="A definir pelo catálogo"
-                readOnly={!catalogo} onChange={(evento) => {
-                  if (!catalogo) return;
-                  const versao = evento.currentTarget.value;
-                  alterarCatalogo({ ...catalogo, versao }, Object.hasOwn(guia, 'versao') ? { ...guia, versao } : guia);
-                }} /></label>
-            </div>
-            {catalogo && <>
-              <label>Nome do jogo<input value={texto(catalogo.titulo)} onChange={(evento) => alterarCatalogo({ ...catalogo, titulo: evento.currentTarget.value })} /></label>
-              {resumo && <label>Resumo no catálogo<textarea value={texto(resumo.resumo)} rows={2}
-                onChange={(evento) => alterarCatalogo({ ...catalogo, ficha: { ...resumo, resumo: evento.currentTarget.value } })} /></label>}
-            </>}
-            {ficha && <label>Descrição do guia<textarea value={texto(ficha.descricao)} rows={4}
-              onChange={(evento) => alterar({ ...projeto, rascunho: { ...projeto.rascunho, guia: {
-                ...guia, ficha: { ...ficha, descricao: evento.currentTarget.value },
-              } } })} /></label>}
-          </fieldset>
-        </section>
-        <section id="arquivos" className="secao-editor" aria-labelledby="titulo-arquivos">
-          <h2 id="titulo-arquivos">Arquivos do guia</h2>
-          <ul className="arquivos-lista">
-            <li><div><strong>Ficha oficial</strong><small>{projeto.origem?.guia ?? 'Criada neste projeto'}</small></div></li>
-            <li>
-              <div><strong>Entrada do catálogo</strong><small>{projeto.origem?.catalogo ?? (catalogo ? 'Incluída no projeto' : 'Aguardando importação')}</small></div>
-              {!catalogo && <button className="botao" type="button" onClick={importarCatalogo} disabled={!podeImportar || ocupado}>Adicionar catálogo</button>}
-            </li>
-            <li>
-              <div><strong>Mapa</strong><small>{projeto.origem?.mapa ?? (mapa ? 'Incluído no projeto' : objeto(catalogo?.mapa) ? 'Anunciado no catálogo' : 'Opcional')}</small></div>
-              {!mapa && <button className="botao" type="button" onClick={importarMapa} disabled={!podeImportar || ocupado}>Adicionar mapa</button>}
-            </li>
-          </ul>
-        </section>
-      </div>
-      <Validacao resultado={diagnostico} atualizando={dadosParaValidar !== projeto} />
+  function ir(caminho: string) {
+    const [, , campo, indice, propriedade] = caminho.split('/');
+    const destino = campo === 'edicoes' || campo === 'expansoes' || campo === 'conquistas' ? campo : 'geral';
+    if (destino !== 'geral') {
+      const item = registros(projeto.rascunho, destino)[Number(indice)];
+      setAlvos({ ...alvos, [destino]: texto(item?.id) });
+    }
+    navegar(destino);
+    setVisita(visita + 1);
+    requestAnimationFrame(() => {
+      const chave = destino === 'geral' ? campo : propriedade;
+      const painel = document.querySelector<HTMLElement>('.propriedades, .campos-editor');
+      const campoAlvo = painel?.querySelector<HTMLElement>('[data-campo="' + chave + '"]');
+      const alvo = campoAlvo ?? painel;
+      if (alvo instanceof HTMLDetailsElement) alvo.open = true;
+      alvo?.scrollIntoView({ block: 'start' });
+      alvo?.querySelector<HTMLElement>('input, textarea, select')?.focus({ preventScroll: true });
+    });
+  }
+
+  return <div className="editor">
+    <div className="cabecalho-lista">
+      <h2>{secoes[secao]}</h2>
+      <Validacao resultado={diagnostico} atualizando={dadosParaValidar !== projeto} ir={ir} />
     </div>
-  );
+    <fieldset className="area-editor" disabled={ocupado} aria-label={secoes[secao]}>
+      {secao === 'geral' ? <Geral {...props} /> :
+        <Colecoes key={secao + visita} tipo={secao} projeto={projeto} alterar={alterar}
+          alvo={alvos[secao] ?? ''} selecionar={id => setAlvos({ ...alvos, [secao]: id })} />}
+    </fieldset>
+  </div>;
 }

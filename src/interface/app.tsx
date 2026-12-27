@@ -5,7 +5,8 @@ import { mensagemDeErro, SessaoDeProjeto, tituloDoProjeto } from '../editorial/s
 import { ehIdentificador } from '../validacao-do-guia-online.ts';
 import { emDesktop, exportarDados, fecharStudio, gerenciar, ouvirFechamento, persistencia, selecionarArquivo, selecionarProjeto, type DadosDoInicio, type ProjetoAberto, type Registro } from '../nativo/arquivos.ts';
 import { Dialogo } from './dialogo.tsx';
-import { Editor, Leitura } from './edicao.tsx';
+import { sugerirId, type Secao } from '../editorial/editores.ts';
+import { Editor, Leitura, secoes } from './edicao.tsx';
 import { dataLocal, caminhoVisivel, Inicio } from './inicio.tsx';
 
 type SelecaoDeCatalogo = { nome: string; entradas: ReturnType<typeof lerCatalogoImportado>; id: string };
@@ -21,8 +22,7 @@ function NovoProjeto({ criar, fechar }: { criar: (projeto: Projeto) => void; fec
   const [nome, setNome] = useState('');
   const [idManual, setIdManual] = useState<string>();
   const [erro, setErro] = useState('');
-  const id = idManual ?? nome.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').slice(0, 100).replace(/^-|-$/g, '');
+  const id = idManual ?? (nome.trim() ? sugerirId(nome) : '');
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -45,6 +45,11 @@ function NovoProjeto({ criar, fechar }: { criar: (projeto: Projeto) => void; fec
 
 
 export function App() {
+  const [secao, setSecao] = useState<Secao>('geral');
+  function navegar(destino: Secao) {
+    setSecao(destino);
+    window.scrollTo(0, 0);
+  }
   const [sessao, setSessao] = useState<SessaoDeProjeto>();
   const sessaoAtual = useRef<SessaoDeProjeto>(undefined);
   const estado = useSyncExternalStore(sessao?.ouvir ?? ouvirVazio, sessao?.ler ?? estadoVazio);
@@ -97,6 +102,7 @@ export function App() {
   }
 
   function usarSessao(nova?: SessaoDeProjeto) {
+    navegar('geral');
     sessaoAtual.current = nova;
     setSessao(nova);
   }
@@ -336,9 +342,16 @@ export function App() {
   }
 
   const usarAtalho = useEffectEvent((evento: KeyboardEvent) => {
-    if (!emDesktop || !evento.ctrlKey || evento.altKey || evento.metaKey || evento.isComposing) return;
+    if (!evento.ctrlKey || evento.altKey || evento.metaKey || evento.isComposing) return;
     const tecla = evento.key.toLowerCase();
-    if (!['n', 'o', 's', 'w'].includes(tecla) || (evento.shiftKey && tecla !== 's')) return;
+    if (sessao && (tecla === 'z' || tecla === 'y')) {
+      if (document.querySelector('dialog[open]') || operacao.current) return;
+      evento.preventDefault();
+      if (tecla === 'y' || evento.shiftKey) sessao.refazer();
+      else sessao.desfazer();
+      return;
+    }
+    if (!emDesktop || !['n', 'o', 's', 'w'].includes(tecla) || (evento.shiftKey && tecla !== 's')) return;
     evento.preventDefault();
     if (!pronto || evento.repeat || operacao.current || document.querySelector('dialog[open]')) return;
     if (tecla === 'n') setNovo(true);
@@ -371,7 +384,11 @@ export function App() {
         <div className="marca"><span className="simbolo-marca" aria-hidden="true" /><b>Casa da Platina <span>Studio</span></b></div>
         {projeto && <div className="localizacao-projeto" title={estado.caminho ? caminhoVisivel(estado.caminho) : undefined}><span aria-hidden="true">/</span> {tituloDoProjeto(projeto)}</div>}
         {projeto && <div className="acoes-topo">
-          <button className="botao" type="button" disabled={ocupado || !emDesktop} onClick={exportar}>{projeto.tipo === 'leitura' ? 'Exportar original' : 'Exportar arquivos'}</button>
+          {projeto.tipo === 'guia' && <div className="acoes-lista">
+            <button className="botao" disabled={ocupado || !sessao?.podeDesfazer} onClick={() => sessao?.desfazer()} title="Ctrl + Z">Desfazer</button>
+            <button className="botao" disabled={ocupado || !sessao?.podeRefazer} onClick={() => sessao?.refazer()} title="Ctrl + Y">Refazer</button>
+          </div>}
+          <button className="botao" type="button" disabled={ocupado || !emDesktop} onClick={exportar}>{projeto.tipo === 'leitura' ? 'Exportar original' : 'Exportar cópias'}</button>
           <button className="botao" type="button" disabled={ocupado || !emDesktop} onClick={() => salvar(true)} title="Ctrl + Shift + S">Salvar como</button>
           <button className="botao principal" type="button" disabled={ocupado || !emDesktop} onClick={() => salvar(false)} title="Ctrl + S">Salvar projeto</button>
         </div>}
@@ -383,9 +400,11 @@ export function App() {
             <button type="button" className="item-navegacao" aria-current={projeto ? undefined : 'page'} disabled={ocupado} onClick={fecharProjeto}>Início</button>
             {projeto && <div className="navegacao-projeto">
               <p className="rotulo">Projeto aberto</p>
-              <a href="#titulo-projeto" className="item-navegacao" aria-current="page" title={tituloDoProjeto(projeto)}>{tituloDoProjeto(projeto)}</a>
+              <a href="#titulo-projeto" className="item-navegacao" title={tituloDoProjeto(projeto)}>{tituloDoProjeto(projeto)}</a>
               <div className="secoes-navegacao">
-                {projeto.tipo === 'guia' && <><a href="#dados-do-guia">Informações gerais</a><a href="#arquivos">Arquivos do guia</a><a href="#validacao">Validação</a></>}
+                {projeto.tipo === 'guia' && (Object.keys(secoes) as Secao[]).map(chave =>
+                  <button key={chave} type="button" className="item-navegacao" aria-current={chave === secao ? 'page' : undefined}
+                    onClick={() => navegar(chave)}>{secoes[chave]}</button> )}
                 {estado.caminho && <button type="button" className="item-navegacao" onClick={verHistorico} disabled={ocupado}>Histórico local</button>}
                 <button type="button" className="item-navegacao" onClick={fecharProjeto} disabled={ocupado} title="Ctrl + W">Fechar projeto</button>
               </div>
@@ -411,7 +430,7 @@ export function App() {
                     else salvar(sessao?.modoComFalha === 'como');
                   }}>Tentar novamente</button>}
               </div>}
-              {projeto.tipo === 'guia' ? <Editor projeto={projeto} ocupado={ocupado} podeImportar={emDesktop} alterar={(alterado) => {
+              {projeto.tipo === 'guia' ? <Editor key={sessao?.id} secao={secao} navegar={navegar} projeto={projeto} ocupado={ocupado} podeImportar={emDesktop} alterar={(alterado) => {
                 if (!operacao.current) sessao?.alterar(alterado);
               }} importarCatalogo={importarCatalogo} importarMapa={importarMapa} /> : <Leitura projeto={projeto} />}
             </div>
@@ -424,7 +443,7 @@ export function App() {
       </div>}
       <footer className="barra-status">
         <span role="status">{status}{projeto?.tipo === 'leitura' && ' · Somente leitura'}</span>
-        <span>Studio 0.2.0</span>
+        <span>Studio 0.3.0</span>
       </footer>
 
       {novo && <NovoProjeto criar={novoRascunho} fechar={() => setNovo(false)} />}
