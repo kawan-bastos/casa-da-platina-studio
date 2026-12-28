@@ -286,7 +286,10 @@ export function passosDoCapitulo(ficha: ObjetoJson, meta: ObjetoJson) {
   return itens(capitulo?.passos).filter(p => ehIdentificador(p.id));
 }
 
-export function problemaDaConquista(ficha: ObjetoJson, meta: ObjetoJson, duplicado?: boolean, locais?: ReadonlySet<string>) {
+export function problemaDaConquista(
+  ficha: ObjetoJson, meta: ObjetoJson, duplicado?: boolean, locais?: ReadonlySet<string>,
+  passosPorCapitulo = new Map<Json, Set<Json>>(),
+) {
   if (!ehIdentificador(meta.id)) return 'Identificador inválido';
   if (duplicado ?? itens(ficha.conquistas).some(m => m !== meta && m.id === meta.id)) return 'ID duplicado';
   if (!ehTexto(meta.titulo)) return 'Título pendente';
@@ -298,9 +301,12 @@ export function problemaDaConquista(ficha: ObjetoJson, meta: ObjetoJson, duplica
   for (const campo of ['edicoes', 'passos', 'listas']) {
     if (meta[campo] === undefined) continue;
     const valores = ids(meta[campo]);
-    const opcoes = campo === 'passos' ? passosDoCapitulo(ficha, meta)
-      : campo === 'listas' ? listasCompativeis(ficha, meta) : itens(ficha.edicoes);
-    if (new Set(valores).size !== valores.length || valores.some(id => !opcoes.some(i => i.id === id))) {
+    if (campo === 'passos' && !passosPorCapitulo.has(meta.capitulo)) {
+      passosPorCapitulo.set(meta.capitulo, new Set(passosDoCapitulo(ficha, meta).map(p => p.id)));
+    }
+    const opcoes = campo === 'passos' ? passosPorCapitulo.get(meta.capitulo)!
+      : new Set((campo === 'listas' ? listasCompativeis(ficha, meta) : itens(ficha.edicoes)).map(r => r.id));
+    if (new Set(valores).size !== valores.length || valores.some(id => !opcoes.has(id))) {
       return 'Confira os vínculos de ' + campo;
     }
   }
@@ -331,10 +337,11 @@ export function listarConquistas(ficha: ObjetoJson, filtros: Filtros, locais?: R
     vistos.add(meta.id);
   }
   const steamPorEdicao = new Map(edicoes.filter(e => e.plataforma === 'steam').map(e => [e, verificarChaves(e)]));
+  const passosPorCapitulo = new Map<Json, Set<Json>>();
   const linhas = metas.map(meta => {
     const aplicaveis = edicoes.filter(e => aplica(meta, e));
     const steam = aplicaveis.some(e => steamPorEdicao.get(e)?.(texto(meta.id)));
-    return { meta, aplicaveis, steam, problema: problemaDaConquista(ficha, meta, repetidos.has(meta.id), locais) };
+    return { meta, aplicaveis, steam, problema: problemaDaConquista(ficha, meta, repetidos.has(meta.id), locais, passosPorCapitulo) };
   }).filter(({ meta, aplicaveis, steam, problema }) =>
     (!busca || normalizar(nome(meta) + ' ' + texto(meta.id)).includes(busca))
     && (!filtros.plataforma || aplicaveis.some(e => e.plataforma === filtros.plataforma))

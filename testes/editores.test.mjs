@@ -163,3 +163,16 @@ test('centenas de conquistas mantêm cobertura Steam e pesquisa por título e ID
   assert.equal(listarConquistas(ficha, { busca: 'meta-499' })[0].meta.titulo, 'Missão 499');
   assert.equal(listarConquistas(ficha, { estado: 'incompletas' }).length, 0);
 });
+
+test('a busca valida passos no capítulo de origem e refaz o índice depois de uma edição', () => {
+  const ficha = fichaDe(base().rascunho);
+  const conquistas = [
+    { ...meta, passos: ['p'] },
+    { ...meta, id: 'outra', capitulo: 'fim', passos: ['p'] },
+    { ...meta, id: 'repetida', passos: ['p', 'p'] },
+  ];
+  const incompletas = dados => listarConquistas(dados, { estado: 'incompletas' }).map(l => l.meta.id);
+  assert.deepEqual(incompletas({ ...ficha, conquistas }), ['outra', 'repetida']);
+  const capitulos = [ficha.capitulos[0], { ...ficha.capitulos[1], passos: [{ id: 'p' }] }];
+  assert.deepEqual(incompletas({ ...ficha, conquistas, capitulos }), ['repetida']);
+});
