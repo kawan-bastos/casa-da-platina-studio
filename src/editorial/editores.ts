@@ -6,7 +6,7 @@ import type { DadosDoGuia, ProjetoDeGuia } from './projeto.ts';
 export const plataformas = { steam: 'Steam', xbox: 'Xbox', playstation: 'PlayStation' };
 export const graus = ['Bronze', 'Prata', 'Ouro', 'Platina'];
 export type Colecao = 'edicoes' | 'expansoes' | 'conquistas';
-export type Secao = Colecao | 'geral' | 'preparacao' | 'roteiro';
+export type Secao = Colecao | 'geral' | 'preparacao' | 'roteiro' | 'checklist';
 export type Campos = Record<string, Json | undefined>;
 export const texto = (valor: unknown) => typeof valor === 'string' ? valor : '';
 export const objetoOuVazio = (valor: unknown) => objeto(valor) ? valor : {};
@@ -25,16 +25,19 @@ export function alterarCampos(item: ObjetoJson, campos: Campos) {
   return novo;
 }
 
-export function sugerirId(titulo: string, existentes: ObjetoJson[] = []) {
+export function gerarId(titulo: string, usados: ReadonlySet<Json>) {
   const base = titulo.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').slice(0, 100).replace(/^-|-$/g, '') || 'registro';
-  const usados = new Set(existentes.map(item => item.id));
   let id = base;
   for (let n = 2; usados.has(id); n++) {
     const sufixo = '-' + n;
     id = base.slice(0, 100 - sufixo.length).replace(/-$/, '') + sufixo;
   }
   return id;
+}
+
+export function sugerirId(titulo: string, existentes: ObjetoJson[] = []) {
+  return gerarId(titulo, new Set(existentes.map(item => item.id)));
 }
 
 export function alterarGeral(projeto: ProjetoDeGuia, alvo: 'catalogo' | 'resumo' | 'ficha', campos: Campos) {
@@ -195,6 +198,12 @@ export function guardarRegistro(projeto: ProjetoDeGuia, tipo: Colecao, anterior:
   }
   if (tipo === 'edicoes') {
     conferirEdicao(novo, original);
+    if (id !== anterior?.id) {
+      const ficha = fichaDe(dados);
+      const conflito = itens(ficha.conquistas).find(meta => aplica(meta, novo) &&
+        itens(ficha.listas).some(l => ids(meta.listas).includes(texto(l.id)) && !aplica(l, novo)));
+      if (conflito) throw new Error('Inclua a nova edição nas listas da conquista ' + nome(conflito) + ' antes de ampliar sua cobertura.');
+    }
     if (anterior && anterior.plataforma !== novo.plataforma && anterior.platina) {
       throw new Error('Desvincule a meta de platina antes de trocar a plataforma.');
     }
@@ -250,9 +259,13 @@ export function duplicarConquista(projeto: ProjetoDeGuia, item: ObjetoJson) {
 }
 
 
+export function edicoesAusentes(edicoes: ObjetoJson[], lista: ObjetoJson, meta: ObjetoJson) {
+  return edicoes.filter(e => aplica(meta, e) && !aplica(lista, e));
+}
+
 export function listasCompativeis(ficha: ObjetoJson, meta: ObjetoJson) {
-  const aplicaveis = itens(ficha.edicoes).filter(e => aplica(meta, e));
-  return itens(ficha.listas).filter(lista => aplicaveis.every(e => aplica(lista, e)));
+  const edicoes = itens(ficha.edicoes);
+  return itens(ficha.listas).filter(lista => !edicoesAusentes(edicoes, lista, meta).length);
 }
 
 export function passosDoCapitulo(ficha: ObjetoJson, meta: ObjetoJson) {
