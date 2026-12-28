@@ -30,12 +30,19 @@ function Vinculos({ titulo, opcoes, valor, mudar }: {
         return <label className="check" key={id} title={id}>
           <input type="checkbox" checked={atuais.includes(id)} onChange={e => {
             const nova = e.currentTarget.checked ? [...atuais, id] : atuais.filter(v => v !== id);
+            if (titulo === 'Passos do capítulo' && atuais[0] && nova[0] !== atuais[0] &&
+              !window.confirm('A mudança altera o destino de “Ver no roteiro”. Continuar?')) return;
             mudar(nova.length ? nova : undefined);
           }} />{nome(r)}
         </label>;
       })}
       {invalidos.map(id => <div key={id} className="linha-acao"><small className="texto-erro">Vínculo incompatível · {id}</small>
-        <button className="botao" onClick={() => mudar(atuais.filter(v => v !== id))}>Desvincular</button></div>)}
+        <button className="botao" onClick={() => {
+          const nova = atuais.filter(v => v !== id);
+          if (titulo === 'Passos do capítulo' && atuais[0] === id &&
+            !window.confirm('A mudança altera o destino de “Ver no roteiro”. Continuar?')) return;
+          mudar(nova.length ? nova : undefined);
+        }}>Desvincular</button></div>)}
     </div>
   </details>;
 }
@@ -82,6 +89,7 @@ export function Conquista({ ficha, item, original, mudar }: Propriedades) {
     {itens(capitulos.find(c => c.id === item.capitulo)?.passos).some(p => !p.id) &&
       <p className="dica">Apenas os passos com identificador podem ser vinculados.</p>}
     <Vinculos titulo="Passos do capítulo" opcoes={passos} valor={item.passos} mudar={passos => mudar({ passos })} />
+    {!!ids(item.passos).length && <p className="dica">“Ver no roteiro” abre a primeira etapa vinculada. O cartão aparece na última. Ordem atual · {ids(item.passos).map(id => texto(passos.find(p => p.id === id)?.titulo) || id).join(' → ')}</p>}
     <Vinculos titulo="Listas compatíveis com as edições" opcoes={listasCompativeis(ficha, item)} valor={item.listas} mudar={listas => mudar({ listas })} />
     <div className="linha-campos">
       <label>Grau PlayStation<select value={texto(item.grau)} onChange={e => mudar({ grau: e.currentTarget.value || undefined })}>

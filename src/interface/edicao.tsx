@@ -7,16 +7,22 @@ import type { ProblemaDoContrato } from '../contrato-dos-guias/diagnosticos.ts';
 import { registros, texto, type Secao } from '../editorial/editores.ts';
 import { Geral } from './geral.tsx';
 import { Colecoes } from './colecoes.tsx';
+import { Preparacao } from './preparacao.tsx';
+import { Roteiro, type Selecao } from './roteiro.tsx';
+import { capitulosDe, chave, passosDe } from '../editorial/roteiro.ts';
 
 export const secoes = {
   geral: 'Informações gerais',
   edicoes: 'Plataformas e edições',
   expansoes: 'Expansões',
+  preparacao: 'Antes de começar',
+  roteiro: 'Roteiro',
   conquistas: 'Conquistas',
 };
 
 const estados = {
   rascunho: 'Rascunho incompleto',
+  invalido: 'Estrutura inválida',
   estrutural: 'Estrutura válida',
   publicavel: 'Pronto para revisão editorial',
 };
@@ -28,7 +34,7 @@ function Problema({ dados, nivel, ir }: { dados: ProblemaDoContrato; nivel: stri
       <p>{dados.mensagem}</p>
       <code>{dados.caminho}</code>
       <small>{dados.codigo === 'identidade_alterada' ? 'Alteração incompatível' : dados.codigo === 'referencia_invalida' ? 'Referência inválida' : dados.codigo === 'regra_editorial' ? 'Pendência editorial' : dados.codigo}</small>
-      {/^\/(catalogo|ficha\/(edicoes|expansoes|conquistas|descricao|capa|arte|sobrePlatina|informacoes))/.test(dados.caminho) &&
+      {/^\/(catalogo|ficha\/(preparacao|capitulos|edicoes|expansoes|conquistas|descricao|capa|arte|sobrePlatina|informacoes))/.test(dados.caminho) &&
         <button className="botao" onClick={() => ir(dados.caminho)}>Ir ao editor</button>}
     </div>
   );
@@ -80,22 +86,47 @@ export function Editor(props: EditorProps) {
   const diagnostico = useMemo(() => diagnosticarProjeto(dadosParaValidar), [dadosParaValidar]);
   const [alvos, setAlvos] = useState<Partial<Record<Secao, string>>>({});
   const [visita, setVisita] = useState(0);
+  const [selecao, selecionar] = useState<Selecao>();
+  const [caminhoPreparo, preparar] = useState<string>();
+
+  function abrirRoteiro(id: string, passoId?: string) {
+    const c = capitulosDe(projeto).find(v => v.id === id);
+    if (!c) return;
+    const passo = passosDe(c).find(v => passoId && v.id === passoId);
+    selecionar({ capitulo: chave(c), passo: passo && chave(passo) });
+    navegar('roteiro');
+  }
 
   function ir(caminho: string) {
-    const [, , campo, indice, propriedade] = caminho.split('/');
-    const destino = campo === 'edicoes' || campo === 'expansoes' || campo === 'conquistas' ? campo : 'geral';
-    if (destino !== 'geral') {
+    const [, , campo, indice, propriedade, posicao, detalhe, subcampo] = caminho.split('/');
+    const destino = campo === 'capitulos' ? 'roteiro' : campo === 'preparacao' || campo === 'edicoes' || campo === 'expansoes' || campo === 'conquistas' ? campo : 'geral';
+    if (destino === 'roteiro') {
+      const c = capitulosDe(projeto)[Number(indice)];
+      if (c) {
+        const passo = propriedade === 'passos' && passosDe(c)[Number(posicao)];
+        selecionar({ capitulo: chave(c), passo: passo ? chave(passo) : undefined });
+      } else selecionar(undefined);
+    } else if (destino === 'preparacao') preparar(caminho);
+    else if (destino !== 'geral') {
       const item = registros(projeto.rascunho, destino)[Number(indice)];
       setAlvos({ ...alvos, [destino]: texto(item?.id) });
     }
     navegar(destino);
     setVisita(visita + 1);
     requestAnimationFrame(() => {
-      const chave = destino === 'geral' ? campo : propriedade;
-      const painel = document.querySelector<HTMLElement>('.propriedades, .campos-editor');
-      const campoAlvo = painel?.querySelector<HTMLElement>('[data-campo="' + chave + '"]');
-      const alvo = campoAlvo ?? painel;
+      const alvoCampo = destino === 'geral' ? campo : destino === 'preparacao' ? posicao ?? indice :
+        destino === 'roteiro' && propriedade === 'passos' ? detalhe : propriedade;
+      const painel = document.querySelector<HTMLElement>('.area-editor');
+      const campoAlvo = painel?.querySelector<HTMLElement>('[data-campo="' + CSS.escape(alvoCampo ?? '') + '"]');
+      const alvo = campoAlvo ?? painel?.querySelector<HTMLElement>('.propriedades, .campos-editor') ?? painel;
       if (alvo instanceof HTMLDetailsElement) alvo.open = true;
+      const campoTexto = alvoCampo === 'instrucoes' ? subcampo : alvoCampo === 'paragrafos' ? detalhe : undefined;
+      const textoAlvo = campoTexto && alvo?.querySelectorAll('textarea')[Number(campoTexto)];
+      if (textoAlvo) {
+        textoAlvo.scrollIntoView({ block: 'center' });
+        textoAlvo.focus({ preventScroll: true });
+        return;
+      }
       alvo?.scrollIntoView({ block: 'start' });
       alvo?.querySelector<HTMLElement>('input, textarea, select')?.focus({ preventScroll: true });
     });
@@ -108,7 +139,10 @@ export function Editor(props: EditorProps) {
     </div>
     <fieldset className="area-editor" disabled={ocupado} aria-label={secoes[secao]}>
       {secao === 'geral' ? <Geral {...props} /> :
-        <Colecoes key={secao + visita} tipo={secao} projeto={projeto} alterar={alterar}
+        secao === 'preparacao' ? <Preparacao key={visita} {...props} caminho={caminhoPreparo} /> :
+        secao === 'roteiro' ? <Roteiro key={visita} {...props} selecao={selecao} selecionar={selecionar}
+          abrir={id => { setAlvos({ ...alvos, conquistas: id }); setVisita(visita + 1); navegar('conquistas'); }} /> :
+        <Colecoes key={secao + visita} tipo={secao} projeto={projeto} alterar={alterar} abrirRoteiro={abrirRoteiro}
           alvo={alvos[secao] ?? ''} selecionar={id => setAlvos({ ...alvos, [secao]: id })} />}
     </fieldset>
   </div>;

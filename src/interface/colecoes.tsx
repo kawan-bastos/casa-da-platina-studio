@@ -78,11 +78,12 @@ function FiltrosDaLista({ ficha, filtros, mudar }: { ficha: ObjetoJson; filtros:
   </>;
 }
 
-export function Colecoes({ projeto, tipo, alterar, alvo, selecionar }: {
+export function Colecoes({ projeto, tipo, alterar, alvo, selecionar, abrirRoteiro }: {
   projeto: ProjetoDeGuia;
   tipo: Colecao;
   alterar: (p: ProjetoDeGuia) => void;
   alvo: string;
+  abrirRoteiro: (id: string, passo?: string) => void;
   selecionar: (id: string) => void;
 }) {
   const [filtros, setFiltros] = useState<Filtros>({});
@@ -175,6 +176,14 @@ export function Colecoes({ projeto, tipo, alterar, alvo, selecionar }: {
       </div>
       {erro && <p className="texto-erro" role="alert">{erro}</p>}
       {conquistas && <Conquista key={texto(item.id)} {...{ ficha, item, original, mudar }} />}
+      {conquistas && itens(ficha.capitulos).some(c => c.id === item.capitulo) && <div className="acoes-lista">
+        <button className="botao" onClick={() => abrirRoteiro(texto(item.capitulo))}>Abrir capítulo</button>
+        {ids(item.passos).map((id, i) => <button key={id} className="botao"
+          disabled={!itens(itens(ficha.capitulos).find(c => c.id === item.capitulo)?.passos).some(p => p.id === id)}
+          onClick={() => abrirRoteiro(texto(item.capitulo), id)}>
+          {i === 0 ? 'Ver no roteiro' : 'Abrir etapa ' + (i + 1)}
+        </button>)}
+      </div>}
       {edicoes && <Edicao key={texto(item.id)} {...{ ficha, item, original, mudar }} />}
       {refs.length > 0 && <details open={tipo === 'expansoes'}>
         <summary>Referências diretas ({refs.length})</summary>
