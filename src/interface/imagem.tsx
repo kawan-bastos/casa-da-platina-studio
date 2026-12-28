@@ -1,27 +1,35 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { ehMidiaDeGuiaOficial } from '../midias-dos-guias-oficiais.ts';
 import { arquivoDaImagem, incluirImagem, incluirUrl, type ImagemLocal, type Midia } from '../editorial/biblioteca.ts';
+import type { ObjetoJson } from '../editorial/json.ts';
+import type { Tamanho } from '../editorial/cartografia.ts';
 import type { ProjetoDeGuia } from '../editorial/projeto.ts';
 import { mensagemDeErro } from '../editorial/sessao.ts';
 import { selecionarImagem } from '../nativo/arquivos.ts';
 import type { EditorProps } from './edicao.tsx';
 
-export const ContextoMidias = createContext<(EditorProps & { indice: Midia[]; ir: (caminho: string) => void }) | null>(null);
+export const ContextoMidias = createContext<(EditorProps & { indice: Midia[]; ir: (caminho: string) => void; simular: (regiao: ObjetoJson, ponto: ObjetoJson) => void }) | null>(null);
 export const usarMidias = () => useContext(ContextoMidias)!;
 
-export function ImportarImagem({ incluir }: { incluir: (ref: string, p: ProjetoDeGuia) => ProjetoDeGuia }) {
+export async function medirImagem(local: ImagemLocal) {
+  const bitmap = await createImageBitmap(arquivoDaImagem(local)).catch(() => {
+    throw new Error('Não foi possível decodificar a imagem. Confira o arquivo e o formato.');
+  });
+  const tamanho = { largura: bitmap.width, altura: bitmap.height };
+  bitmap.close();
+  if (!tamanho.largura || !tamanho.altura || tamanho.largura * tamanho.altura > 40_000_000) {
+    throw new Error('Use uma imagem de até 40 megapixels.');
+  }
+  return tamanho;
+}
+
+export function ImportarImagem({ incluir }: { incluir: (ref: string, p: ProjetoDeGuia, tamanho: Tamanho) => ProjetoDeGuia }) {
   const { projeto, executar, podeImportar } = usarMidias();
   return <button className="botao" disabled={!podeImportar} onClick={() => executar(async () => {
     const arquivo = await selecionarImagem();
     if (!arquivo) return;
     const novo = incluirImagem(projeto, arquivo);
-    const bitmap = await createImageBitmap(arquivoDaImagem(novo.local)).catch(() => {
-      throw new Error('Não foi possível decodificar a imagem. Confira o arquivo e o formato.');
-    });
-    const pixels = bitmap.width * bitmap.height;
-    bitmap.close();
-    if (!pixels || pixels > 40_000_000) throw new Error('Use uma imagem de até 40 megapixels.');
-    return incluir(novo.local.referencia, novo.projeto);
+    return incluir(novo.local.referencia, novo.projeto, await medirImagem(novo.local));
   })}>Importar imagem</button>;
 }
 

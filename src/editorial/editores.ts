@@ -6,7 +6,7 @@ import type { DadosDoGuia, ProjetoDeGuia } from './projeto.ts';
 export const plataformas = { steam: 'Steam', xbox: 'Xbox', playstation: 'PlayStation' };
 export const graus = ['Bronze', 'Prata', 'Ouro', 'Platina'];
 export type Colecao = 'edicoes' | 'expansoes' | 'conquistas';
-export type Secao = Colecao | 'geral' | 'preparacao' | 'roteiro' | 'checklist' | 'midias' | 'fontes' | 'validacao' | 'publicacao';
+export type Secao = Colecao | 'geral' | 'preparacao' | 'roteiro' | 'checklist' | 'mapas' | 'midias' | 'fontes' | 'validacao' | 'publicacao';
 export type Campos = Record<string, Json | undefined>;
 export const texto = (valor: unknown) => typeof valor === 'string' ? valor : '';
 export const objetoOuVazio = (valor: unknown) => objeto(valor) ? valor : {};
@@ -348,4 +348,18 @@ export function listarConquistas(ficha: ObjetoJson, filtros: Filtros, locais?: R
     linhas.sort((a, b) => texto(a.meta[campo]).localeCompare(texto(b.meta[campo]), 'pt-BR', { numeric: true }));
   }
   return linhas;
+}
+// Um identificador ambíguo continua visível, mas não é um destino de navegação.
+export function indexarIds(registros: ObjetoJson[], chaveDoRegistro = (r: ObjetoJson) => texto(r.id)) {
+  const indice = new Map<string, ObjetoJson>();
+  const repetidos = new Set<string>();
+  for (const registro of registros) {
+    const valor = chaveDoRegistro(registro);
+    if (!ehIdentificador(valor) || repetidos.has(valor)) continue;
+    if (indice.has(valor)) {
+      repetidos.add(valor);
+      indice.delete(valor);
+    } else indice.set(valor, registro);
+  }
+  return indice;
 }

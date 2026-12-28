@@ -1,3 +1,5 @@
+import { caminhoDoPonto } from '../editorial/mapas.ts';
+import { usarMidias } from './imagem.tsx';
 import { useState } from 'react';
 import { aplica, fichaDe, ids, itens, nome, texto } from '../editorial/editores.ts';
 import type { ObjetoJson } from '../editorial/json.ts';
@@ -15,7 +17,8 @@ export function Referencias({ projeto, capitulo, passo, mudar, executar, abrir, 
   abrirChecklist: (lista: ObjetoJson, item?: ObjetoJson) => void;
 }) {
   const ficha = fichaDe(projeto.rascunho);
-  const { conquistas, legadas, marcadores } = refs;
+  const { ir } = usarMidias();
+  const { conquistas, legadas, marcadores, pontosVinculados } = refs;
   const [busca, pesquisar] = useState('');
   const [filtro, filtrar] = useState('');
   const [edicao, escolher] = useState('');
@@ -102,7 +105,7 @@ export function Referencias({ projeto, capitulo, passo, mudar, executar, abrir, 
     </details>
     {marcadores.length > 0 && <details>
       <summary>Mapa ({marcadores.length})</summary>
-      <ul className="referencias">{marcadores.map((v, i) => <li key={i}>{v}</li>)}</ul>
+      <ul className="referencias">{marcadores.map((v, i) => <li key={i}><button className="botao" onClick={() => ir(caminhoDoPonto(projeto, pontosVinculados[i]))}>{v}</button></li>)}</ul>
     </details>}
   </>;
 }

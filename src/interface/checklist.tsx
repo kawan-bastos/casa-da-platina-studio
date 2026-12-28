@@ -1,3 +1,5 @@
+import { caminhoDoPonto } from '../editorial/mapas.ts';
+import { usarMidias } from './imagem.tsx';
 import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ehTexto } from '../validacao-do-guia-online.ts';
 import {
@@ -198,12 +200,15 @@ function Vinculos({ refs, abrir, roteiro, lista, edicoes }: {
   lista: ObjetoJson;
   edicoes: ObjetoJson[];
 }) {
+  const { ir, projeto } = usarMidias();
   return <details open>
     <summary>Referências ({refs.length})</summary>
     <div className="vinculos">
       {!refs.length && <small>Sem referências encontradas.</small>}
       {refs.map((ref, i) => {
-        if (ref.tipo === 'Mapa') return <small key={i}>Mapa · {nome(ref.regiao)} · {nome(ref.ponto)} · {texto(ref.ponto.identificador)}</small>;
+        if (ref.tipo === 'Mapa') return <button className="registro" key={i} onClick={() => ir(caminhoDoPonto(projeto, ref.ponto))}>
+          Mapa · {nome(ref.regiao)} · {nome(ref.ponto)} · {texto(ref.ponto.identificador)}
+        </button>;
         if (ref.tipo === 'Conquista') {
           const ausentes = edicoesAusentes(edicoes, lista, ref.meta);
           return <button className="registro" key={i} onClick={() => abrir(texto(ref.meta.id))}>

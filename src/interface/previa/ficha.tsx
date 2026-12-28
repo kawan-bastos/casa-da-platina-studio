@@ -14,6 +14,7 @@ import './previa.css';
 
 type Props = {
   aberta: boolean;
+  alvoMapa?: { regiao: number; ponto: number };
   fechar: () => void;
   projeto: ProjetoDeGuia;
   indice: Midia[];
@@ -84,7 +85,7 @@ function Ficha() {
 
 type Estado = { edicao: string; porEdicao: Map<string, Simulacao> };
 
-export function PreviaDoGuia({ aberta, fechar, projeto, indice, diagnostico, corrigir }: Props) {
+export function PreviaDoGuia({ aberta, fechar, projeto, indice, diagnostico, corrigir, alvoMapa }: Props) {
   const dialogo = useRef<HTMLDialogElement>(null);
   const [estado, guardar] = useState<Estado>({ edicao: '', porEdicao: new Map() });
   const [reinicios, reiniciar] = useState(0);
@@ -122,6 +123,16 @@ export function PreviaDoGuia({ aberta, fechar, projeto, indice, diagnostico, cor
     alvo?.scrollIntoView({ block: 'start' });
     focar(undefined);
   }, [foco, aberta]);
+  useEffect(() => {
+    if (!aberta || !alvoMapa) return;
+    guardar(anterior => {
+      const porEdicao = new Map(anterior.porEdicao);
+      porEdicao.set(edicao, { ...(porEdicao.get(edicao) ?? iniciar()), aba: 'mapa', ...alvoMapa });
+      return { edicao, porEdicao };
+    });
+    visitar(n => n + 1);
+    focar({ alvo: alvoMapa.ponto });
+  }, [aberta, alvoMapa]);
   if (!p || !ctx) return null;
   const s = estado.porEdicao.get(edicao) ?? iniciar();
   function mudar(alteracao: Partial<Simulacao>, alvo?: number, vinculo = false) {

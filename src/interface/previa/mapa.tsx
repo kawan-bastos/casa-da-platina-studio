@@ -1,3 +1,6 @@
+import { amostraVisivel } from '../../editorial/cartografia.ts';
+import { Cartografia } from '../cartografia.tsx';
+import { tamanhoRegiao } from '../../editorial/mapas.ts';
 import { useMemo, useState } from 'react';
 import { ids, itens, objetoOuVazio, texto } from '../../editorial/editores.ts';
 import { alternar, identificador, revelar, titulo, type Registro } from '../../editorial/previa.ts';
@@ -46,18 +49,19 @@ function Marcador({ ponto }: { ponto: Registro }) {
 }
 
 function Regiao({ regiao }: { regiao: Registro }) {
-  const { p, s, mudar } = usarPrevia();
+  const { p, s, mudar, locais } = usarPrevia();
   const [camada, escolher] = useState('');
   const [busca, buscar] = useState('');
   const termo = normalizar(busca.trim());
   const pontos = p.pontos.get(regiao)!;
   const visiveis = useMemo(() => pontos.filter(pt => (!camada || pt.camada === camada)
-    && (!termo || normalizar([pt.titulo, pt.texto, pt.termos_busca].map(texto).join(' ')).includes(termo))), [pontos, camada, termo]);
-  const selecionado = visiveis.find(pt => chave(pt) === s.ponto);
+    && (!termo || normalizar([pt.identificador, pt.titulo, pt.texto, pt.termos_busca].map(texto).join(' ')).includes(termo))), [pontos, camada, termo]);
+  const selecionado = pontos.find(pt => chave(pt) === s.ponto);
+  const sobrepostos = amostraVisivel(visiveis, 150, selecionado);
   const terreno = objetoOuVazio(regiao.terreno);
   const largura = typeof regiao.largura === 'number' ? regiao.largura : 0;
   const altura = typeof regiao.altura === 'number' ? regiao.altura : 0;
-  const raster = Number.isSafeInteger(largura) && largura > 0 && Number.isSafeInteger(altura) && altura > 0;
+  const raster = tamanhoRegiao(regiao);
   const feitos = pontos.filter(pt => s.pontos.has(identificador(pt))).length;
   return <>
     <div className="linha-guia">
@@ -72,18 +76,10 @@ function Regiao({ regiao }: { regiao: Registro }) {
     {regiao.terreno !== undefined ? <section>
       <p>O Studio exibe os dados do atlas e os marcadores. A visualização do terreno em blocos está indisponível nesta versão.</p>
       <small>{texto(terreno.fonte)} · {largura} × {altura} · Zoom {typeof terreno.zoomMinimo === 'number' ? terreno.zoomMinimo : '—'}–{typeof terreno.zoomMaximo === 'number' ? terreno.zoomMaximo : '—'}</small>
-    </section> : raster ? <div className="raster-guia" style={{ aspectRatio: largura + '/' + altura }}>
-      <Imagem referencia={texto(regiao.imagem)} descricao={titulo(regiao)} />
-      {visiveis.slice(0, 150).map(pt => {
-        const { x, y } = pt;
-        if (typeof x !== 'number' || typeof y !== 'number' || x < 0 || x > largura || y < 0 || y > altura) return null;
-        return <button key={chave(pt)} title={titulo(pt)} aria-label={titulo(pt)} aria-pressed={selecionado === pt}
-          className={s.pontos.has(identificador(pt)) ? 'concluido' : ''}
-          style={{ left: 100 * x / largura + '%', top: 100 * y / altura + '%' }}
-          onClick={() => mudar({ ponto: chave(pt), regiao: chave(regiao) }, chave(pt))} />;
-      })}
-    </div> : <Pendencia caminho={p.caminho(regiao)}>Dimensões inválidas.</Pendencia>}
-    {regiao.terreno === undefined && visiveis.length > 150 && <small>Primeiros 150 pontos sobre a imagem. Use a busca ou a camada para restringir a seleção.</small>}
+    </section> : raster ? <Cartografia key={texto(regiao.imagem)} imagem={texto(regiao.imagem)} local={locais.get(texto(regiao.imagem))}
+      tamanho={raster} pontos={sobrepostos} selecionado={selecionado} concluidos={s.pontos}
+      selecionar={pt => mudar({ ponto: chave(pt), regiao: chave(regiao) }, chave(pt))} /> : <Pendencia caminho={p.caminho(regiao)}>Dimensões inválidas.</Pendencia>}
+    {regiao.terreno === undefined && visiveis.length > 150 && <small>Primeiros 150 de {visiveis.length} pontos do filtro. A seleção permanece visível. Use a lista para localizar outros pontos.</small>}
     {selecionado && <Marcador ponto={selecionado} />}
     {!visiveis.length && <p role="status">Nenhum marcador encontrado.</p>}
     <div className="lista-mapa">

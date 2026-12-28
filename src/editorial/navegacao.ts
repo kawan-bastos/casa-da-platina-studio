@@ -10,6 +10,7 @@ export const secoes: Record<Secao, string> = {
   roteiro: 'Roteiro',
   checklist: 'Checklist',
   conquistas: 'Conquistas',
+  mapas: 'Mapas',
   midias: 'Mídias',
   fontes: 'Fontes e créditos',
   validacao: 'Validação',
@@ -18,8 +19,9 @@ export const secoes: Record<Secao, string> = {
 
 export function editorDoCaminho(caminho: string): Secao | undefined {
   const [, raiz, campo] = caminho.split('/');
+  if (raiz === 'mapa' || raiz === 'catalogo' && campo === 'mapa') return 'mapas';
   if (raiz === 'catalogo') return campo === 'plataformas' ? 'edicoes' : 'geral';
-  if (raiz === 'guia' || raiz === 'mapa') return 'geral';
+  if (raiz === 'guia') return 'geral';
   if (raiz !== 'ficha') return;
   switch (campo) {
     case 'edicoes': case 'expansoes': case 'conquistas': case 'preparacao': return campo;

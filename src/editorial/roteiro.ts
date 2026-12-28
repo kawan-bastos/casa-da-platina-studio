@@ -46,6 +46,7 @@ export function referencias(p: ProjetoDeGuia, c: ObjetoJson, passo?: ObjetoJson)
   const pontos = itens(mapa.regioes).flatMap(r => itens(r.marcadores));
   const nomes = new Map(pontos.map(pt => [pt.identificador, texto(pt.titulo)]));
   const marcadores: string[] = [];
+  const pontosVinculados: ObjetoJson[] = [];
   for (const ponto of pontos) {
     const motivos: string[] = [];
     const corresponde = (v: ObjetoJson) => v.capitulo === c.id && (!passo || passo.id && v.passo === passo.id);
@@ -53,11 +54,12 @@ export function referencias(p: ProjetoDeGuia, c: ObjetoJson, passo?: ObjetoJson)
     if (itens(ponto.passosRelacionados).some(corresponde)) motivos.push('etapa relacionada');
     if (!passo && objetoOuVazio(ponto.spoiler).revelar_na_etapa === c.id) motivos.push('revelação de spoiler');
     if (motivos.length) {
+      pontosVinculados.push(ponto);
       const destinos = ids(ponto.destinosNoMapa).map(id => nomes.get(id) || id);
       marcadores.push([texto(ponto.titulo), ...motivos, ...destinos.map(d => 'destino ' + d)].join(' · '));
     }
   }
-  return { conquistas, legadas, marcadores };
+  return { conquistas, legadas, marcadores, pontosVinculados };
 }
 
 export function publicado(p: ProjetoDeGuia, c: ObjetoJson, passo?: ObjetoJson) {

@@ -15,6 +15,7 @@ import { capitulosDe, chave, passosDe } from '../editorial/roteiro.ts';
 import { indexarMidias } from '../editorial/biblioteca.ts';
 import { ContextoMidias } from './imagem.tsx';
 import { Midias } from './midias.tsx';
+import { Mapas } from './mapas.tsx';
 import { Fontes } from './fontes.tsx';
 import { PreviaDoGuia } from './previa/ficha.tsx';
 
@@ -51,6 +52,7 @@ export type EditorProps = {
 export function Editor(props: EditorProps) {
   const { projeto, secao, navegar, alterar, ocupado } = props;
   const [previa, mostrarPrevia] = useState(false);
+  const [alvoPrevia, focarPrevia] = useState<{ regiao: number; ponto: number }>();
   const diferido = useDeferredValue(projeto);
   const dadosParaValidar = previa || secao === 'validacao' || secao === 'publicacao' ? projeto : diferido;
   const indice = useMemo(() => indexarMidias(projeto, true), [projeto.rascunho, projeto.original, projeto.biblioteca, projeto.idSugerido]);
@@ -65,6 +67,7 @@ export function Editor(props: EditorProps) {
   const [selecao, selecionar] = useState<Selecao>();
   const [checklist, selecionarChecklist] = useState<SelecaoChecklist>();
   const [caminhoPreparo, preparar] = useState<string>();
+  const [caminhoMapa, selecionarMapa] = useState<string>();
   const [caminhoMidia, selecionarMidia] = useState<string>();
   const [midia, selecionarReferencia] = useState<Diagnostico['midia']>();
   const [problema, mostrarProblema] = useState<{ dados: Diagnostico; projeto: ProjetoDeGuia; secao: Secao }>();
@@ -76,6 +79,7 @@ export function Editor(props: EditorProps) {
       selecionarReferencia(undefined);
     }
     if (destino === 'fontes') selecionarFonte(undefined);
+    if (destino === 'mapas') selecionarMapa(undefined);
     navegar(destino);
   }
 
@@ -117,6 +121,7 @@ export function Editor(props: EditorProps) {
     } else if (destino === 'checklist') {
       selecionarChecklist(objeto(registro) ? { lista: chave(registro), item: propriedade === 'itens' && objeto(filho) ? chave(filho) : undefined } : undefined);
     } else if (destino === 'preparacao') preparar(caminho);
+    else if (destino === 'mapas') selecionarMapa(caminho);
     else if (destino === 'midias') {
       selecionarReferencia(diagnostico?.midia);
       selecionarMidia(diagnostico?.midia ? undefined : caminho);
@@ -134,13 +139,14 @@ export function Editor(props: EditorProps) {
         alvo?.querySelector('input')?.focus({ preventScroll: true });
         return;
       }
-      const alvoCampo = destino === 'geral' ? raiz === 'mapa' || campo === 'mapa' ? 'mapa' :
+      const alvoCampo = destino === 'mapas' ? raiz === 'catalogo' ? 'versao' : detalhe ?? propriedade ?? campo :
+        destino === 'geral' ?
         caminho === '/catalogo' && !projeto.rascunho.catalogo ? 'arquivos' : caminho.startsWith('/catalogo/ficha/') ? indice : campo :
         destino === 'midias' || destino === 'fontes' ? campo : destino === 'preparacao' ? posicao ?? indice :
         destino === 'roteiro' && propriedade === 'passos' || destino === 'checklist' && propriedade === 'itens' ? detalhe : propriedade;
       const painel = document.querySelector<HTMLElement>('.area-editor');
       const campoAlvo = painel?.querySelector<HTMLElement>('[data-campo="' + CSS.escape(alvoCampo ?? '') + '"]');
-      const alvo = campoAlvo ?? painel?.querySelector<HTMLElement>('.propriedades, .campos-editor') ?? painel;
+      const alvo = campoAlvo ?? painel?.querySelector<HTMLElement>('.propriedades, .campos-editor, aside.painel-mapa') ?? painel;
       if (alvo instanceof HTMLDetailsElement) alvo.open = true;
       const detalhes = alvo?.closest('details');
       if (detalhes) detalhes.open = true;
@@ -152,12 +158,18 @@ export function Editor(props: EditorProps) {
         return;
       }
       alvo?.scrollIntoView({ block: 'start' });
-      alvo?.querySelector<HTMLElement>('input, textarea, select')?.focus({ preventScroll: true });
+      const controle = alvo?.matches('input, textarea, select') ? alvo : alvo?.querySelector<HTMLElement>('input, textarea, select');
+      controle?.focus({ preventScroll: true });
     });
   }
 
-  return <ContextoMidias.Provider value={{ ...props, indice: indiceMidias, ir, navegar: abrirSecao }}><div className="editor">
-    <PreviaDoGuia aberta={previa} fechar={() => mostrarPrevia(false)} projeto={projeto} indice={indice}
+  function simular(regiao: ObjetoJson, ponto: ObjetoJson) {
+    focarPrevia({ regiao: chave(regiao), ponto: chave(ponto) });
+    mostrarPrevia(true);
+  }
+
+  return <ContextoMidias.Provider value={{ ...props, indice: indiceMidias, ir, navegar: abrirSecao, simular }}><div className="editor">
+    <PreviaDoGuia aberta={previa} alvoMapa={alvoPrevia} fechar={() => mostrarPrevia(false)} projeto={projeto} indice={indice}
       diagnostico={diagnostico} corrigir={(caminho, d) => {
         mostrarPrevia(false);
         if (caminho && (editorDoCaminho(caminho) || d?.midia)) ir(caminho, d);
@@ -167,7 +179,7 @@ export function Editor(props: EditorProps) {
       <h2>{secoes[secao]}</h2>
       <div className="acoes-lista">
         <button className="botao principal" disabled={ocupado} aria-haspopup="dialog"
-          onClick={() => mostrarPrevia(true)}>Pré-visualizar guia</button>
+          onClick={() => { focarPrevia(undefined); mostrarPrevia(true); }}>Pré-visualizar guia</button>
         {secao !== 'validacao' && <button className="botao painel-validacao" onClick={() => navegar('validacao')}>
           Validação · {dadosParaValidar !== projeto ? 'Verificando…' : estados[diagnostico.estado]}
         </button>}
@@ -182,6 +194,7 @@ export function Editor(props: EditorProps) {
       {secao === 'validacao' ? <Validacao resultado={diagnostico} corrigir={d => ir(d.caminho!, d)} /> :
         secao === 'publicacao' ? <Publicacao resultado={diagnostico} corrigir={d => ir(d.caminho!, d)} /> :
         secao === 'geral' ? <Geral {...props} /> :
+        secao === 'mapas' ? <Mapas key={visita} caminho={caminhoMapa} /> :
         secao === 'midias' ? <Midias key={visita} caminho={caminhoMidia} referencia={midia} /> :
         secao === 'fontes' ? <Fontes key={visita} caminho={caminhoFonte} /> :
         secao === 'preparacao' ? <Preparacao key={visita} {...props} caminho={caminhoPreparo} /> :

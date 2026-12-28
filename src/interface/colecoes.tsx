@@ -1,3 +1,5 @@
+import { caminhoDoPonto, mapaDe, pontosDe, tituloMapa } from '../editorial/mapas.ts';
+import { usarMidias } from './imagem.tsx';
 import { useMemo, useState, type FormEvent } from 'react';
 import { dependencias, duplicarConquista, fichaDe, graus, guardarRegistro, ids, itens, listarConquistas, moverConquista, nome, origem, plataformas, registros, removerRegistro, sugerirId, sincronizarPlataformas, texto, type Colecao, type Filtros } from '../editorial/editores.ts';
 import { mensagemDeErro } from '../editorial/sessao.ts';
@@ -88,6 +90,7 @@ export function Colecoes({ projeto, tipo, alterar, alvo, posicao, selecionar, ab
   abrirChecklist: (lista: ObjetoJson) => void;
   selecionar: (id: string) => void;
 }) {
+  const { ir } = usarMidias();
   const [filtros, setFiltros] = useState<Filtros>({});
   const [dialogo, setDialogo] = useState<'novo' | 'id' | 'remover' | 'plataforma'>();
   const [plataforma, setPlataforma] = useState('');
@@ -187,7 +190,10 @@ export function Colecoes({ projeto, tipo, alterar, alvo, posicao, selecionar, ab
       {edicoes && <Edicao key={texto(item.id)} {...{ ficha, item, original, mudar }} />}
       {refs.length > 0 && <details open={tipo === 'expansoes'}>
         <summary>Referências diretas ({refs.length})</summary>
-        <ul className="referencias">{refs.map((ref, i) => <li key={i}>{ref}</li>)}</ul>
+        <ul className="referencias">{refs.filter(ref => !conquistas || !ref.startsWith('Mapa · ')).map((ref, i) => <li key={i}>{ref}</li>)}
+          {conquistas && pontosDe(mapaDe(projeto)).filter(pt => ids(pt.conquistas).includes(texto(item.id))).map((pt, i) =>
+            <li key={'mapa-' + i}><button className="botao" onClick={() => ir(caminhoDoPonto(projeto, pt))}>Mapa · {tituloMapa(pt)}</button></li>)}
+        </ul>
       </details>}
       {!original && refs.length > 0 && <p className="dica">Resolva os vínculos antes de remover ou mudar o ID.</p>}
       <div className="acoes-lista">

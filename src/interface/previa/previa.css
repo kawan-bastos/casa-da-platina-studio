@@ -163,20 +163,6 @@ dialog.previa-do-guia {
 .cartao-meta summary { border: none; color: var(--ciano); padding: 6px 0; }
 .item-guia .vinculos-guia { margin-left: 27px; }
 .mapa-guia > label { max-width: 440px; }
-.raster-guia { position: relative; width: min(100%, 850px); margin: 18px auto; background: #10232d; }
-.raster-guia .imagem-guia { position: absolute; inset: 0; }
-.raster-guia img { position: absolute; inset: 0; object-fit: fill; }
-.raster-guia button:not(.atalho) {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--ciano);
-  border: 2px solid #06151d;
-}
-.raster-guia button.concluido { background: #bed4bd; }
-.raster-guia button[aria-pressed=true] { outline: 3px solid #fff; z-index: 1; }
 .lista-mapa { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 10px; margin: 20px 0; }
 @media (max-width: 940px) {
   .visao-guia, .corpo-guia { grid-template-columns: 1fr; }

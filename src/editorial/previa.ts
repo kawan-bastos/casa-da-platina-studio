@@ -1,5 +1,5 @@
-import { ehIdentificador, ehTexto } from '../validacao-do-guia-online.ts';
-import { aplica, fichaDe, ids, itens, objetoOuVazio, plataformas, texto, verificarChaves } from './editores.ts';
+import { ehTexto } from '../validacao-do-guia-online.ts';
+import { indexarIds as indexar, aplica, fichaDe, ids, itens, objetoOuVazio, plataformas, texto, verificarChaves } from './editores.ts';
 import { indexarReferencias } from './checklist.ts';
 import { objeto, type Json, type ObjetoJson } from './json.ts';
 import type { DadosDoGuia } from './projeto.ts';
@@ -39,21 +39,6 @@ export function iniciar(): Simulacao {
 export const id = (r: Registro) => texto(r.id);
 export const identificador = (r: Registro) => texto(r.identificador);
 export const titulo = (r: Registro) => texto(r.titulo).trim() || 'Título pendente';
-
-// Um identificador ambíguo continua visível, mas não é um destino de navegação.
-function indexar(registros: Registro[], chaveDoRegistro = id) {
-  const indice = new Map<string, Registro>();
-  const repetidos = new Set<string>();
-  for (const registro of registros) {
-    const valor = chaveDoRegistro(registro);
-    if (!ehIdentificador(valor) || repetidos.has(valor)) continue;
-    if (indice.has(valor)) {
-      repetidos.add(valor);
-      indice.delete(valor);
-    } else indice.set(valor, registro);
-  }
-  return indice;
-}
 
 export function projetarPrevia(dados: DadosDoGuia) {
   const ficha = fichaDe(dados);
