@@ -4,6 +4,7 @@ import { objeto, type Json, type ObjetoJson } from './json.ts';
 import { mover, substituir } from './preparacao.ts';
 import type { ProjetoDeGuia } from './projeto.ts';
 import { dimensoes, dentro, type Posicao, type Tamanho } from './cartografia.ts';
+import { limiteDePixels } from './dimensoes-imagem.ts';
 
 export const mapaDe = (p: ProjetoDeGuia) => objetoOuVazio(p.rascunho.mapa?.mapa);
 export const idMapa = (r: ObjetoJson) => texto(r.identificador);
@@ -111,7 +112,7 @@ export function ordenarMapa(p: ProjetoDeGuia, grupo: 'camadas' | 'regioes', regi
 export function definirImagem(p: ProjetoDeGuia, regiao: ObjetoJson, imagem: string, tamanho?: Tamanho, confirmar = false) {
   const mudou = imagem !== regiao.imagem || !!tamanho && (tamanho.largura !== regiao.largura || tamanho.altura !== regiao.altura);
   if (!mudou) return p;
-  if (tamanho && (!dimensoes(tamanho.largura, tamanho.altura) || tamanho.largura * tamanho.altura > 40_000_000)) {
+  if (tamanho && (!dimensoes(tamanho.largura, tamanho.altura) || tamanho.largura * tamanho.altura > limiteDePixels)) {
     throw new Error('Use dimensões válidas de até 40 megapixels.');
   }
   if (importado(p, 'regioes', regiao)) throw new Error('A imagem e as dimensões da região importada estão protegidas.');

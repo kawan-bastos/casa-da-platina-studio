@@ -5,6 +5,7 @@ import type { ObjetoJson } from '../editorial/json.ts';
 import type { Tamanho } from '../editorial/cartografia.ts';
 import type { ProjetoDeGuia } from '../editorial/projeto.ts';
 import { mensagemDeErro } from '../editorial/sessao.ts';
+import { limiteDePixels } from '../editorial/dimensoes-imagem.ts';
 import { selecionarImagem } from '../nativo/arquivos.ts';
 import type { EditorProps } from './edicao.tsx';
 
@@ -17,7 +18,7 @@ export async function medirImagem(local: ImagemLocal) {
   });
   const tamanho = { largura: bitmap.width, altura: bitmap.height };
   bitmap.close();
-  if (!tamanho.largura || !tamanho.altura || tamanho.largura * tamanho.altura > 40_000_000) {
+  if (!tamanho.largura || !tamanho.altura || tamanho.largura * tamanho.altura > limiteDePixels) {
     throw new Error('Use uma imagem de até 40 megapixels.');
   }
   return tamanho;

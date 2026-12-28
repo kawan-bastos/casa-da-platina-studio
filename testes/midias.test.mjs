@@ -7,12 +7,41 @@ import { prepararExportacao } from '../src/editorial/intercambio.ts';
 import { chaveDaCaptura, diagnosticoDaGaleria, enderecoDeFonte, lerYoutube, repeticoes } from '../src/editorial/referencias.ts';
 import { alterarPasso } from '../src/editorial/roteiro.ts';
 import { SessaoDeProjeto } from '../src/editorial/sessao.ts';
+import { excedeDimensoes } from '../src/editorial/dimensoes-imagem.ts';
 
 const png = {
   nome: 'Capa.png',
   dados: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
 };
 const url = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/42/capa.jpg?t=123';
+
+test('recusa dimensões excessivas antes de decodificar, inclusive em projetos externos', () => {
+  const p = criarProjeto('jogo', 'Jogo');
+  const numero = n => Buffer.from(n.toString(16).padStart(8, '0'), 'hex');
+  const caixa = (tipo, dados) => Buffer.concat([numero(dados.length + 8), Buffer.from(tipo), dados]);
+  for (const largura of [8000, 8001]) {
+    const dimensoes = Buffer.concat([numero(largura), numero(5000)]);
+    const original = Buffer.from(png.dados, 'base64');
+    dimensoes.copy(original, 16);
+    const imagem = { nome: 'teste.png', dados: original.toString('base64') };
+    const jpeg = Buffer.concat([Buffer.from('ffd8ffe000040000ffc20008081388', 'hex'), numero(largura).subarray(2), Buffer.from([3])]);
+    const webp = Buffer.alloc(30);
+    webp.write('VP8X', 12);
+    webp.writeUIntLE(largura - 1, 24, 3);
+    webp.writeUIntLE(4999, 27, 3);
+    const avif = caixa('meta', Buffer.concat([numero(0), caixa('iprp', caixa('ipco', caixa('ispe', Buffer.concat([numero(0), dimensoes]))))]));
+    for (const [tipo, bytes] of Object.entries({ jpeg, webp, avif })) {
+      assert.equal(excedeDimensoes(bytes.toString('latin1'), tipo), largura > 8000);
+    }
+    if (largura === 8000) {
+      assert.equal(incluirImagem(p, imagem).local.dados, imagem.dados);
+    } else {
+      assert.throws(() => incluirImagem(p, imagem), /40 megapixels/);
+      const biblioteca = [{ ...imagem, referencia: 'studio:' + 'a'.repeat(32) }];
+      assert.throws(() => abrirProjeto(serializarProjeto({ ...p, biblioteca })), /biblioteca/);
+    }
+  }
+});
 
 test('um WebP truncado com cabeçalho reconhecido é recusado na importação e na reabertura', () => {
   const p = criarProjeto('jogo', 'Jogo');

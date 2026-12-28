@@ -3,6 +3,7 @@ import { ehIdentificador, ehTexto, ehVideoDoGuia } from '../validacao-do-guia-on
 import { objeto, type Json } from './json.ts';
 import { identificarGuia, type DadosDoGuia, type ProjetoDeGuia } from './projeto.ts';
 import { gerarId, texto } from './editores.ts';
+import { excedeDimensoes } from './dimensoes-imagem.ts';
 
 export type ImagemLocal = { referencia: string; nome: string; dados: string; preparadaPara?: string };
 export type RegistroDeMidia = ImagemLocal | { referencia: string };
@@ -42,6 +43,7 @@ function imagemValida(item: ImagemLocal) {
   try {
     const bytes = atob(dados);
     if (btoa(bytes) !== dados) return false;
+    if (excedeDimensoes(bytes, formato(nome))) return false;
     switch (formato(nome)) {
       case 'png': return bytes.startsWith('\x89PNG\r\n\x1a\n') && bytes.endsWith('IEND\xaeB\x60\x82');
       case 'jpeg': return bytes.startsWith('\xff\xd8\xff') && bytes.endsWith('\xff\xd9');
@@ -85,7 +87,7 @@ export function incluirImagem(projeto: ProjetoDeGuia, arquivo: Pick<ImagemLocal,
   const biblioteca = projeto.biblioteca ?? [];
   const referencia = 'studio:' + crypto.randomUUID().replaceAll('-', '');
   const local = { ...arquivo, referencia };
-  if (!imagemValida(local)) throw new Error('A imagem está incompleta ou tem formato ou nome inválido.');
+  if (!imagemValida(local)) throw new Error('A imagem está incompleta, tem formato ou nome inválido ou excede 12 MiB ou 40 megapixels.');
   const total = biblioteca.reduce((soma, item) => soma + ('dados' in item ? tamanho(item.dados) : 0), tamanho(arquivo.dados));
   if (total > limiteTotal) throw new Error('A biblioteca local excederia 32 MiB. Remova imagens sem uso antes de importar.');
   if (biblioteca.some(item => item.referencia === referencia)) throw new Error('Identificador já utilizado. Tente novamente.');

@@ -1,6 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { ehMidiaDeGuiaOficial } from '../midias-dos-guias-oficiais.ts';
 import { arquivoDaImagem, type ImagemLocal } from '../editorial/biblioteca.ts';
+import { limiteDePixels } from '../editorial/dimensoes-imagem.ts';
 import { aproximar, dentro, enquadrar, posicionar, type Camera, type Posicao, type Tamanho } from '../editorial/cartografia.ts';
 import { idMapa, tituloMapa } from '../editorial/mapas.ts';
 import { chave } from '../editorial/roteiro.ts';
@@ -173,7 +174,7 @@ export function Cartografia(props: Props) {
           onError={() => falhar('Imagem indisponível. Confira o arquivo ou a conexão.')}
           onLoad={e => {
             const { naturalWidth, naturalHeight } = e.currentTarget;
-            if (!naturalWidth || !naturalHeight || naturalWidth * naturalHeight > 40_000_000) {
+            if (!naturalWidth || !naturalHeight || naturalWidth * naturalHeight > limiteDePixels) {
               falhar('Use uma imagem de até 40 megapixels.');
               return;
             }
