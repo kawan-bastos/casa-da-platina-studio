@@ -13,6 +13,7 @@ import { prepararContribuicao } from '../src/editorial/publicacao.ts';
 import { SessaoDeProjeto } from '../src/editorial/sessao.ts';
 import { indexarMidias } from '../src/editorial/biblioteca.ts';
 import { contexto, projetarPrevia } from '../src/editorial/previa.ts';
+import { criarLista, indexarChecklist, removerChecklist, transferirItem } from '../src/editorial/checklist.ts';
 
 test('a prévia lê os passos antigos de A Short Hike e as regiões do atlas de Elden Ring', () => {
   const curto = preparar('a-short-hike').projeto;
@@ -41,6 +42,40 @@ const lerArquivo = (caminho) => execFileSync('git', ['-C', checkout, 'show', `${
   encoding: 'utf8', maxBuffer: 8 * 1024 * 1024,
 });
 const lerConteudo = (nome) => lerArquivo(`conteudo/${nome}.json`);
+
+test('as fontes intactas e os envelopes publicados preservam listas e identidades após reabrir', () => {
+  const catalogo = lerCatalogoImportado(lerConteudo('catalogo-dos-guias'));
+  for (const id of ['a-short-hike', 'elden-ring']) {
+    const entrada = catalogo.find(e => e.id === id);
+    const guia = JSON.parse(lerConteudo('guia-' + id));
+    const mapa = entrada.mapa && JSON.parse(lerConteudo('mapa-' + id));
+    const pacote = { ...guia, versao_esquema: 2, id, versao: entrada.versao };
+    let p = adicionarCatalogo(importarGuia(JSON.stringify(pacote), 'pacote.json'), entrada, 'catalogo.json');
+    if (mapa) p = adicionarMapa(p, JSON.stringify({ ...mapa, versao_esquema: 2, id, versao: entrada.mapa.versao }), 'mapa.json');
+    const aberto = abrirProjeto(serializarProjeto(p));
+    const copias = prepararExportacao(aberto);
+    assert.deepEqual(JSON.parse(copias.guia), pacote);
+    const contribuicao = prepararContribuicao(aberto);
+    assert.deepEqual(JSON.parse(contribuicao.guia), guia);
+    assert.deepEqual(JSON.parse(contribuicao.catalogo), entrada);
+    assert.deepEqual(contribuicao.mapa && JSON.parse(contribuicao.mapa), mapa);
+    const { projeto, lista } = criarLista(aberto, 'Nova lista');
+    const indice = indexarChecklist(projeto);
+    for (const publicada of indice.listas.slice(0, -1)) {
+      assert.throws(() => removerChecklist(projeto, publicada), /importada/);
+      for (const item of publicada.itens) {
+        assert.throws(() => transferirItem(projeto, publicada, item, lista), /importada/);
+      }
+    }
+    if (mapa) {
+      assert.ok(indice.listas.some(l => indice.referencias(l).some(ref => ref.tipo === 'Mapa')));
+    } else {
+      for (const nome of ['penas-do-inicio', 'penas-prateadas', 'peixes-do-diario']) {
+        assert.ok(indice.publicadas.has(nome));
+      }
+    }
+  }
+});
 
 test('as contribuições preservam as fontes oficiais e as revisões da base importada', () => {
   for (const id of ['a-short-hike', 'elden-ring']) {

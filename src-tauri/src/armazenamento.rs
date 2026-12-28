@@ -570,6 +570,45 @@ mod testes {
     const PROJETO: &str = r#"{"formato":"casa-da-platina-studio","versaoProjeto":1,"revisaoContrato":"b6020645d944047829c8f04c8f45bf6b5e5da891","tipo":"guia","rascunho":{"guia":{"ficha":{"descricao":"Base","edicoes":[{"steam":{"conquistas":{"a":"SteamA"}}}]},"futuro":[1e400,9007199254740993,-0]},"catalogo":{"id":"teste"},"mapa":{"mapa":{"versao":"1.0.0"}}},"original":{"guia":{"ficha":{}}},"futuro":{"ordenacao":[3,1,2]}}"#;
 
     #[test]
+    fn impede_segunda_instancia_e_destinos_fora_do_fluxo_autorizado() {
+        let pasta = tempfile::tempdir().unwrap();
+        let raiz = pasta.path().join("privado");
+        let mut dados = Armazenamento::abrir(&raiz).unwrap();
+        assert!(Armazenamento::abrir(&raiz).is_err());
+        assert!(dados
+            .gravar_recuperacao("../fora", "Teste", PROJETO)
+            .is_err());
+        assert!(dados
+            .abrir_recente(SESSAO, &pasta.path().join("guia.platina-studio"))
+            .is_err());
+        let privado = raiz.join("historico").join("teste.platina-studio");
+        let indisponivel = pasta.path().join("ausente").join("teste.platina-studio");
+        for caminho in [&privado, &indisponivel] {
+            assert!(dados
+                .gravar_projeto(SESSAO, "Teste", PROJETO.into(), Some(caminho), false)
+                .is_err());
+            assert!(!caminho.exists());
+        }
+        drop(dados);
+        assert!(Armazenamento::abrir(&raiz).is_ok());
+    }
+
+    #[test]
+    fn reabre_sem_apagar_registros_validos_apos_interrupcao() {
+        let pasta = tempfile::tempdir().unwrap();
+        let mut dados = Armazenamento::abrir(pasta.path()).unwrap();
+        dados.gravar_recuperacao(SESSAO, "Teste", PROJETO).unwrap();
+        let temporario = pasta
+            .path()
+            .join("recuperacao/.studio-gravacao-interrompida");
+        fs::write(&temporario, "{").unwrap();
+        drop(dados);
+        let mut dados = Armazenamento::abrir(pasta.path()).unwrap();
+        assert!(!temporario.exists());
+        assert_eq!(dados.recuperar(SESSAO).unwrap().arquivo.texto, PROJETO);
+    }
+
+    #[test]
     fn reabre_rascunho_depois_de_interrupcao_e_descarta_somente_a_copia() {
         let pasta = tempfile::tempdir().unwrap();
         let mut dados = Armazenamento::abrir(pasta.path()).unwrap();

@@ -146,3 +146,33 @@ test('bloqueia endereços temporários, dados incorporados e URLs novas sem conf
   assert.throws(() => prepararContribuicao(novo));
   assert.throws(() => prepararContribuicao(alterarGeral(p, 'ficha', { futuro: 'a'.repeat(1024 * 1024) })));
 });
+
+test('a comparação de passos sem ID usa a posição e a revisão continua obrigatória após reordenar', () => {
+  const p = farol();
+  const capitulo = p.rascunho.guia.ficha.capitulos[0];
+  const primeiro = { ...capitulo.passos[0] };
+  delete primeiro.id;
+  const segundo = { ...primeiro, titulo: 'Volte à casa' };
+  const base = importar(alterarGeral(p, 'ficha', {
+    capitulos: [{ ...capitulo, passos: [primeiro, segundo] }],
+    conquistas: [{ ...p.rascunho.guia.ficha.conquistas[0], passos: undefined }],
+  }));
+  const atual = alterarGeral(base, 'ficha', { capitulos: [{ ...capitulo, passos: [segundo, primeiro] }] });
+  const resultado = diagnosticarProjeto(atual);
+  assert.deepEqual(resultado.alteracoes.filter(a => a.grupo === 'Etapas').map(a => a.tipo), ['Alterado', 'Alterado']);
+  assert.equal(resultado.publicacao.caminho, '/catalogo/versao');
+  assert.throws(() => prepararContribuicao(atual));
+  const saida = prepararContribuicao(alterarGeral(atual, 'catalogo', { versao: '1.0.1' }));
+  assert.deepEqual(JSON.parse(saida.guia).ficha.capitulos[0].passos, [segundo, primeiro]);
+});
+
+test('o limite de download inclui caracteres multibyte, envelope e quebra de linha', () => {
+  const p = farol();
+  const fonte = p.rascunho.guia;
+  const envelope = { ...fonte, extra: '', versao_esquema: 2, id: p.rascunho.catalogo.id, versao: '1.0.0' };
+  const espaco = 1024 * 1024 - Buffer.byteLength(JSON.stringify(envelope) + '\n');
+  const extra = 'á'.repeat(Math.floor(espaco / 2)) + 'a'.repeat(espaco % 2);
+  const comExtra = valor => ({ ...p, rascunho: { ...p.rascunho, guia: { ...fonte, extra: valor } } });
+  assert.equal(diagnosticarProjeto(comExtra(extra)).estado, 'publicavel');
+  assert.throws(() => prepararContribuicao(comExtra(extra + 'a')));
+});

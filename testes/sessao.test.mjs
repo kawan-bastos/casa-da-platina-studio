@@ -9,6 +9,17 @@ const novo = (titulo = 'Teste') => criarProjeto('teste', titulo);
 const concluida = { caminho, aviso: null };
 const adiar = () => Promise.withResolvers();
 
+test('o histórico mantém as últimas 100 alterações e descarta o refazer após nova edição', () => {
+  const sessao = new SessaoDeProjeto(uuid, novo('0'), null, false);
+  for (let i = 1; i <= 105; i++) sessao.alterar(novo(String(i)));
+  for (let i = 0; i < 100; i++) sessao.desfazer();
+  assert.equal(sessao.ler().projeto.rascunho.catalogo.titulo, '5');
+  assert.equal(sessao.podeDesfazer, false);
+  assert.equal(sessao.podeRefazer, true);
+  sessao.alterar(novo('Nova ramificação'));
+  assert.equal(sessao.podeRefazer, false);
+});
+
 function montar(t, { destino = caminho, recuperado = false, gravarRecuperacao, gravarProjeto } = {}) {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const copias = [];
