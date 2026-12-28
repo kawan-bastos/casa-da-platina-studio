@@ -45,11 +45,24 @@ function conferirReferencia(atual: PublicacaoDeGuia, rascunho: DadosDoGuia, orig
 }
 
 export type DiagnosticoDoProjeto = {
-  estado: 'rascunho' | 'estrutural' | 'publicavel';
+  estado: 'rascunho' | 'invalido' | 'estrutural' | 'publicavel';
   pendencias: string[];
   estrutural?: ProblemaDoContrato;
   publicacao?: ProblemaDoContrato;
 };
+
+function estruturaInvalida(dados: DadosDoGuia, erro?: ProblemaDoContrato) {
+  if (!erro) return false;
+  if (erro.codigo !== 'campo_invalido') return true;
+  if (erro.caminho === '/catalogo') return false;
+  const valor = erro.caminho.split('/').slice(1).reduce<unknown>((atual, campo) => {
+    if (Array.isArray(atual)) return atual[Number(campo)];
+    return objeto(atual) ? atual[campo] : undefined;
+  }, erro.caminho.startsWith('/mapa') ? dados.mapa : dados.guia);
+  if (valor === undefined || typeof valor === 'string' && !valor.trim()) return false;
+  if (Array.isArray(valor)) return valor.length > 0 && !valor.some(v => typeof v === 'string' && !v.trim());
+  return true;
+}
 
 export function diagnosticarProjeto({ rascunho, original }: ProjetoDeGuia): DiagnosticoDoProjeto {
   const { catalogo, guia, mapa } = rascunho;
@@ -60,7 +73,8 @@ export function diagnosticarProjeto({ rascunho, original }: ProjetoDeGuia): Diag
 
   const estrutura = lerEstrutura(rascunho);
   if (!estrutura.publicacao) {
-    return { estado: 'rascunho', pendencias, estrutural: estrutura.diagnostico };
+    const estado = estruturaInvalida(rascunho, estrutura.diagnostico) ? 'invalido' : 'rascunho';
+    return { estado, pendencias, estrutural: estrutura.diagnostico };
   }
   const validacao = validarPublicacaoDeGuia(catalogo, guia, mapa);
   const publicacao = validacao.valido

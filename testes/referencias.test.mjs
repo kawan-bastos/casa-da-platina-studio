@@ -126,3 +126,38 @@ test('edições pontuais preservam os demais campos, a referência e o mapa nos 
     assert.equal(diagnosticarProjeto(reaberto).estado, 'publicavel');
   }
 });
+
+test('uma edição de instrução preserva o roteiro bruto, os vínculos e a revisão importada dos dois guias', async t => {
+  const { alterarPasso, capitulosDe, passosDe, referencias, publicado, removerDoRoteiro } = await import('../src/editorial/roteiro.ts');
+  const { alterarGeral } = await import('../src/editorial/editores.ts');
+  for (const id of ['a-short-hike', 'elden-ring']) {
+    const { projeto, fonte } = preparar(id);
+    const mapa = id === 'elden-ring' ? lerConteudo('mapa-elden-ring') : undefined;
+    const completo = mapa ? adicionarMapa(projeto, mapa, 'mapa-elden-ring.json') : projeto;
+    const capitulo = capitulosDe(completo)[0];
+    const passo = passosDe(capitulo)[0];
+    assert.ok(publicado(completo, capitulo, passo));
+    assert.throws(() => removerDoRoteiro(completo, capitulo, passo));
+    if (mapa) {
+      assert.equal(passo.id, 'torrent');
+      assert.ok(referencias(completo, capitulo, passo).marcadores.some(v => v.includes('Primeiro Passo')));
+      assert.ok(fonte.ficha.listas.some(l => l.colecionaveis));
+    } else {
+      assert.equal('id' in passo, false);
+      const segundo = capitulosDe(completo)[1];
+      assert.ok(referencias(completo, segundo, passosDe(segundo)[0]).legadas.some(m => m.id === 'feather-finder'));
+    }
+    const instrucoes = [...passo.instrucoes];
+    instrucoes[0] += ' Confira o local.';
+    const editado = alterarPasso(completo, capitulo, passo, { instrucoes });
+    assert.equal(diagnosticarProjeto(editado).publicacao.caminho, '/catalogo/versao');
+    const reaberto = await passarPelaSessao(t, editado);
+    assert.deepEqual(reaberto.original, completo.original);
+    const saida = prepararExportacao(reaberto);
+    fonte.ficha.capitulos[0].passos[0].instrucoes = instrucoes;
+    assert.deepEqual(JSON.parse(saida.guia), fonte);
+    if (mapa) assert.deepEqual(JSON.parse(saida.mapa), JSON.parse(mapa));
+    const revisado = alterarGeral(reaberto, 'catalogo', { versao: '2.0.0' });
+    assert.equal(diagnosticarProjeto(revisado).estado, 'publicavel');
+  }
+});

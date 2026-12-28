@@ -17,6 +17,8 @@ export type ProjetoDeGuia = CabecalhoDoProjeto & {
   tipo: 'guia';
   rascunho: DadosDoGuia;
   original?: DadosDoGuia;
+  // IDs atribuídos a passos importados sem identidade explícita, somente no projeto local.
+  passosIdentificados?: string[];
   idSugerido?: string;
   origem?: { guia: string; catalogo?: string; mapa?: string };
 };
@@ -95,6 +97,8 @@ export function abrirProjeto(texto: string): Projeto {
   if (typeof valor.revisaoContrato === 'string' && /^[0-9a-f]{40}$/.test(valor.revisaoContrato)) {
     if (valor.tipo === 'guia' && dadosDoGuia(valor.rascunho)
       && (valor.original === undefined || dadosDoGuia(valor.original))
+      && (valor.passosIdentificados === undefined || Array.isArray(valor.passosIdentificados)
+        && valor.passosIdentificados.every(v => typeof v === 'string'))
       && (valor.idSugerido === undefined || ehIdentificador(valor.idSugerido))
       && (origem === undefined || objeto(origem) && typeof origem.guia === 'string'
         && (origem.catalogo === undefined || typeof origem.catalogo === 'string')

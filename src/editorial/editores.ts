@@ -5,8 +5,8 @@ import type { DadosDoGuia, ProjetoDeGuia } from './projeto.ts';
 
 export const plataformas = { steam: 'Steam', xbox: 'Xbox', playstation: 'PlayStation' };
 export const graus = ['Bronze', 'Prata', 'Ouro', 'Platina'];
-export type Secao = 'geral' | 'edicoes' | 'expansoes' | 'conquistas';
-export type Colecao = Exclude<Secao, 'geral'>;
+export type Colecao = 'edicoes' | 'expansoes' | 'conquistas';
+export type Secao = Colecao | 'geral' | 'preparacao' | 'roteiro';
 export type Campos = Record<string, Json | undefined>;
 export const texto = (valor: unknown) => typeof valor === 'string' ? valor : '';
 export const objetoOuVazio = (valor: unknown) => objeto(valor) ? valor : {};
@@ -212,7 +212,7 @@ export function guardarRegistro(projeto: ProjetoDeGuia, tipo: Colecao, anterior:
       e.platina === id && novo.expansao)) {
       throw new Error('Resolva a platina ou a chave Steam vinculada antes de mudar a aplicabilidade.');
     }
-    if (novo.capitulo !== anterior.capitulo && ids(novo.passos).length) {
+    if (novo.capitulo !== anterior.capitulo && (ids(anterior.passos).length || ids(novo.passos).length)) {
       throw new Error('Desvincule os passos antes de mudar o capítulo.');
     }
     conferirVinculos(fichaDe(dados), novo, campos);
