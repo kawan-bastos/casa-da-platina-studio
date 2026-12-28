@@ -11,6 +11,7 @@ import { editorDoCaminho, valorNoCaminho } from '../src/editorial/navegacao.ts';
 import { SessaoDeProjeto } from '../src/editorial/sessao.ts';
 
 import { farol, png } from './farol.mjs';
+import { empacotarConteudoOficial, serializarConteudoOficial } from '../src/contrato-dos-guias/publicacao.ts';
 
 function importar(p = farol()) {
   const { guia, catalogo } = p.rascunho;
@@ -164,6 +165,26 @@ test('a comparação de passos sem ID usa a posição e a revisão continua obri
   assert.throws(() => prepararContribuicao(atual));
   const saida = prepararContribuicao(alterarGeral(atual, 'catalogo', { versao: '1.0.1' }));
   assert.deepEqual(JSON.parse(saida.guia).ficha.capitulos[0].passos, [segundo, primeiro]);
+});
+
+test('mapa e catálogo aceitam 4 MiB exatos e recusam mais um byte', () => {
+  const p = farol();
+  const { catalogo } = p.rascunho;
+  const entrada = { ...catalogo, extra: '' };
+  const mapa = { mapa: { identificador: 'serra', titulo: 'Serra', camadas: [{ identificador: 'itens', titulo: 'Itens' }],
+    regioes: [{ identificador: 'casa', titulo: 'Casa', imagem: p.rascunho.guia.ficha.capturas[0].imagem, largura: 32, altura: 32, marcadores: [] }] }, extra: '' };
+  const limite = 4 * 1024 * 1024;
+  const preencher = pacote => 'a'.repeat(limite - Buffer.byteLength(serializarConteudoOficial(pacote)));
+  const extra = preencher({ versao_esquema: 1, guias: [entrada] });
+  const comEntrada = extra => ({ ...p, rascunho: { ...p.rascunho, catalogo: { ...entrada, extra } } });
+  assert.equal(diagnosticarProjeto(comEntrada(extra)).estado, 'publicavel');
+  assert.throws(() => prepararContribuicao(comEntrada(extra + 'a')));
+  const versao = '1.0.0';
+  const comMapa = extra => ({ ...p, rascunho: { ...p.rascunho, mapa: { ...mapa, extra },
+    catalogo: { ...catalogo, mapa: { formato: 2, versao } } } });
+  const conteudo = preencher(empacotarConteudoOficial(mapa, catalogo.id, versao));
+  assert.equal(diagnosticarProjeto(comMapa(conteudo)).estado, 'publicavel');
+  assert.throws(() => prepararContribuicao(comMapa(conteudo + 'a')));
 });
 
 test('o limite de download inclui caracteres multibyte, envelope e quebra de linha', () => {
