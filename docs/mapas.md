@@ -1,6 +1,6 @@
 # Editor de mapas · Studio 0.9.0
 
-A implementação está no código. A aceitação prática, a compilação e a execução dos testes continuam pendentes. O projeto usa formato 1 e o contrato [b6020645](https://github.com/kawan-bastos/casa-da-platina/blob/b6020645d944047829c8f04c8f45bf6b5e5da891/src/contrato-dos-guias/mapa.ts).
+O projeto usa o formato 1 e o contrato `b6020645d944047829c8f04c8f45bf6b5e5da891`. Consulte a [matriz da RC1](matriz-de-aceitacao.md) para verificar a cobertura e os limites.
 
 ## Criar ou importar
 
@@ -44,7 +44,7 @@ Os painéis de roteiro, conquistas e checklist oferecem acesso de volta aos pont
 
 `editorial/mapas.ts` opera nos objetos brutos e indexa IDs, referências e destinos. `editorial/cartografia.ts` calcula escala, deslocamento, conversão e amostragem. `interface/mapas.tsx` organiza a seleção e as operações. `interface/vinculos-mapa.tsx` apresenta os seletores. `interface/cartografia.tsx` compartilha a imagem e a câmera com a prévia. A sessão recebe os objetos confirmados e aplica as regras existentes de salvamento, recuperação, histórico e desfazer. Campos adicionais permanecem nas cópias estruturais.
 
-A câmera altera o enquadramento de um único plano. Os pontos usam posições relativas às dimensões da imagem. A lista mostra 50 resultados por vez. A edição apresenta até 500 pontos do filtro e a prévia até 150. A seleção pode aparecer além desse limite ou fora do filtro. As imagens locais usam URLs temporárias liberadas ao desmontar o componente. Os índices são recalculados quando o rascunho muda. O custo de memória e a latência ainda dependem de medição.
+A câmera altera o enquadramento de um único plano. Os pontos usam posições relativas às dimensões da imagem. A lista mostra 50 resultados por vez. A edição apresenta até 500 pontos do filtro e a prévia até 150. A seleção pode aparecer além desse limite ou fora do filtro. As imagens locais usam URLs temporárias liberadas ao desmontar o componente. Os índices são recalculados quando o rascunho muda. Consulte as [medições da RC1](desempenho.md).
 
 Regiões com `terreno` permitem consultar dados, camadas, marcadores e vínculos. O atlas de Elden Ring conserva os blocos, os parâmetros de terreno e os campos extras. A edição dos dados da região e de seus pontos fica bloqueada. A ordem das regiões e os metadados compartilhados continuam editáveis. Regiões raster do mesmo mapa têm edição própria.
 
@@ -54,7 +54,7 @@ Prepare as imagens em **Mídias** e confira o inventário em **Publicação**. A
 
 ## Aceitação pendente
 
-Todos os cenários abaixo aguardam autorização. Os testes futuros estão em `testes/mapas.test.mjs`, `testes/publicacao.test.mjs` e `testes/referencias.test.mjs`.
+O roteiro abaixo foi definido na versão original. A [matriz da RC1](matriz-de-aceitacao.md) registra os resultados parciais e as combinações ainda pendentes.
 
 - [ ] Em Farol da Serra, criar um mapa opcional, cancelar e confirmar pontos, renomear, ordenar, duplicar e excluir. Conferir IDs repetidos entre regiões e dependências de entrada.
 - [ ] Conferir imagens horizontais, verticais e quadradas, margens, cantos, frações, zoom, arraste, rolagem, escala do monitor, redimensionamento, foco e cancelamento. Repetir com teclado, Full HD e QHD.

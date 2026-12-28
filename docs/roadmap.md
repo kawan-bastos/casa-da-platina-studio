@@ -11,11 +11,12 @@
 | **0.7.0** | Diagnósticos navegáveis, revisão e exportação publicável com relatório. Implementação interna com aceitação pendente. |
 | **0.8.0** | Prévia interativa com edições, vínculos, progresso simulado e consulta de mapas. Implementação interna com aceitação pendente. |
 | **0.9.0** | Editor de mapas raster, vínculos, spoilers e prévia. Implementação interna com aceitação pendente. |
+| **1.0.0-rc.1** | Estabilização local, 104 testes aprovados e aceitação parcial. [Relatório](estabilizacao-rc1.md) · [Matriz](matriz-de-aceitacao.md) |
 | **1.0.0** | Fluxo completo, documentação para a comunidade e aceitação ponta a ponta. |
 
 ## Limites da 0.7.0
 
-- O [editor de checklists](checklist.md) e a [biblioteca de mídias](midias.md) aguardam aceitação prática. A consulta de vínculos também está disponível no editor de mapas.
+- O [editor de checklists](checklist.md) e a [biblioteca de mídias](midias.md) foram exercitados na RC1. A consulta de vínculos também está disponível no editor de mapas.
 - A preparação de imagens define o caminho do Pages e permite salvar cópias individuais. O mantenedor confere os arquivos, as permissões e a disponibilidade das URLs.
 - O projeto mantém a revisão original. Para substituir um catálogo ou mapa importado, abra outro projeto com os complementos corretos. O mapa tem revisão independente.
 - A validação compara o rascunho com a referência disponível. Uma referência incompleta mantém a comparação pendente. O publicador confere a base oficial anterior.
@@ -23,12 +24,12 @@
 
 ## Limites da 0.8.0
 
-A [prévia interativa](previa.md) consulta os dados do projeto, incluindo imagens locais e marcadores. A cartografia em blocos fica disponível como dados de região e pontos. A aceitação prática da 0.5.0 à 0.8.0 continua pendente.
+A [prévia interativa](previa.md) consulta os dados do projeto, incluindo imagens locais e marcadores. A cartografia em blocos fica disponível como dados de região e pontos. A RC1 verificou a navegação, a simulação e a preservação dos dados.
 
 ## Limites da 0.9.0
 
-O [editor de mapas](mapas.md) cobre imagens raster e consulta de regiões em blocos. A cartografia importada tem proteção de imagem e dimensões. O formato interno continua em 1. A aceitação prática da 0.5.0 à 0.9.0 permanece pendente.
+O [editor de mapas](mapas.md) cobre imagens raster e consulta de regiões em blocos. A cartografia importada tem proteção de imagem e dimensões. O formato interno continua em 1. A RC1 verificou os limites de renderização e a navegação em mapas extensos.
 
-## Próxima etapa · Estabilização
+## Próxima decisão do mantenedor
 
-Com autorização do mantenedor, executar as suítes acumuladas e os cenários de aceitação. Corrigir regressões e avaliar segurança, proteção de dados, memória, desempenho, compatibilidade com a Casa da Platina e exportações completas. Conferir projetos extensos, navegação por teclado, Full HD e QHD antes de preparar um candidato a release.
+A RC1 ainda depende da verificação dos diálogos nativos, das dependências e dos cenários pendentes na matriz. A recomendação é preparar uma RC2 após concluir esses ensaios e repetir as verificações de integridade. A versão 1.0.0 depende de aprovação técnica e decisão separada sobre distribuição.

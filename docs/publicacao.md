@@ -1,6 +1,6 @@
 # Validação e publicação no Studio 0.7.0
 
-A implementação interna está no código. A aceitação prática das versões 0.5.0, 0.6.0 e 0.7.0 permanece pendente. O Studio trabalha offline com o contrato `b6020645d944047829c8f04c8f45bf6b5e5da891` e o formato de projeto 1.
+O projeto usa o formato 1 e o contrato `b6020645d944047829c8f04c8f45bf6b5e5da891`. Consulte a [matriz da RC1](matriz-de-aceitacao.md) para verificar a cobertura e os limites.
 
 ## Conferir o guia
 
@@ -76,7 +76,7 @@ O mantenedor verifica o catálogo integral, a revisão anterior do Git e os arqu
 
 ## Aceitação pendente
 
-Todos os cenários aguardam a etapa anterior ao release. Os casos automatizados estão em `testes/publicacao.test.mjs`, `testes/referencias.test.mjs` e `src-tauri/src/contribuicao.rs`.
+O roteiro abaixo foi definido na versão original. A [matriz da RC1](matriz-de-aceitacao.md) registra os resultados parciais e as combinações ainda pendentes.
 
 - [ ] Abrir projetos antigos, salvar rascunhos e recuperar snapshots. Conferir mudanças nas marcações, desfazer, refazer, fechamento seguro e preservação da base.
 - [ ] Provocar erros independentes no catálogo, ficha e mapa. Corrigir o primeiro erro e conferir o seguinte. Verificar seleção de edição, conquista, capítulo, passo, lista, item, mídia e fonte. Repetir com IDs duplicados, registros ausentes, busca e filtros ativos.
@@ -90,6 +90,6 @@ Todos os cenários aguardam a etapa anterior ao release. Os casos automatizados 
 - [ ] Verificar teclado, foco, mensagens, rolagem e leitura em Full HD e QHD.
 - [ ] Medir memória, latência de edição, validação, salvamento, recuperação, histórico e exportação com centenas de conquistas, milhares de etapas e itens e bibliotecas pequenas e próximas de 32 MiB. Repetir perto de 128 MiB de projeto, com salvamento concorrente e 100 alterações em sessão.
 
-O Base64 aumenta o volume em cerca de um terço. O histórico da sessão compartilha objetos, mas a recuperação e os snapshots persistentes armazenam o projeto completo. A comunicação nativa pode criar cópias temporárias das imagens usadas. A exportação decodifica um arquivo por vez. O impacto desses custos permanece pendente de medição.
+O Base64 aumenta o volume em cerca de um terço. O histórico da sessão compartilha objetos, mas a recuperação e os snapshots persistentes armazenam o projeto completo. A comunicação nativa pode criar cópias temporárias das imagens usadas. A exportação decodifica um arquivo por vez. Consulte as [medições da RC1](desempenho.md).
 
 **Nenhum teste, compilação ou execução do aplicativo foi realizado nesta tarefa, conforme solicitado pelo mantenedor.**

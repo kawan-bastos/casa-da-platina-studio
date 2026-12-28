@@ -1,6 +1,6 @@
 # Mídias, fontes e créditos na Casa da Platina Studio 0.6.0
 
-A implementação interna está no código. A aceitação prática permanece pendente. O projeto usa o formato 1 e o contrato oficial continua fixado em `b6020645d944047829c8f04c8f45bf6b5e5da891`.
+O projeto usa o formato 1 e o contrato `b6020645d944047829c8f04c8f45bf6b5e5da891`. Consulte a [matriz da RC1](matriz-de-aceitacao.md) para verificar a cobertura e os limites.
 
 ## Biblioteca
 
@@ -74,7 +74,7 @@ O publicador do aplicativo principal copia `conteudo/midias/` para `midias/` no 
 
 ## Aceitação pendente
 
-Todos os cenários abaixo aguardam execução na etapa oficial de verificação. Os casos automatizados estão em `testes/midias.test.mjs`, `testes/referencias.test.mjs`, `src-tauri/src/midias.rs` e `src-tauri/src/armazenamento.rs`. A aceitação da [0.5.0](checklist.md#aceitação-pendente) continua pendente.
+O roteiro abaixo foi definido na versão original. A [matriz da RC1](matriz-de-aceitacao.md) registra os resultados parciais e as combinações ainda pendentes.
 
 - [ ] Importar PNG, JPEG, WebP e AVIF pelo diálogo nativo. Cancelar a seleção. Conferir prévia, tamanho, nome e preservação dos originais. Repetir com arquivos homônimos e formatos falsos, vazios, truncados e grandes demais.
 - [ ] Abrir um projeto com dados locais corrompidos, identificador repetido ou ausente. Conferir mensagens, proteção dos vínculos e possibilidade de recuperar uma versão anterior.

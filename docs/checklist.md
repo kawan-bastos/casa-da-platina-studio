@@ -1,6 +1,6 @@
 # Checklist na Casa da Platina Studio 0.5.0
 
-A implementação interna está disponível no código. A aceitação prática permanece pendente. O contrato continua na revisão `b6020645d944047829c8f04c8f45bf6b5e5da891` e o formato do projeto local continua na versão 1.
+O projeto usa o formato 1 e o contrato `b6020645d944047829c8f04c8f45bf6b5e5da891`. Consulte a [matriz da RC1](matriz-de-aceitacao.md) para verificar a cobertura e os limites.
 
 ## Criar listas e itens
 
@@ -51,7 +51,7 @@ As indicações locais ajudam a encontrar registros incompletos, IDs repetidos e
 
 ## Aceitação pendente
 
-Todos os cenários abaixo estão pendentes de execução na etapa anterior ao release. A implementação da 0.5.0 foi revisada por leitura do código. Nenhum teste, compilação ou execução do aplicativo foi realizado nesta tarefa, conforme solicitado pelo mantenedor.
+O roteiro abaixo foi definido na versão original. A [matriz da RC1](matriz-de-aceitacao.md) registra os resultados parciais e as combinações ainda pendentes.
 
 - [ ] Criar uma ficha, cadastrar listas comuns e coleções, editar títulos e textos, conferir IDs e salvar com lista vazia. Completar a lista e conferir a mudança de diagnóstico.
 - [ ] Colar cinco cartas, linhas vazias, nomes repetidos e variantes com acentos. Conferir prévia, cancelamento, ordem e IDs. Desfazer e refazer o lote inteiro.

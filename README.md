@@ -2,7 +2,9 @@
 
 Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa da Platina](https://github.com/kawan-bastos/casa-da-platina). O Studio é independente, gratuito, offline e licenciado sob a [GNU GPLv3](LICENSE).
 
-## Versão 0.9.0 · Desenvolvimento interno
+## Versão 1.0.0-rc.1 · Estabilização
+
+O candidato passou em 104 testes automatizados e compilou em debug e release no Windows. A aprovação técnica continua pendente. Consulte o [relatório da RC1](docs/estabilizacao-rc1.md), a [matriz de aceitação](docs/matriz-de-aceitacao.md), a [auditoria de segurança](docs/seguranca.md) e as [medições de desempenho](docs/desempenho.md).
 
 Em **Mapas**, crie um mapa opcional ou importe a fonte anunciada no catálogo. Adicione uma região, selecione uma imagem da biblioteca e crie uma camada. Use **Novo marcador** para posicionar pontos em pixels da imagem original. Confirme o título, a descrição, os vínculos e os spoilers. **Reposicionar**, **Duplicar** e **Conferir na prévia** ficam nas propriedades do ponto. Consulte o [editor de mapas e os cenários pendentes](docs/mapas.md).
 
@@ -24,7 +26,7 @@ O arquivo de projeto inclui as imagens locais. Prepare o destino de cada imagem 
 
 O Studio protege a identidade e a lista de origem dos itens importados. Consulte os capítulos, etapas e marcadores vinculados antes de excluir ou transferir itens novos. Os editores compartilham os objetos brutos e o histórico da sessão.
 
-A implementação das versões 0.5.0 a 0.9.0 aguarda aceitação prática. Os testes, a compilação e a execução do aplicativo ficam reservados à etapa oficial de verificação. Consulte os [cenários pendentes da 0.7.0](docs/publicacao.md#aceitação-pendente).
+Na RC1, o fluxo de autoria foi exercitado com o guia fictício Farol da Serra. O ensaio usou uma cópia de teste para fornecer caminhos aos seletores de arquivos. O relatório registra as limitações da verificação.
 
 Crie um rascunho, importe fichas oficiais genéricas com catálogo e mapa, ou continue de um projeto recente. O Studio salva alterações automaticamente, oferece recuperação de rascunhos, protege o fechamento e mantém um histórico local para projetos com destino. Projetos da 0.1.0 abrem no mesmo formato.
 
@@ -53,11 +55,16 @@ pnpm compilar:web
 pnpm testar
 pnpm testar:referencias
 cargo fmt --manifest-path src-tauri/Cargo.toml --check
+cargo check --manifest-path src-tauri/Cargo.toml --locked
 cargo test --manifest-path src-tauri/Cargo.toml --locked
 cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D warnings
+pnpm exec tauri build --debug --no-bundle
+pnpm exec tauri build --no-bundle
 ```
 
 `pnpm testar:referencias` lê a revisão fixada de um checkout local da Casa da Platina. Consulte [como indicar o checkout](docs/contrato-e-fluxo-editorial.md#verificação-e-atualização-do-contrato).
+
+Para abrir o executável local, use `& .\src-tauri\target\release\casa-da-platina-studio.exe`. O debug fica em `src-tauri\target\debug`. Para ensaios isolados em debug, defina `PLATINA_STUDIO_DADOS_DEBUG` e `WEBVIEW2_USER_DATA_FOLDER` com diretórios absolutos separados antes de iniciar o aplicativo.
 
 ## Documentação
 
