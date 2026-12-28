@@ -48,6 +48,12 @@ export function Cartografia(props: Props) {
   const vista = camera ?? inicial;
   const foco = selecionado && base && dentro(base, selecionado.x, selecionado.y)
     ? { x: selecionado.x as number, y: selecionado.y as number } : undefined;
+  const emPosicionamento = Boolean(posicionando);
+
+  useLayoutEffect(() => {
+    // O botão que iniciou a operação pode desaparecer ou ficar desabilitado.
+    if (emPosicionamento) painel.current?.focus();
+  }, [emPosicionamento]);
 
   useEffect(() => {
     if (!local) return;
