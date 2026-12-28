@@ -170,24 +170,62 @@ pub fn ler_destino(caminho: &Path) -> Result<Option<String>, String> {
     }
 }
 
+#[cfg(test)]
+pub mod ensaio {
+    use std::cell::Cell;
+
+    thread_local! {
+        pub static CORTE: Cell<Option<&'static str>> = const { Cell::new(None) };
+    }
+
+    pub fn interromper(etapa: &str) {
+        if CORTE.get() == Some(etapa) {
+            std::process::exit(73);
+        }
+    }
+}
+
 pub fn gravar_atomico(
     caminho: &Path,
     partes: &[&[u8]],
     antes_de_publicar: impl FnOnce() -> Result<bool, String>,
 ) -> Result<(), String> {
     let pasta = caminho.parent().ok_or("Selecione a pasta do projeto.")?;
+    #[cfg(test)]
+    ensaio::interromper("antes");
     let mut temporario = Builder::new()
         .prefix(".studio-gravacao-")
         .tempfile_in(pasta)
         .map_err(|erro| format!("Não foi possível preparar a gravação. {erro}"))?;
+    #[cfg(test)]
+    if ensaio::CORTE.get() == Some("parcial") {
+        temporario
+            .write_all(&partes[0][..partes[0].len() / 2])
+            .unwrap();
+        ensaio::interromper("parcial");
+    }
     partes
         .iter()
         .try_for_each(|parte| temporario.write_all(parte))
-        .and_then(|()| temporario.as_file().sync_all())
+        .and_then(|()| {
+            #[cfg(test)]
+            {
+                ensaio::interromper("escrito");
+                if ensaio::CORTE.get() == Some("sincronizacao") {
+                    return Err(io::Error::other("Falha simulada de sincronização"));
+                }
+            }
+            temporario.as_file().sync_all()
+        })
         .map_err(|erro| format!("Não foi possível gravar o projeto. {erro}"))?;
     let substituir = antes_de_publicar()?;
+    #[cfg(test)]
+    ensaio::interromper("verificado");
     publicar(temporario, caminho, substituir)
-        .map_err(|erro| format!("Não foi possível concluir a gravação. {erro}"))
+        .map_err(|erro| format!("Não foi possível concluir a gravação. {erro}"))?;
+    #[cfg(test)]
+    ensaio::interromper("publicado");
+    Ok(())
 }
 
 #[cfg(windows)]

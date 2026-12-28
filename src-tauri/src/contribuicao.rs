@@ -145,6 +145,8 @@ pub fn exportar(pasta: &Path, dados: Contribuicao) -> Result<PathBuf, String> {
         &conteudo.join(format!("guia-{id}.json")),
         dados.guia.as_bytes(),
     )?;
+    #[cfg(test)]
+    crate::arquivos::ensaio::interromper("contribuicao");
     gravar(
         &raiz.join("entrada-catalogo.json"),
         dados.catalogo.as_bytes(),
@@ -192,6 +194,37 @@ mod testes {
             }],
             relatorio: "# Relatório".into(),
         }
+    }
+
+    #[test]
+    fn contribuicao_interrompida_conserva_aviso_e_permite_nova_tentativa() {
+        const TESTE: &str = "contribuicao::testes::contribuicao_interrompida_conserva_aviso_e_permite_nova_tentativa";
+        if std::env::var_os("STUDIO_TESTE_CONTRIBUICAO").is_some() {
+            crate::arquivos::ensaio::CORTE.set(Some("contribuicao"));
+            exportar(Path::new("."), pacote()).unwrap();
+            panic!("O processo deveria ter sido interrompido");
+        }
+        let pasta = tempfile::tempdir().unwrap();
+        let estado = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", TESTE])
+            .current_dir(pasta.path())
+            .env("STUDIO_TESTE_CONTRIBUICAO", "1")
+            .status()
+            .unwrap();
+        assert_eq!(estado.code(), Some(73));
+        let parcial = fs::read_dir(pasta.path())
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
+        assert!(parcial.join("EXPORTACAO-INCOMPLETA.txt").is_file());
+        assert!(parcial.join("conteudo/guia-farol.json").is_file());
+        assert!(!parcial.join("entrada-catalogo.json").exists());
+        let completa = exportar(pasta.path(), pacote()).unwrap();
+        assert_ne!(parcial, completa);
+        assert!(!completa.join("EXPORTACAO-INCOMPLETA.txt").exists());
+        assert!(parcial.join("EXPORTACAO-INCOMPLETA.txt").exists());
     }
 
     #[test]

@@ -594,6 +594,134 @@ mod testes {
     }
 
     #[test]
+    fn interrompe_gravacoes_em_processo_separado() {
+        const TESTE: &str = "armazenamento::testes::interrompe_gravacoes_em_processo_separado";
+        let novo = PROJETO.replace("Base", "Nova revisão");
+        if let Ok(corte) = std::env::var("STUDIO_TESTE_CORTE") {
+            let mut dados = Armazenamento::abrir(Path::new("privado")).unwrap();
+            dados
+                .abrir_projeto(
+                    SESSAO,
+                    &std::env::current_dir().unwrap().join("guia.platina-studio"),
+                )
+                .unwrap();
+            match corte.as_str() {
+                "recuperacao" => {
+                    arquivos::ensaio::CORTE.set(Some("parcial"));
+                    dados.gravar_recuperacao(SESSAO, "Teste", &novo).unwrap();
+                }
+                etapa => {
+                    dados.gravar_recuperacao(SESSAO, "Teste", &novo).unwrap();
+                    dados
+                        .salvar_snapshot(dados.destino(SESSAO).unwrap(), "Teste", PROJETO, true)
+                        .unwrap();
+                    let etapa = ["antes", "parcial", "escrito", "verificado", "publicado"]
+                        .into_iter()
+                        .find(|p| *p == etapa)
+                        .unwrap();
+                    arquivos::ensaio::CORTE.set(Some(etapa));
+                    dados
+                        .gravar_projeto(SESSAO, "Teste", novo, None, false)
+                        .unwrap();
+                }
+            }
+            panic!("O processo deveria ter sido interrompido");
+        }
+        for etapa in [
+            "recuperacao",
+            "antes",
+            "parcial",
+            "escrito",
+            "verificado",
+            "publicado",
+        ] {
+            let pasta = tempfile::tempdir().unwrap();
+            let caminho = pasta.path().join("guia.platina-studio");
+            let raiz = pasta.path().join("privado");
+            fs::write(&caminho, PROJETO).unwrap();
+            let anterior = PROJETO.replace("Base", "Rascunho anterior");
+            let mut dados = Armazenamento::abrir(&raiz).unwrap();
+            dados.abrir_projeto(SESSAO, &caminho).unwrap();
+            dados
+                .gravar_recuperacao(SESSAO, "Teste", &anterior)
+                .unwrap();
+            drop(dados);
+            let estado = std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", TESTE])
+                .current_dir(pasta.path())
+                .env("STUDIO_TESTE_CORTE", etapa)
+                .status()
+                .unwrap();
+            assert_eq!(estado.code(), Some(73), "{etapa}");
+            let mut reiniciado = Armazenamento::abrir(&raiz).unwrap();
+            let inicio = reiniciado.inicio();
+            assert_eq!(inicio.invalidas, 0);
+            let publicado = etapa == "publicado";
+            let esperado = if publicado { &novo } else { PROJETO };
+            assert_eq!(fs::read_to_string(&caminho).unwrap(), esperado);
+            assert_eq!(inicio.recuperacoes.len(), usize::from(!publicado));
+            assert_eq!(
+                fs::read_dir(raiz.join("recuperacao")).unwrap().count(),
+                usize::from(!publicado)
+            );
+            if !publicado {
+                let copia = reiniciado.recuperar(SESSAO).unwrap();
+                assert_eq!(
+                    copia.arquivo.texto,
+                    if etapa == "recuperacao" {
+                        anterior.as_str()
+                    } else {
+                        novo.as_str()
+                    }
+                );
+                assert!(copia.caminho.is_none());
+                assert_eq!(
+                    reiniciado
+                        .abrir_original(SESSAO, OUTRA)
+                        .unwrap()
+                        .arquivo
+                        .texto,
+                    PROJETO
+                );
+            } else {
+                reiniciado.abrir_projeto(OUTRA, &caminho).unwrap();
+            }
+            let historico = reiniciado.historico(OUTRA).unwrap();
+            assert_eq!(historico.len(), usize::from(etapa != "recuperacao"));
+            if let Some(item) = historico.first() {
+                assert_eq!(
+                    reiniciado
+                        .restaurar(OUTRA, &item.id, "Teste", esperado)
+                        .unwrap(),
+                    PROJETO
+                );
+            }
+            println!("Interrupção em {etapa}: destino, recuperação e histórico conferidos");
+        }
+    }
+
+    #[test]
+    fn falha_de_sincronizacao_preserva_destino_e_recuperacao() {
+        let pasta = tempfile::tempdir().unwrap();
+        let caminho = pasta.path().join("guia.platina-studio");
+        fs::write(&caminho, PROJETO).unwrap();
+        let mut dados = Armazenamento::abrir(&pasta.path().join("privado")).unwrap();
+        dados.abrir_projeto(SESSAO, &caminho).unwrap();
+        let novo = PROJETO.replace("Base", "Nova revisão");
+        dados.gravar_recuperacao(SESSAO, "Teste", &novo).unwrap();
+        dados
+            .salvar_snapshot(dados.destino(SESSAO).unwrap(), "Teste", PROJETO, true)
+            .unwrap();
+        arquivos::ensaio::CORTE.set(Some("sincronizacao"));
+        let resultado = dados.gravar_projeto(SESSAO, "Teste", novo.clone(), None, false);
+        arquivos::ensaio::CORTE.set(None);
+        assert!(matches!(resultado, Err(erro) if erro.contains("sincronização")));
+        assert_eq!(fs::read_to_string(&caminho).unwrap(), PROJETO);
+        assert_eq!(fs::read_dir(pasta.path()).unwrap().count(), 2);
+        assert_eq!(dados.recuperar(SESSAO).unwrap().arquivo.texto, novo);
+    }
+
+    #[test]
     fn reabre_sem_apagar_registros_validos_apos_interrupcao() {
         let pasta = tempfile::tempdir().unwrap();
         let mut dados = Armazenamento::abrir(pasta.path()).unwrap();
