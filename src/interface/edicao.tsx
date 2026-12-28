@@ -16,6 +16,7 @@ import { indexarMidias } from '../editorial/biblioteca.ts';
 import { ContextoMidias } from './imagem.tsx';
 import { Midias } from './midias.tsx';
 import { Fontes } from './fontes.tsx';
+import { PreviaDoGuia } from './previa/ficha.tsx';
 
 export { secoes };
 
@@ -49,8 +50,9 @@ export type EditorProps = {
 
 export function Editor(props: EditorProps) {
   const { projeto, secao, navegar, alterar, ocupado } = props;
+  const [previa, mostrarPrevia] = useState(false);
   const diferido = useDeferredValue(projeto);
-  const dadosParaValidar = secao === 'validacao' || secao === 'publicacao' ? projeto : diferido;
+  const dadosParaValidar = previa || secao === 'validacao' || secao === 'publicacao' ? projeto : diferido;
   const indice = useMemo(() => indexarMidias(projeto, true), [projeto.rascunho, projeto.original, projeto.biblioteca, projeto.idSugerido]);
   const indiceMidias = useMemo(() => {
     const biblioteca = new Set(projeto.biblioteca?.map(item => item.referencia));
@@ -155,11 +157,21 @@ export function Editor(props: EditorProps) {
   }
 
   return <ContextoMidias.Provider value={{ ...props, indice: indiceMidias, ir, navegar: abrirSecao }}><div className="editor">
+    <PreviaDoGuia aberta={previa} fechar={() => mostrarPrevia(false)} projeto={projeto} indice={indice}
+      diagnostico={diagnostico} corrigir={(caminho, d) => {
+        mostrarPrevia(false);
+        if (caminho && (editorDoCaminho(caminho) || d?.midia)) ir(caminho, d);
+        else navegar('validacao');
+      }} />
     <div className="cabecalho-lista">
       <h2>{secoes[secao]}</h2>
-      {secao !== 'validacao' && <button className="botao painel-validacao" onClick={() => navegar('validacao')}>
-        Validação · {dadosParaValidar !== projeto ? 'Verificando…' : estados[diagnostico.estado]}
-      </button>}
+      <div className="acoes-lista">
+        <button className="botao principal" disabled={ocupado} aria-haspopup="dialog"
+          onClick={() => mostrarPrevia(true)}>Pré-visualizar guia</button>
+        {secao !== 'validacao' && <button className="botao painel-validacao" onClick={() => navegar('validacao')}>
+          Validação · {dadosParaValidar !== projeto ? 'Verificando…' : estados[diagnostico.estado]}
+        </button>}
+      </div>
     </div>
     {problema && problema.projeto === projeto && problema.secao === secao && secao !== 'publicacao' && <div className="aviso-revisao" role="status">
       <strong>{problema.dados.nivel} · {problema.dados.mensagem}</strong>
