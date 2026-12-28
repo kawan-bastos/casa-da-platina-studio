@@ -12,8 +12,9 @@ type Ambiente = {
   s: Simulacao;
   locais: Map<string, ImagemLocal>;
   diagnosticos: Diagnostico[];
+  visita: number;
   corrigir: (caminho?: string, d?: Diagnostico) => void;
-  mudar: (alteracao: Partial<Simulacao>, foco?: number) => void;
+  mudar: (alteracao: Partial<Simulacao>, foco?: number, vinculo?: boolean) => void;
 };
 
 export const AmbienteDaPrevia = createContext<Ambiente | null>(null);
@@ -128,7 +129,7 @@ export function LinkRoteiro({ capitulo, passo, caminho, origem }: { capitulo: st
   </Pendencia>;
   return <button className="atalho" onClick={() => mudar({
     aba: 'guia', parte: 'roteiro', capitulo: chave(c), passo: etapa && chave(etapa),
-  }, chave(etapa ?? c))}>Ver no roteiro · {titulo(etapa ?? c)}</button>;
+  }, chave(etapa ?? c), true)}>Ver no roteiro · {titulo(etapa ?? c)}</button>;
 }
 
 export function LinkChecklist({ referencia, item, caminho }: { referencia: string; item?: boolean; caminho: string }) {
@@ -139,7 +140,7 @@ export function LinkChecklist({ referencia, item, caminho }: { referencia: strin
   if (!ctx.aplicavel(lista)) return <small>{titulo(lista)} · fora desta edição</small>;
   return <button className="atalho" onClick={() => mudar({
     aba: 'guia', parte: 'checklist', lista: chave(lista), item: item ? chave(alvo) : undefined,
-  }, chave(alvo))}>{item ? texto(alvo.texto) || 'Item pendente' : titulo(alvo)} · Checklist</button>;
+  }, chave(alvo), true)}>{item ? texto(alvo.texto) || 'Item pendente' : titulo(alvo)} · Checklist</button>;
 }
 
 export function LinkMeta({ meta }: { meta: Registro }) {
@@ -150,7 +151,7 @@ export function LinkMeta({ meta }: { meta: Registro }) {
   }
   return <button className="atalho" onClick={() => mudar({
     aba: 'guia', parte: 'objetivos', expansao, meta: chave(meta),
-  }, chave(meta))}>{titulo(meta)}{s.conquistas.has(id(meta)) && ' · Desbloqueada'}</button>;
+  }, chave(meta), true)}>{titulo(meta)}{s.conquistas.has(id(meta)) && ' · Desbloqueada'}</button>;
 }
 
 export function LinkMapa({ ponto }: { ponto: Registro }) {
@@ -161,7 +162,7 @@ export function LinkMapa({ ponto }: { ponto: Registro }) {
   </Pendencia>;
   return <button className="atalho" onClick={() => mudar({
     aba: 'mapa', regiao: chave(regiao), ponto: chave(ponto),
-  }, chave(ponto))}>Ver no mapa · {titulo(ponto)}</button>;
+  }, chave(ponto), true)}>Ver no mapa · {titulo(ponto)}</button>;
 }
 
 export function Pagina<T>({ registros, render }: { registros: T[]; render: (r: T, i: number) => ReactNode }) {

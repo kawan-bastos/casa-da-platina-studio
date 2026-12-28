@@ -26,7 +26,7 @@ const abas: Record<Aba, string> = {
 };
 
 function Guia() {
-  const { ctx, s, mudar } = usarPrevia();
+  const { ctx, s, mudar, visita } = usarPrevia();
   const secoes: { parte: Parte; nome: string; expansao?: string }[] = [
     { parte: 'preparacao', nome: 'Antes de começar' },
     { parte: 'roteiro', nome: 'Roteiro' },
@@ -48,7 +48,7 @@ function Guia() {
       </nav>
       <article>
         <h2 tabIndex={-1} data-destino="secao">{atual.nome}</h2>
-        <Limite key={atual.parte + '/' + (atual.expansao ?? '')}>
+        <Limite key={atual.parte + '/' + (atual.expansao ?? '') + '/' + visita}>
           {atual.parte === 'preparacao' ? <Preparacao /> : atual.parte === 'roteiro' ? <Roteiro /> :
             atual.parte === 'objetivos' ? <Conquistas objetivos /> : atual.parte === 'checklist' ? <Checklist /> : <Fontes />}
         </Limite>
@@ -58,7 +58,7 @@ function Guia() {
 }
 
 function Ficha() {
-  const { p, s, mudar } = usarPrevia();
+  const { p, s, mudar, visita } = usarPrevia();
   const plataformas = ids(p.catalogo.plataformas).join(' · ');
   return <div className="ficha-previa">
     <header className={s.aba === 'geral' ? 'destaque-guia' : 'destaque-guia compacto'}>
@@ -77,7 +77,7 @@ function Ficha() {
         </button>)}
     </nav>
     <Limite key={s.aba}>
-      {s.aba === 'geral' ? <Geral /> : s.aba === 'conquistas' ? <Conquistas /> : s.aba === 'guia' ? <Guia /> : <Mapa />}
+      {s.aba === 'geral' ? <Geral /> : s.aba === 'conquistas' ? <Conquistas /> : s.aba === 'guia' ? <Guia /> : <Mapa key={visita} />}
     </Limite>
   </div>;
 }
@@ -88,6 +88,7 @@ export function PreviaDoGuia({ aberta, fechar, projeto, indice, diagnostico, cor
   const dialogo = useRef<HTMLDialogElement>(null);
   const [estado, guardar] = useState<Estado>({ edicao: '', porEdicao: new Map() });
   const [reinicios, reiniciar] = useState(0);
+  const [visita, visitar] = useState(0);
   const [foco, focar] = useState<{ alvo: number | 'secao' }>();
   const dados = projeto.rascunho;
   const p = useMemo(() => aberta ? projetarPrevia(dados) : undefined, [aberta, dados]);
@@ -123,16 +124,17 @@ export function PreviaDoGuia({ aberta, fechar, projeto, indice, diagnostico, cor
   }, [foco, aberta]);
   if (!p || !ctx) return null;
   const s = estado.porEdicao.get(edicao) ?? iniciar();
-  function mudar(alteracao: Partial<Simulacao>, alvo?: number) {
+  function mudar(alteracao: Partial<Simulacao>, alvo?: number, vinculo = false) {
     const porEdicao = new Map(estado.porEdicao);
     porEdicao.set(edicao, { ...s, ...alteracao });
     guardar({ edicao, porEdicao });
+    if (vinculo) visitar(n => n + 1);
     if (alvo !== undefined || alteracao.parte) focar({ alvo: alvo ?? 'secao' });
     else if (alteracao.aba) dialogo.current?.scrollTo(0, 0);
   }
   return <dialog ref={dialogo} aria-label="Pré-visualização do guia" className="previa-do-guia"
     onCancel={e => { e.preventDefault(); fechar(); }}>
-    <AmbienteDaPrevia.Provider value={{ p, ctx, s, mudar, locais, corrigir, diagnosticos: diagnostico.diagnosticos }}>
+    <AmbienteDaPrevia.Provider value={{ p, ctx, s, mudar, visita, locais, corrigir, diagnosticos: diagnostico.diagnosticos }}>
       <div className="barra-previa">
         <button className="botao" onClick={fechar}>Voltar à edição</button>
         <strong>Simulação do Studio</strong>

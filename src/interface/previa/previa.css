@@ -72,11 +72,11 @@ dialog.previa-do-guia {
 .destaque-guia h1 { font-size: clamp(1.6rem, 2.5vw, 2.7rem); letter-spacing: -.025em; }
 .destaque-guia p { max-width: 68ch; margin-top: 9px; }
 .destaque-guia .arte-guia { position: absolute; inset: 0; z-index: -1; }
-.arte-guia img { object-fit: cover; opacity: .45; mask-image: linear-gradient(90deg, transparent 8%, black 100%); }
+.arte-guia img { position: absolute; inset: 0; object-fit: cover; opacity: .45; mask-image: linear-gradient(90deg, transparent 8%, black 100%); }
 .arte-guia > :not(img) { position: absolute; right: 15px; bottom: 10px; }
 .imagem-guia { display: grid; place-items: center; min-height: 48px; text-align: center; }
 .imagem-guia img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.imagem-guia.capa-guia { flex: none; width: 145px; aspect-ratio: 2 / 3; background: #11212c; }
+.imagem-guia.capa-guia { flex: none; width: 145px; aspect-ratio: 2 / 3; background: #11212c; overflow: hidden; }
 .compacto .capa-guia { width: 76px; }
 .capa-guia .atalho, .icone-guia .atalho { text-align: center; padding: 6px; font-size: .79rem; }
 .icone-guia { width: 72px; min-height: 72px; flex: none; background: #13232e; }
@@ -165,7 +165,7 @@ dialog.previa-do-guia {
 .mapa-guia > label { max-width: 440px; }
 .raster-guia { position: relative; width: min(100%, 850px); margin: 18px auto; background: #10232d; }
 .raster-guia .imagem-guia { position: absolute; inset: 0; }
-.raster-guia img { object-fit: fill; }
+.raster-guia img { position: absolute; inset: 0; object-fit: fill; }
 .raster-guia button:not(.atalho) {
   position: absolute;
   transform: translate(-50%, -50%);

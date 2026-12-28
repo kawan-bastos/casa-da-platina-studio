@@ -41,18 +41,18 @@ function ComoConseguir({ meta }: { meta: Registro }) {
     : c && ctx.totaisPorCapitulo.get(id(c)) === 1 ? etapas : [];
   return <div className="detalhes-meta">
     <p>{texto(meta.descricao) || <Pendencia caminho={caminho}>Descrição pendente.</Pendencia>}</p>
-    {passos.map((r, i) => <section key={chave(r)}>
+    <Pagina registros={passos} render={(r, i) => <section key={chave(r)}>
       <h4>{titulo(r)}</h4>
       <p>{texto(r.onde)}</p>
       {(r.aviso || i === 0 && c?.aviso) && <p className="aviso-guia">{texto(r.aviso ?? c?.aviso)}</p>}
       {ids(r.instrucoes).map((linha, j) => <p key={j}>{linha}</p>)}
       {texto(r.conferir) && <p className="conferencia-guia">{texto(r.conferir)}</p>}
-    </section>)}
+    </section>} />
     <div className="vinculos-guia">
       <LinkRoteiro capitulo={capitulo} passo={primeiroPasso(meta)} caminho={caminho} />
-      {referencias.slice(1).map((passo, i) => <LinkRoteiro key={i} capitulo={capitulo} passo={passo} caminho={caminho} />)}
+      <Pagina registros={referencias.slice(1)} render={(passo, i) => <LinkRoteiro key={i} capitulo={capitulo} passo={passo} caminho={caminho} />} />
       {ids(meta.listas).map((v, i) => <LinkChecklist key={i} referencia={v} caminho={caminho} />)}
-      {(p.locaisPorMeta.get(id(meta)) ?? []).map(pt => <LinkMapa key={chave(pt)} ponto={pt} />)}
+      <Pagina registros={p.locaisPorMeta.get(id(meta)) ?? []} render={pt => <LinkMapa key={chave(pt)} ponto={pt} />} />
     </div>
     {s.conquistas.has(id(meta)) && <small>Desbloqueio simulado</small>}
   </div>;
@@ -119,7 +119,7 @@ export function Conquistas({ objetivos = false }: { objetivos?: boolean }) {
         return normalizar(texto(m.titulo) + ' ' + descricao).includes(termo);
       });
       const ocultas = !termo ? selecionadas.length - visiveis.length : 0;
-      return { nome, visiveis, ocultas };
+      return { nome, visiveis, ocultas, total: metas.length, feitas: metas.filter(m => s.conquistas.has(id(m))).length };
     });
     return listas;
   }, [ctx, filtro, objetivos, p, s, termo]);
@@ -142,11 +142,12 @@ export function Conquistas({ objetivos = false }: { objetivos?: boolean }) {
       </label>}
     </div>
     {!visiveis.length && <p role="status">{ctx.metas.length ? 'Nenhum resultado.' : 'Sem objetivos disponíveis nesta edição.'}</p>}
-    {visiveis.map(({ nome, visiveis, ocultas }) => {
+    {visiveis.map(({ nome, visiveis, ocultas, feitas, total }) => {
       const alvo = visiveis.find(m => chave(m) === s.meta);
       const ordenadas = alvo ? [alvo, ...visiveis.filter(m => m !== alvo)] : visiveis;
       return <section key={nome}>
         {!objetivos && <h3>{nome ? texto(p.porExpansao.get(nome)?.titulo) || 'Expansão inválida' : 'Jogo base'}</h3>}
+        <p>{feitas} de {total} {unidade} · Simulação</p>
         <Pagina registros={ordenadas} render={m => <Cartao meta={m} key={chave(m)} objetivos={objetivos} />} />
         {ocultas > 0 && <p>{ocultas} {trofeus ? ocultas === 1 ? 'troféu oculto' : 'troféus ocultos' : ocultas === 1 ? 'conquista oculta' : 'conquistas ocultas'}</p>}
       </section>;

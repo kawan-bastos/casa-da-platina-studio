@@ -164,11 +164,6 @@ function Lista({ lista, linhas, abrir }: { lista: Registro; linhas: Registro[]; 
 }
 
 export function Checklist() {
-  const { s } = usarPrevia();
-  return <Listas key={s.lista + '/' + s.item} />;
-}
-
-function Listas() {
   const { p, ctx, s } = usarPrevia();
   const [busca, buscar] = useState('');
   const [pendentes, filtrar] = useState(false);

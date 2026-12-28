@@ -103,7 +103,7 @@ export function Mapa() {
       <label>Região<select value={chave(regiao)} onChange={e => mudar({ regiao: Number(e.currentTarget.value), ponto: undefined })}>
         {p.regioes.map(r => <option key={chave(r)} value={chave(r)}>{titulo(r)}</option>)}
       </select></label>
-      <Regiao key={chave(regiao) + '/' + s.ponto} regiao={regiao} />
+      <Regiao key={chave(regiao)} regiao={regiao} />
       <p>{texto(p.mapa.credito)}</p>
     </>}
   </article>;

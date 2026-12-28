@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { aplica, ids, objetoOuVazio, texto } from '../../editorial/editores.ts';
 import { id, titulo, type Registro } from '../../editorial/previa.ts';
 import { enderecoDeFonte } from '../../editorial/referencias.ts';
@@ -44,6 +44,13 @@ export function Geral() {
   const atual = p.porCapitulo.get(s.atual ?? '');
   const fonte = objetoOuVazio(p.resumo.fonteDaDificuldade);
   const url = enderecoDeFonte(fonte.url);
+  const totais = useMemo(() => p.validas.map(e => {
+    const metas = p.conquistas.filter(m => aplica(m, e));
+    const base = metas.filter(m => !m.expansao && m.id !== e.platina).length;
+    const pontos = e.plataforma === 'xbox' && metas.every(m => typeof m.gamerscore === 'number')
+      ? metas.reduce((total, m) => total + Number(m.gamerscore), 0) : 0;
+    return { e, base, pontos, total: metas.length };
+  }), [p]);
   return <div className="visao-guia">
     <div>
       <Galeria />
@@ -57,14 +64,10 @@ export function Geral() {
         <Progresso />
         {atual && <LinkRoteiro capitulo={id(atual)} caminho={p.caminho(atual)} />}
         {ctx.expansoes.map(e => <p key={id(e)}>{titulo(e)} · {ctx.grupos.get(id(e))?.length} objetivos nesta edição</p>)}
-        {p.validas.map(e => {
-          const metas = p.conquistas.filter(m => aplica(m, e));
-          const base = metas.filter(m => !m.expansao && m.id !== e.platina).length;
-          const pontos = e.plataforma === 'xbox' && metas.every(m => typeof m.gamerscore === 'number')
-            ? metas.reduce((total, m) => total + Number(m.gamerscore), 0) : 0;
-          return <p key={id(e)}><strong>{texto(e.rotulo)}</strong> · {base} {e.plataforma === 'playstation' ? 'troféus' : 'conquistas'} no jogo base
-            {base < metas.length && ' · ' + metas.length + ' na lista completa'}{pontos > 0 && ' · ' + pontos + ' G'}</p>;
-        })}
+        {totais.map(({ e, base, pontos, total }) => <p key={id(e)}>
+          <strong>{texto(e.rotulo)}</strong> · {base} {e.plataforma === 'playstation' ? 'troféus' : 'conquistas'} no jogo base
+          {base < total && ' · ' + total + ' na lista completa'}{pontos > 0 && ' · ' + pontos + ' G'}
+        </p>)}
       </section>
       {p.atualizacoes.length > 0 && <section>
         <h2>Histórico de atualizações</h2>
@@ -118,6 +121,8 @@ export function Preparacao() {
       {decisoes.length > 0 && <section><h3>Decisões antes de jogar</h3>{decisoes.map(bloco)}</section>}
       <section>
         <h3>Ordem recomendada</h3>
+        {!plano.length && preparo.plano === undefined && !p.capitulos.length &&
+          <Pendencia caminho="/ficha/preparacao/plano">Ordem recomendada pendente.</Pendencia>}
         <ol>{preparo.plano === undefined ? p.capitulos.slice(0, 3).map(c =>
           <li key={chave(c)}><strong>{titulo(c)}</strong><p>{texto(c.local) || 'Local pendente'}</p></li>) :
           plano.map(b => <li key={chave(b)}>{bloco(b)}</li>)}</ol>
