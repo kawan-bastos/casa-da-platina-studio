@@ -93,6 +93,13 @@ export class SessaoDeProjeto {
 
   alterar(projeto: Projeto) {
     if (projeto === this.estado.projeto) return;
+    const anterior = this.estado.projeto;
+    // As declarações correspondem ao conteúdo que o autor conferiu. Desfazer recupera ambas as partes.
+    if (projeto.tipo === 'guia' && anterior.tipo === 'guia' && projeto.revisaoEditorial
+      && projeto.revisaoEditorial === anterior.revisaoEditorial
+      && (projeto.rascunho !== anterior.rascunho || projeto.biblioteca !== anterior.biblioteca)) {
+      projeto = { ...projeto, revisaoEditorial: undefined };
+    }
     this.anteriores.push(this.estado.projeto);
     if (this.anteriores.length > 100) this.anteriores.shift();
     this.seguintes = [];

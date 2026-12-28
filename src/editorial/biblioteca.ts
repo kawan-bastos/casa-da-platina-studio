@@ -12,6 +12,7 @@ export type Midia = {
   nome: string;
   usos: Uso[];
   importada: boolean;
+  usosAnteriores?: Uso[];
   local?: ImagemLocal;
   video?: boolean;
   invalida: boolean;
@@ -118,7 +119,7 @@ const campos: [RegExp, string][] = [
   [/^\/mapa\/regioes\/\d+\/marcadores\/\d+\/icone$/, 'Mapa · marcador'],
 ];
 
-function percorrer(dados: DadosDoGuia, visitar: (valor: Json, caminho: string, pai: Json) => void) {
+export function percorrer(dados: DadosDoGuia, visitar: (valor: Json, caminho: string, pai: Json) => void) {
   const pilha: { valor: Json; caminho: string; pai: Json }[] = [];
   pilha.push({ valor: dados.guia, caminho: '', pai: null });
   if (dados.catalogo) pilha.push({ valor: dados.catalogo, caminho: '/catalogo', pai: null });
@@ -145,12 +146,23 @@ function nomeDaUrl(ref: string) {
   try { return new URL(ref).pathname.split('/').pop() || ref; } catch { return ref; }
 }
 
-export function indexarMidias(projeto: ProjetoDeGuia) {
+function chaveDeDestino(url: string) {
+  const { origin, pathname } = new URL(url);
+  return origin + pathname;
+}
+
+export function indexarMidias(projeto: ProjetoDeGuia, incluirRemovidas = false) {
   const indice = new Map<string, Midia>();
-  const originais = new Set<string>();
+  const originais = new Map<string, Uso[]>();
   const aliases = new Map<string, string>();
   if (projeto.original) percorrer(projeto.original, (valor, caminho) => {
-    if (typeof valor === 'string' && campos.some(([padrao]) => padrao.test(caminho))) originais.add(valor);
+    if (typeof valor !== 'string' || !valor) return;
+    const tipo = campos.find(([padrao]) => padrao.test(caminho))?.[1];
+    if (!tipo && (!valor.startsWith('https:') || !ehMidiaDeGuiaOficial(valor))) return;
+    const chave = tipo === 'Roteiro · vídeo' ? 'youtube:' + valor : valor;
+    const usos = originais.get(chave) ?? [];
+    usos.push({ caminho, tipo: tipo ?? 'Campo adicional' });
+    originais.set(chave, usos);
   });
   for (const item of projeto.biblioteca ?? []) {
     const local = 'dados' in item ? item : undefined;
@@ -158,7 +170,7 @@ export function indexarMidias(projeto: ProjetoDeGuia) {
     const url = local && destino(projeto, local)?.url;
     if (url) aliases.set(url, ref);
     indice.set(ref, { referencia: ref, nome: local?.nome ?? nomeDaUrl(ref), usos: [], local,
-      importada: originais.has(ref), invalida: false });
+      importada: originais.has(ref), usosAnteriores: originais.get(ref), invalida: false });
   }
   percorrer(projeto.rascunho, (valor, caminho, pai) => {
     const ref = texto(valor);
@@ -172,21 +184,31 @@ export function indexarMidias(projeto: ProjetoDeGuia) {
     const chave = video ? 'youtube:' + ref : ref;
     const midia = indice.get(chave) ?? {
       referencia: ref, nome: video ? texto(objeto(pai) && pai.titulo) || ref : nomeDaUrl(ref),
-      usos: [], importada: originais.has(ref), video, invalida: false,
+      usos: [], importada: originais.has(chave), usosAnteriores: originais.get(chave), video, invalida: false,
     };
     midia.usos.push({ caminho, tipo: tipo ?? 'Campo adicional' });
     midia.invalida ||= video ? !ehVideoDoGuia(pai) || objeto(pai) && pai.resumo !== undefined && !ehTexto(pai.resumo)
       : !midia.local && !ehMidiaDeGuiaOficial(ref);
     indice.set(chave, midia);
-    const alias = aliases.get(ref);
+    const alias = aliases.get(ref) ?? (ehMidiaDeGuiaOficial(ref) ? aliases.get(chaveDeDestino(ref)) : undefined);
     if (alias) {
       const local = indice.get(alias)!;
       local.usos.push({ caminho, tipo: 'Destino já referenciado' });
       local.colisao = true;
     }
   });
-  for (const [url, ref] of aliases) {
-    if (indice.has(url)) indice.get(ref)!.colisao = true;
+  for (const midia of indice.values()) {
+    if (!midia.referencia.startsWith('https:') || !ehMidiaDeGuiaOficial(midia.referencia)) continue;
+    const ref = aliases.get(chaveDeDestino(midia.referencia));
+    if (ref) indice.get(ref)!.colisao = true;
+  }
+  if (incluirRemovidas) {
+    for (const [chave, usosAnteriores] of originais) {
+      if (indice.has(chave)) continue;
+      const video = chave.startsWith('youtube:');
+      const referencia = video ? chave.slice(8) : chave;
+      indice.set(chave, { referencia, nome: nomeDaUrl(referencia), usos: [], importada: true, usosAnteriores, video, invalida: false });
+    }
   }
   return [...indice.values()];
 }
@@ -196,7 +218,7 @@ export function prepararImagem(projeto: ProjetoDeGuia, local: ImagemLocal) {
   const alvo = destino(projeto, local);
   if (!id || !alvo) throw new Error('Defina o ID do guia primeiro.');
   if (!projeto.biblioteca?.includes(local)) throw new Error('Selecione uma imagem do projeto atual.');
-  if (indexarMidias(projeto).some(m => m.referencia === alvo.url)) {
+  if (indexarMidias(projeto).some(m => m.local === local && m.colisao)) {
     throw new Error('O destino já aparece no projeto. Resolva a colisão antes de preparar a imagem.');
   }
   return { ...projeto, biblioteca: projeto.biblioteca.map(item => item === local ? { ...local, preparadaPara: id } : item) };
@@ -209,12 +231,13 @@ export function removerMidia(projeto: ProjetoDeGuia, referencia: string) {
 }
 
 // A projeção opera em uma cópia e mantém os objetos brutos do projeto e da referência.
-export function projetarMidias(projeto: ProjetoDeGuia): DadosDoGuia {
+export function projetarMidias(projeto: ProjetoDeGuia, preservarPendentes = false): DadosDoGuia {
   const locais = new Map<string, string>();
   for (const item of projeto.biblioteca ?? []) {
     if ('dados' in item) {
       const alvo = destino(projeto, item);
-      locais.set(item.referencia, alvo?.pronto ? alvo.url : '');
+      if (alvo?.pronto) locais.set(item.referencia, alvo.url);
+      else if (!preservarPendentes) locais.set(item.referencia, '');
     }
   }
   if (!locais.size) return projeto.rascunho;
@@ -224,9 +247,21 @@ export function projetarMidias(projeto: ProjetoDeGuia): DadosDoGuia {
     }
     // Os campos oficiais de mídia ficam a até oito níveis da raiz.
     if (caminho.split('/').length > 9) return valor;
-    if (Array.isArray(valor)) return valor.map((item, i) => projetar(item, caminho + '/' + i));
-    if (objeto(valor)) return Object.fromEntries(Object.entries(valor).map(([campo, filho]) =>
-      [campo, projetar(filho, caminho + '/' + campo.replaceAll('~', '~0').replaceAll('/', '~1'))]));
+    if (Array.isArray(valor)) {
+      const itens = valor.map((item, i) => projetar(item, caminho + '/' + i));
+      return itens.some((item, i) => item !== valor[i]) ? itens : valor;
+    }
+    if (objeto(valor)) {
+      let copia: typeof valor | undefined;
+      for (const [campo, filho] of Object.entries(valor)) {
+        const novo = projetar(filho, caminho + '/' + campo.replaceAll('~', '~0').replaceAll('/', '~1'));
+        if (novo !== filho) {
+          copia ??= { ...valor };
+          copia[campo] = novo;
+        }
+      }
+      return copia ?? valor;
+    }
     return valor;
   }
   const { guia, catalogo, mapa } = projeto.rascunho;
@@ -234,8 +269,8 @@ export function projetarMidias(projeto: ProjetoDeGuia): DadosDoGuia {
     mapa: mapa && projetar(mapa, '') as typeof mapa };
 }
 
-export function pendenciasDeMidia(projeto: ProjetoDeGuia) {
-  const usadas = indexarMidias(projeto).filter(m => m.usos.length);
+export function pendenciasDeMidia(projeto: ProjetoDeGuia, indice = indexarMidias(projeto)) {
+  const usadas = indice.filter(m => m.usos.length);
   const pendencias: string[] = [];
   if (usadas.some(m => m.colisao)) pendencias.push('Há destinos locais em conflito com referências do projeto. Resolva os vínculos antes de publicar.');
   if (usadas.some(m => m.invalida)) pendencias.push('Há referências de mídia ausentes ou inválidas.');

@@ -72,6 +72,15 @@ export function adicionarMapa(projeto: ProjetoDeGuia, texto: string, nome: strin
   };
 }
 
+export function fonteEditorial(fonte: ObjetoJson) {
+  if (fonte.versao_esquema !== 2) return fonte;
+  const copia = { ...fonte };
+  delete copia.versao_esquema;
+  delete copia.id;
+  delete copia.versao;
+  return copia;
+}
+
 export type ArquivosExportados = { id?: string; guia?: string; catalogo?: string; mapa?: string; original?: string };
 
 export function prepararExportacao(projeto: Projeto): ArquivosExportados {

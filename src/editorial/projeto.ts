@@ -1,4 +1,5 @@
 import { ehIdentificador } from '../validacao-do-guia-online.ts';
+import { revisaoEditorialValida, type Conferencia } from './conferencia.ts';
 import { bibliotecaValida, type RegistroDeMidia } from './biblioteca.ts';
 import { escreverJson, lerJson, objeto, type Json, type ObjetoJson } from './json.ts';
 
@@ -18,6 +19,8 @@ export type ProjetoDeGuia = CabecalhoDoProjeto & {
   tipo: 'guia';
   rascunho: DadosDoGuia;
   biblioteca?: RegistroDeMidia[];
+  revisaoEditorial?: Conferencia[];
+  urlsConfirmadas?: string[];
   conferencia?: { instrucoes?: string; midias?: string; autorizacao?: string };
   original?: DadosDoGuia;
   // IDs atribuídos a passos importados sem identidade explícita, somente no projeto local.
@@ -105,6 +108,9 @@ export function abrirProjeto(texto: string): Projeto {
   if (typeof valor.revisaoContrato === 'string' && /^[0-9a-f]{40}$/.test(valor.revisaoContrato)) {
     if (valor.tipo === 'guia' && dadosDoGuia(valor.rascunho)
       && conferenciaValida(valor.conferencia)
+      && revisaoEditorialValida(valor.revisaoEditorial)
+      && (valor.urlsConfirmadas === undefined || Array.isArray(valor.urlsConfirmadas)
+        && valor.urlsConfirmadas.every(url => typeof url === 'string'))
       && (valor.original === undefined || dadosDoGuia(valor.original))
       && (valor.passosIdentificados === undefined || Array.isArray(valor.passosIdentificados)
         && valor.passosIdentificados.every(v => typeof v === 'string'))

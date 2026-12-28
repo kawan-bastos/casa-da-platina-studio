@@ -6,7 +6,7 @@ import type { DadosDoGuia, ProjetoDeGuia } from './projeto.ts';
 export const plataformas = { steam: 'Steam', xbox: 'Xbox', playstation: 'PlayStation' };
 export const graus = ['Bronze', 'Prata', 'Ouro', 'Platina'];
 export type Colecao = 'edicoes' | 'expansoes' | 'conquistas';
-export type Secao = Colecao | 'geral' | 'preparacao' | 'roteiro' | 'checklist' | 'midias' | 'fontes';
+export type Secao = Colecao | 'geral' | 'preparacao' | 'roteiro' | 'checklist' | 'midias' | 'fontes' | 'validacao' | 'publicacao';
 export type Campos = Record<string, Json | undefined>;
 export const texto = (valor: unknown) => typeof valor === 'string' ? valor : '';
 export const objetoOuVazio = (valor: unknown) => objeto(valor) ? valor : {};
@@ -56,6 +56,19 @@ export function alterarGeral(projeto: ProjetoDeGuia, alvo: 'catalogo' | 'resumo'
     }
   }
   return { ...projeto, rascunho };
+}
+
+export function alterarRevisaoDoMapa(projeto: ProjetoDeGuia, versao: string): ProjetoDeGuia {
+  const { catalogo, mapa } = projeto.rascunho;
+  if (!catalogo || !mapa) throw new Error('Adicione o catálogo e o mapa antes de definir a revisão.');
+  return {
+    ...projeto,
+    rascunho: {
+      ...projeto.rascunho,
+      catalogo: { ...catalogo, mapa: { ...objetoOuVazio(catalogo.mapa), formato: 2, versao } },
+      mapa: Object.hasOwn(mapa, 'versao') ? { ...mapa, versao } : mapa,
+    },
+  };
 }
 
 export function erroEstimativa(valor: Json | undefined, limite: number) {
