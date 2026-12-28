@@ -4,7 +4,7 @@ import type { ObjetoJson } from '../editorial/json.ts';
 import { normalizar, vincularConquista, type referencias } from '../editorial/roteiro.ts';
 import type { ProjetoDeGuia } from '../editorial/projeto.ts';
 
-export function Referencias({ projeto, capitulo, passo, mudar, executar, abrir, refs }: {
+export function Referencias({ projeto, capitulo, passo, mudar, executar, abrir, refs, abrirChecklist }: {
   refs: ReturnType<typeof referencias>;
   projeto: ProjetoDeGuia;
   capitulo: ObjetoJson;
@@ -12,6 +12,7 @@ export function Referencias({ projeto, capitulo, passo, mudar, executar, abrir, 
   mudar: (valores: string[] | undefined) => void;
   executar: (acao: () => ProjetoDeGuia) => void;
   abrir: (id: string) => void;
+  abrirChecklist: (lista: ObjetoJson, item?: ObjetoJson) => void;
 }) {
   const ficha = fichaDe(projeto.rascunho);
   const { conquistas, legadas, marcadores } = refs;
@@ -22,7 +23,7 @@ export function Referencias({ projeto, capitulo, passo, mudar, executar, abrir, 
   const edicoes = itens(ficha.edicoes);
   const atuais = ids(passo ? passo.itens : capitulo.listas);
   const opcoes = listas.flatMap(lista => (passo ? itens(lista.itens) : [lista]).map(item => ({
-    id: texto(item.id), titulo: passo ? texto(item.texto) : nome(lista), lista,
+    id: texto(item.id), titulo: passo ? texto(item.texto) : nome(lista), lista, item,
   })));
   const invalidos = [...new Set(atuais.filter((id, i) => atuais.indexOf(id) !== i || !opcoes.some(o => o.id === id)))];
   const vinculados = atuais.map(id => opcoes.find(o => o.id === id)?.titulo ?? id);
@@ -53,11 +54,13 @@ export function Referencias({ projeto, capitulo, passo, mudar, executar, abrir, 
           <button className="botao" onClick={() => marcar(id)}>Desvincular</button>
         </div>)}
         <div className="vinculos">
-          {visiveis.map(({ id, titulo, lista }) => <label key={id} className="check">
+          {visiveis.map(({ id, titulo, lista, item }) => <div key={id} className="linha-acao"><label className="check">
             <input type="checkbox" checked={atuais.includes(id)} onChange={() => marcar(id)} />
             <span>{titulo}<small>{passo && nome(lista) + ' · '}{lista.colecionaveis && 'Colecionáveis · '}
               {lista.edicoes === undefined ? 'Todas as edições' : edicoes.filter(e => aplica(lista, e)).map(nome).join(', ') || 'Edição indisponível'}</small></span>
-          </label>)}
+          </label>
+            {atuais.includes(id) && <button className="botao" onClick={() => abrirChecklist(lista, passo ? item : undefined)}>Abrir</button>}
+          </div>)}
           {listas.length > 0 && !visiveis.length && <small>Nenhum resultado.</small>}
         </div>
       </div>

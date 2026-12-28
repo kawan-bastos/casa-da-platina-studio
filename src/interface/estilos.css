@@ -433,3 +433,35 @@ label.check { display: flex; align-items: center; font-weight: 450; gap: 8px; }
 @media (max-width: 600px) {
   .navegacao-roteiro { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Checklist */
+.grade-checklist {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(260px, 1.25fr) minmax(330px, 1.45fr);
+  gap: 20px;
+  align-items: start;
+}
+.grade-checklist .lista-editor { gap: 9px; }
+.grade-checklist .cabecalho-lista { flex-wrap: wrap; gap: 6px; }
+.grade-checklist h3 { margin: 0; }
+.grade-checklist .registro { min-width: 0; padding: 9px 10px; overflow-wrap: anywhere; }
+.grade-checklist .registro strong { font-weight: 550; }
+.grade-checklist .registro small:empty { display: none; }
+.grade-checklist .registros { max-height: max(200px, calc(100vh - 430px)); }
+.grade-checklist .propriedades { overflow-wrap: anywhere; }
+.grade-checklist .vinculos small { display: block; }
+.grade-checklist .check { align-items: start; }
+.grade-checklist .check input { flex-shrink: 0; margin-top: 2px; }
+.grade-checklist .vinculos { gap: 8px; }
+.grade-checklist .botao { padding: 6px 10px; }
+.cadastro-checklist .referencias { margin: 0; padding-left: 24px; max-height: 26vh; }
+.cadastro-checklist { overflow-wrap: anywhere; }
+dialog:has(.cadastro-checklist) { width: min(620px, calc(100% - 38px)); }
+@media (max-width: 1180px) {
+  .grade-checklist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grade-checklist .propriedades { grid-column: 1/-1; }
+  .grade-checklist .registros { max-height: 30vh; }
+}
+@media (max-width: 680px) {
+  .grade-checklist { grid-template-columns: minmax(0, 1fr); }
+}

@@ -119,10 +119,11 @@ function Operacao({ acao, capitulos, capitulo, passo, concluir, fechar }: {
   </Dialogo>;
 }
 
-export function Roteiro({ projeto, alterar, selecao, selecionar, abrir }: EditorProps & {
+export function Roteiro({ projeto, alterar, selecao, selecionar, abrir, abrirChecklist }: EditorProps & {
   selecao?: Selecao;
   selecionar: (alvo: Selecao) => void;
   abrir: (id: string) => void;
+  abrirChecklist: (lista: ObjetoJson, item?: ObjetoJson) => void;
 }) {
   const [acao, dialogo] = useState<Acao>();
   const [erro, avisar] = useState('');
@@ -225,7 +226,7 @@ export function Roteiro({ projeto, alterar, selecao, selecionar, abrir }: Editor
             value={texto(passo.conferir)} onChange={e => mudar({ conferir: e.currentTarget.value })} /></label>
           <MidiaEtapa passo={passo} mudar={mudar} />
         </>}
-        <Referencias {...{ projeto, capitulo, passo, executar, abrir, refs }} mudar={valores => mudar({ [passo ? 'itens' : 'listas']: valores })} />
+        <Referencias {...{ projeto, capitulo, passo, executar, abrir, refs, abrirChecklist }} mudar={valores => mudar({ [passo ? 'itens' : 'listas']: valores })} />
         <div className="acoes-lista">
           <button className="botao" onClick={() => dialogo('duplicar')}>Duplicar</button>
           {passo && capitulos.length > 1 && <button className="botao" disabled={!!bloqueio || !!ids(passo.itens).length}

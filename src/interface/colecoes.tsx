@@ -78,12 +78,13 @@ function FiltrosDaLista({ ficha, filtros, mudar }: { ficha: ObjetoJson; filtros:
   </>;
 }
 
-export function Colecoes({ projeto, tipo, alterar, alvo, selecionar, abrirRoteiro }: {
+export function Colecoes({ projeto, tipo, alterar, alvo, selecionar, abrirRoteiro, abrirChecklist }: {
   projeto: ProjetoDeGuia;
   tipo: Colecao;
   alterar: (p: ProjetoDeGuia) => void;
   alvo: string;
   abrirRoteiro: (id: string, passo?: string) => void;
+  abrirChecklist: (lista: ObjetoJson) => void;
   selecionar: (id: string) => void;
 }) {
   const [filtros, setFiltros] = useState<Filtros>({});
@@ -175,7 +176,7 @@ export function Colecoes({ projeto, tipo, alterar, alvo, selecionar, abrirRoteir
         {!original && <button className="botao" disabled={refs.length > 0} onClick={() => setDialogo('id')}>Alterar ID</button>}
       </div>
       {erro && <p className="texto-erro" role="alert">{erro}</p>}
-      {conquistas && <Conquista key={texto(item.id)} {...{ ficha, item, original, mudar }} />}
+      {conquistas && <Conquista key={texto(item.id)} {...{ ficha, item, original, mudar, abrirChecklist }} />}
       {conquistas && itens(ficha.capitulos).some(c => c.id === item.capitulo) && <div className="acoes-lista">
         <button className="botao" onClick={() => abrirRoteiro(texto(item.capitulo))}>Abrir capítulo</button>
         {ids(item.passos).map((id, i) => <button key={id} className="botao"

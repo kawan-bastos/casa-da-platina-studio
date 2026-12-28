@@ -13,11 +13,12 @@ export function Opcoes({ registros }: { registros: ObjetoJson[] }) {
   return registros.map(r => <option key={texto(r.id)} value={texto(r.id)}>{nome(r)} · {texto(r.id)}</option>);
 }
 
-function Vinculos({ titulo, opcoes, valor, mudar }: {
+function Vinculos({ titulo, opcoes, valor, mudar, abrir }: {
   titulo: string;
   opcoes: ObjetoJson[];
   valor: Json | undefined;
   mudar: (valor: string[] | undefined) => void;
+  abrir?: (lista: ObjetoJson) => void;
 }) {
   const atuais = ids(valor);
   const invalidos = atuais.filter(id => !opcoes.some(r => r.id === id));
@@ -27,14 +28,16 @@ function Vinculos({ titulo, opcoes, valor, mudar }: {
       {!opcoes.length && <small>Nenhuma opção disponível.</small>}
       {opcoes.map(r => {
         const id = texto(r.id);
-        return <label className="check" key={id} title={id}>
+        return <div className="linha-acao" key={id}><label className="check" title={id}>
           <input type="checkbox" checked={atuais.includes(id)} onChange={e => {
             const nova = e.currentTarget.checked ? [...atuais, id] : atuais.filter(v => v !== id);
             if (titulo === 'Passos do capítulo' && atuais[0] && nova[0] !== atuais[0] &&
               !window.confirm('A mudança altera o destino de “Ver no roteiro”. Continuar?')) return;
             mudar(nova.length ? nova : undefined);
           }} />{nome(r)}
-        </label>;
+        </label>
+          {abrir && atuais.includes(id) && <button className="botao" onClick={() => abrir(r)}>Abrir lista</button>}
+        </div>;
       })}
       {invalidos.map(id => <div key={id} className="linha-acao"><small className="texto-erro">Vínculo incompatível · {id}</small>
         <button className="botao" onClick={() => {
@@ -47,7 +50,9 @@ function Vinculos({ titulo, opcoes, valor, mudar }: {
   </details>;
 }
 
-export function Conquista({ ficha, item, original, mudar }: Propriedades) {
+export function Conquista({ ficha, item, original, mudar, abrirChecklist }: Propriedades & {
+  abrirChecklist: (lista: ObjetoJson) => void;
+}) {
   const edicoes = itens(ficha.edicoes);
   const aplicaveis = edicoes.filter(e => aplica(item, e));
   const capitulos = itens(ficha.capitulos);
@@ -90,7 +95,8 @@ export function Conquista({ ficha, item, original, mudar }: Propriedades) {
       <p className="dica">Apenas os passos com identificador podem ser vinculados.</p>}
     <Vinculos titulo="Passos do capítulo" opcoes={passos} valor={item.passos} mudar={passos => mudar({ passos })} />
     {!!ids(item.passos).length && <p className="dica">“Ver no roteiro” abre a primeira etapa vinculada. O cartão aparece na última. Ordem atual · {ids(item.passos).map(id => texto(passos.find(p => p.id === id)?.titulo) || id).join(' → ')}</p>}
-    <Vinculos titulo="Listas compatíveis com as edições" opcoes={listasCompativeis(ficha, item)} valor={item.listas} mudar={listas => mudar({ listas })} />
+    <Vinculos titulo="Listas compatíveis com as edições" opcoes={listasCompativeis(ficha, item)} valor={item.listas}
+      abrir={abrirChecklist} mudar={listas => mudar({ listas })} />
     <div className="linha-campos">
       <label>Grau PlayStation<select value={texto(item.grau)} onChange={e => mudar({ grau: e.currentTarget.value || undefined })}>
         <option value="">Sem grau</option>{graus.map(g => <option key={g}>{g}</option>)}
