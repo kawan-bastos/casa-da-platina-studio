@@ -14,6 +14,8 @@ O núcleo vem do commit `b6020645d944047829c8f04c8f45bf6b5e5da891` da Casa da Pl
 
 A exportação é deliberadamente permissiva para permitir que o autor recupere os dados de rascunho. A fonte e o pacote importado conservam sua forma original, inclusive o envelope quando presente. A projeção do catálogo serve à validação. A saída usa os objetos brutos. A operação mantém a revisão atual do conteúdo, inclusive em uma exportação sem edição.
 
+Desde a 0.4.0, use [Antes de começar e Roteiro](roteiro.md) para escrever a preparação e as etapas. O painel distingue campos pendentes de valores inválidos pelo primeiro diagnóstico disponível. A revisão pública é editada manualmente.
+
 ## Conferência editorial e publicação
 
 O Studio usa `lerEntradaDoCatalogo`, `validarFichaOficial` e `validarMapaOficial` para a leitura estrutural, `validarPublicacaoDeGuia` para o conjunto atual e `conferirRevisaoDeGuia` para a compatibilidade com os dados importados. O validador fornece um problema por chamada. Caminho, código e mensagem aparecem no painel. O Studio compara as versões informadas nos envelopes e aplica a regra de incremento do publicador quando o conteúdo bruto muda. Alterações restritas aos metadados do catálogo podem manter a revisão.

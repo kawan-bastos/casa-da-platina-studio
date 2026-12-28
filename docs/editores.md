@@ -18,7 +18,7 @@ A meta de platina aponta para uma conquista aplicável à edição e pertencente
 
 ## Expansões e conquistas
 
-Cada expansão tem título e ID únicos na seção. O painel apresenta as referências de capítulos e conquistas. Para remover uma expansão nova, desvincule primeiro as conquistas. Vínculos de capítulos dependem da edição do roteiro prevista para a 0.4.0.
+Cada expansão tem título e ID únicos na seção. O painel apresenta as referências de capítulos e conquistas. Para remover uma expansão nova, desvincule primeiro os capítulos em **Roteiro** e as conquistas em **Conquistas**.
 
 A lista de conquistas mostra título, ID, escopo, expansão, grau PlayStation, Gamerscore, estado oculto, platina e pendências quando aplicáveis. A pesquisa ignora acentos e diferenças de caixa. Combine filtros por família, edição, expansão ou jogo base, grau, ocultas, preenchimento e Steam. A ordenação por título ou ID afeta a visualização. Para mudar a ordem exportada, limpe os filtros, selecione **Ordem do guia** e use **Subir** ou **Descer**.
 
@@ -37,6 +37,8 @@ Cada comando copia apenas os caminhos alterados no JSON bruto e entrega um proje
 Os avisos de preenchimento da lista são verificações locais. O painel consulta o contrato oficial e a revisão importada. Uma ficha alterada exige incremento manual da revisão antes de ficar pronta para revisão editorial. **Exportar cópias** preserva também rascunhos incompletos. O estado de validação indica a aptidão editorial. A publicação formal segue o fluxo do aplicativo principal.
 
 ## Verificação no Windows
+
+Os resultados abaixo correspondem à versão 0.3.0. Consulte a [aceitação da versão 0.4.0](roteiro.md#aceitação-no-windows).
 
 | Verificação | Resultado |
 | --- | --- |

@@ -443,7 +443,7 @@ export function App() {
       </div>}
       <footer className="barra-status">
         <span role="status">{status}{projeto?.tipo === 'leitura' && ' · Somente leitura'}</span>
-        <span>Studio 0.3.0</span>
+        <span>Studio 0.4.0</span>
       </footer>
 
       {novo && <NovoProjeto criar={novoRascunho} fechar={() => setNovo(false)} />}
