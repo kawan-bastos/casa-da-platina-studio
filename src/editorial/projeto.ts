@@ -1,4 +1,5 @@
 import { ehIdentificador } from '../validacao-do-guia-online.ts';
+import { bibliotecaValida, type RegistroDeMidia } from './biblioteca.ts';
 import { escreverJson, lerJson, objeto, type Json, type ObjetoJson } from './json.ts';
 
 export const revisaoDoContrato = 'b6020645d944047829c8f04c8f45bf6b5e5da891';
@@ -16,6 +17,8 @@ type CabecalhoDoProjeto = Omit<typeof cabecalho, 'revisaoContrato'> & { revisaoC
 export type ProjetoDeGuia = CabecalhoDoProjeto & {
   tipo: 'guia';
   rascunho: DadosDoGuia;
+  biblioteca?: RegistroDeMidia[];
+  conferencia?: { instrucoes?: string; midias?: string; autorizacao?: string };
   original?: DadosDoGuia;
   // IDs atribuídos a passos importados sem identidade explícita, somente no projeto local.
   passosIdentificados?: string[];
@@ -89,6 +92,11 @@ function dadosDoGuia(valor: unknown): valor is DadosDoGuia {
     && (valor.catalogo === undefined || objeto(valor.catalogo)) && (valor.mapa === undefined || objeto(valor.mapa));
 }
 
+function conferenciaValida(valor: unknown) {
+  return valor === undefined || objeto(valor) && ['instrucoes', 'midias', 'autorizacao']
+    .every(campo => valor[campo] === undefined || typeof valor[campo] === 'string');
+}
+
 export function abrirProjeto(texto: string): Projeto {
   const valor = lerJson(texto);
   if (!objeto(valor) || valor.formato !== formatoDoProjeto) throw new Error('Selecione um projeto da Casa da Platina Studio.');
@@ -96,6 +104,7 @@ export function abrirProjeto(texto: string): Projeto {
   const origem = valor.origem;
   if (typeof valor.revisaoContrato === 'string' && /^[0-9a-f]{40}$/.test(valor.revisaoContrato)) {
     if (valor.tipo === 'guia' && dadosDoGuia(valor.rascunho)
+      && conferenciaValida(valor.conferencia)
       && (valor.original === undefined || dadosDoGuia(valor.original))
       && (valor.passosIdentificados === undefined || Array.isArray(valor.passosIdentificados)
         && valor.passosIdentificados.every(v => typeof v === 'string'))
@@ -103,6 +112,7 @@ export function abrirProjeto(texto: string): Projeto {
       && (origem === undefined || objeto(origem) && typeof origem.guia === 'string'
         && (origem.catalogo === undefined || typeof origem.catalogo === 'string')
         && (origem.mapa === undefined || typeof origem.mapa === 'string'))) {
+      if (!bibliotecaValida(valor.biblioteca)) throw new Error('A biblioteca do projeto contém uma imagem corrompida ou um registro inválido.');
       return valor as unknown as ProjetoDeGuia;
     }
     if (valor.tipo === 'leitura' && typeof origem === 'string' && Object.hasOwn(valor, 'original')

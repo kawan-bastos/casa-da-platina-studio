@@ -1,4 +1,5 @@
 import { lerEntradaDoCatalogo } from '../contrato-dos-guias/catalogo.ts';
+import { pendenciasDeMidia, projetarMidias } from './biblioteca.ts';
 import { problema, type ProblemaDoContrato } from '../contrato-dos-guias/diagnosticos.ts';
 import { validarFichaOficial } from '../contrato-dos-guias/ficha.ts';
 import { validarMapaOficial } from '../contrato-dos-guias/mapa.ts';
@@ -64,9 +65,11 @@ function estruturaInvalida(dados: DadosDoGuia, erro?: ProblemaDoContrato) {
   return true;
 }
 
-export function diagnosticarProjeto({ rascunho, original }: ProjetoDeGuia): DiagnosticoDoProjeto {
+export function diagnosticarProjeto(projeto: ProjetoDeGuia): DiagnosticoDoProjeto {
+  const { original } = projeto;
+  const rascunho = projetarMidias(projeto);
   const { catalogo, guia, mapa } = rascunho;
-  const pendencias = [];
+  const pendencias = pendenciasDeMidia(projeto);
   if (!catalogo) pendencias.push('Importe a entrada do catálogo para obter título, estimativas e dados editoriais.');
   if (objeto(catalogo?.mapa) && !mapa) pendencias.push('O catálogo anuncia um mapa. Importe o arquivo correspondente.');
   if (mapa && catalogo && catalogo.mapa === undefined) pendencias.push('O mapa foi importado, mas não é anunciado no catálogo.');

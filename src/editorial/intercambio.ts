@@ -1,4 +1,5 @@
 import { problema } from '../contrato-dos-guias/diagnosticos.ts';
+import { projetarMidias } from './biblioteca.ts';
 import { ehIdentificador, ehVersao } from '../validacao-do-guia-online.ts';
 import { escreverJson, lerJson, objeto, type ObjetoJson } from './json.ts';
 import { identificarGuia, type DadosDoGuia, type Projeto, type ProjetoDeGuia } from './projeto.ts';
@@ -75,7 +76,7 @@ export type ArquivosExportados = { id?: string; guia?: string; catalogo?: string
 
 export function prepararExportacao(projeto: Projeto): ArquivosExportados {
   if (projeto.tipo === 'leitura') return { original: escreverJson(projeto.original, 2) };
-  const { guia, catalogo, mapa } = projeto.rascunho;
+  const { guia, catalogo, mapa } = projetarMidias(projeto);
   return {
     id: identificarGuia(projeto),
     guia: escreverJson(guia, 2),

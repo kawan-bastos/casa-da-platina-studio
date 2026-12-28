@@ -1,6 +1,8 @@
 fn main() {
     let manifesto = tauri_build::AppManifest::new().commands(&[
         "ler_arquivo",
+        "selecionar_imagem",
+        "copiar_imagem",
         "selecionar_projeto",
         "salvar_projeto",
         "gravar_recuperacao",

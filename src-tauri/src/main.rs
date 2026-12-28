@@ -2,6 +2,7 @@
 
 mod armazenamento;
 mod arquivos;
+mod midias;
 
 use armazenamento::{Armazenamento, Gravacao, Inicio, ProjetoAberto, Registro};
 use arquivos::{ArquivoLido, ArquivosExportados, EXTENSAO};
@@ -291,6 +292,8 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             ler_arquivo,
+            midias::selecionar_imagem,
+            midias::copiar_imagem,
             selecionar_projeto,
             salvar_projeto,
             gravar_recuperacao,

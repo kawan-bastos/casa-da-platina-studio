@@ -20,8 +20,8 @@
     }],
     "security": {
       "capabilities": ["projetos-locais"],
-      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' https://kawan-bastos.github.io https://shared.fastly.steamstatic.com https://m.exophase.com; object-src 'none'; frame-src 'none'; base-uri 'none'",
-      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:1431; img-src 'self' https://kawan-bastos.github.io https://shared.fastly.steamstatic.com https://m.exophase.com; object-src 'none'; frame-src 'none'; base-uri 'none'"
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' blob: https://kawan-bastos.github.io https://shared.fastly.steamstatic.com https://m.exophase.com; object-src 'none'; frame-src 'none'; base-uri 'none'",
+      "devCsp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:1431; img-src 'self' blob: https://kawan-bastos.github.io https://shared.fastly.steamstatic.com https://m.exophase.com; object-src 'none'; frame-src 'none'; base-uri 'none'"
     }
   },
   "bundle": { "active": false, "icon": ["icons/icon.ico"] }

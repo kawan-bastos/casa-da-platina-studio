@@ -11,6 +11,14 @@ export type DadosDoInicio = { recentes: Recente[]; recuperacoes: Registro[]; inv
 
 export const emDesktop = isTauri();
 
+export function selecionarImagem() {
+  return invoke<{ nome: string; dados: string } | null>('selecionar_imagem');
+}
+
+export function copiarImagem(nome: string, dados: string) {
+  return invoke<boolean>('copiar_imagem', { nome, dados });
+}
+
 export function selecionarArquivo() {
   return invoke<ArquivoLido | null>('ler_arquivo');
 }

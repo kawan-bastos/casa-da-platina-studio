@@ -3,7 +3,8 @@
   "description": "Permite operações editoriais locais na janela principal do Studio.",
   "windows": ["principal"],
   "permissions": [
-    "allow-ler-arquivo", "allow-selecionar-projeto", "allow-salvar-projeto",
+    "allow-ler-arquivo", "allow-selecionar-imagem", "allow-selecionar-projeto", "allow-salvar-projeto",
+    "allow-copiar-imagem",
     "allow-gravar-recuperacao", "allow-gerenciar", "allow-exportar-dados",
     "allow-fechar-studio", "core:event:allow-listen", "core:event:allow-unlisten"
   ]
