@@ -72,7 +72,10 @@ export function diagnosticoDaGaleria(capturas: Json[], justificativa: Json | und
     descricao: 'Galeria', preparacao: { aviso: 'Galeria', blocos: [] },
     edicoes: [{ id: 'xbox', plataforma: 'xbox', rotulo: 'Xbox' }],
     expansoes: [], listas: [], conquistas: [],
-    capitulos: [{ id: 'galeria', titulo: 'Galeria', local: 'Galeria', passos: [] }],
+    capitulos: [{
+      id: 'galeria', titulo: 'Galeria', local: 'Galeria',
+      passos: [{ titulo: 'Galeria', onde: 'Galeria', instrucoes: ['Galeria'], conferir: 'Galeria' }],
+    }],
     capturas, justificativaDasCapturas: justificativa,
   } });
   if (!resultado.valido) return resultado.problema;

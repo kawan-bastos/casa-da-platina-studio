@@ -99,7 +99,7 @@ function ImagemDoGuia({ referencia, descricao, classe = '' }: PropsImagem) {
       return () => URL.revokeObjectURL(temporaria);
     } catch { falhou(true); }
   }, [local, visivel]);
-  const permitida = ehMidiaDeGuiaOficial(referencia);
+  const permitida: boolean = ehMidiaDeGuiaOficial(referencia);
   const origem = local ? url : remota && permitida ? referencia : '';
   return <div ref={caixa} className={'imagem-guia ' + classe}>
     {erro ? <small role="status">Imagem indisponível{remota && ' · confira a conexão'}</small> :

@@ -46,3 +46,4 @@ export function amostraVisivel<T>(pontos: T[], limite: number, selecionado?: T) 
   const amostra = pontos.slice(0, limite);
   if (selecionado !== undefined && !amostra.includes(selecionado)) amostra.push(selecionado);
   return amostra;
+}

@@ -3,7 +3,6 @@ import type { Midia } from '../../editorial/biblioteca.ts';
 import { ids, texto } from '../../editorial/editores.ts';
 import { contexto, id, iniciar, projetarPrevia, reconciliar, titulo, type Aba, type Parte, type Simulacao } from '../../editorial/previa.ts';
 import type { ProjetoDeGuia } from '../../editorial/projeto.ts';
-import { chave } from '../../editorial/roteiro.ts';
 import type { Diagnostico, DiagnosticoDoProjeto } from '../../editorial/validacao.ts';
 import { AmbienteDaPrevia, Diagnosticos, Imagem, Limite, Pendencia, usarPrevia } from './comum.tsx';
 import { Fontes, Geral, Preparacao } from './geral.tsx';
