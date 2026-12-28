@@ -1,4 +1,9 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
+
+export const ContextoConfirmacao = createContext<(texto: string) => Promise<boolean>>(
+  async () => false,
+);
+export const usarConfirmacao = () => useContext(ContextoConfirmacao);
 
 export function Dialogo({ titulo, fechar, children }: { titulo: string; fechar: () => void; children: ReactNode }) {
   const dialogo = useRef<HTMLDialogElement>(null);

@@ -1,3 +1,4 @@
+import { usarConfirmacao } from './dialogo.tsx';
 import { useState } from 'react';
 import { destino } from '../editorial/biblioteca.ts';
 import { criterios, conferencias } from '../editorial/conferencia.ts';
@@ -164,11 +165,12 @@ function InventarioDeMidias({ resultado, corrigir }: Props) {
 export function Publicacao(props: Props) {
   const { resultado, corrigir } = props;
   const { projeto, executar, navegar, podeImportar } = usarMidias();
+  const pedirConfirmacao = usarConfirmacao();
   const [entrega, concluir] = useState<{ caminho: string; projeto: typeof projeto }>();
   const erros = resultado.diagnosticos.filter(d => d.nivel === 'Erro');
   const avisos = resultado.diagnosticos.filter(d => d.nivel === 'Aviso');
-  function exportar() {
-    if (!window.confirm('Criar uma nova pasta com os arquivos listados e as conferências declaradas? A contribuição seguirá para revisão do mantenedor.')) return;
+  async function exportar() {
+    if (!await pedirConfirmacao('Criar uma nova pasta com os arquivos listados e as conferências declaradas? A contribuição seguirá para revisão do mantenedor.')) return;
     concluir(undefined);
     executar(async () => {
       const caminho = await exportarContribuicao(prepararContribuicao(projeto));

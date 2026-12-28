@@ -1,3 +1,4 @@
+import { usarConfirmacao } from './dialogo.tsx';
 import { useState } from 'react';
 import { CampoImagem } from './imagem.tsx';
 import { alterarCampos, aplica, chaves, guardarRegistro, verificarChaves, graus, ids, itens, listasCompativeis, nome, objetoOuVazio, passosDoCapitulo, plataformas, problemaDaConquista, texto, type Campos } from '../editorial/editores.ts';
@@ -22,6 +23,7 @@ function Vinculos({ titulo, opcoes, valor, mudar, abrir }: {
   abrir?: (lista: ObjetoJson) => void;
 }) {
   const atuais = ids(valor);
+  const pedirConfirmacao = usarConfirmacao();
   const invalidos = atuais.filter(id => !opcoes.some(r => r.id === id));
   return <details>
     <summary>{titulo} ({atuais.length})</summary>
@@ -30,10 +32,10 @@ function Vinculos({ titulo, opcoes, valor, mudar, abrir }: {
       {opcoes.map(r => {
         const id = texto(r.id);
         return <div className="linha-acao" key={id}><label className="check" title={id}>
-          <input type="checkbox" checked={atuais.includes(id)} onChange={e => {
+          <input type="checkbox" checked={atuais.includes(id)} onChange={async e => {
             const nova = e.currentTarget.checked ? [...atuais, id] : atuais.filter(v => v !== id);
             if (titulo === 'Passos do capítulo' && atuais[0] && nova[0] !== atuais[0] &&
-              !window.confirm('A mudança altera o destino de “Ver no roteiro”. Continuar?')) return;
+              !await pedirConfirmacao('A mudança altera o destino de “Ver no roteiro”. Continuar?')) return;
             mudar(nova.length ? nova : undefined);
           }} />{nome(r)}
         </label>
@@ -41,10 +43,10 @@ function Vinculos({ titulo, opcoes, valor, mudar, abrir }: {
         </div>;
       })}
       {invalidos.map(id => <div key={id} className="linha-acao"><small className="texto-erro">Vínculo incompatível · {id}</small>
-        <button className="botao" onClick={() => {
+        <button className="botao" onClick={async () => {
           const nova = atuais.filter(v => v !== id);
           if (titulo === 'Passos do capítulo' && atuais[0] === id &&
-            !window.confirm('A mudança altera o destino de “Ver no roteiro”. Continuar?')) return;
+            !await pedirConfirmacao('A mudança altera o destino de “Ver no roteiro”. Continuar?')) return;
           mudar(nova.length ? nova : undefined);
         }}>Desvincular</button></div>)}
     </div>

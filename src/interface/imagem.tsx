@@ -23,7 +23,9 @@ export async function medirImagem(local: ImagemLocal) {
   return tamanho;
 }
 
-export function ImportarImagem({ incluir }: { incluir: (ref: string, p: ProjetoDeGuia, tamanho: Tamanho) => ProjetoDeGuia }) {
+export function ImportarImagem({ incluir }: {
+  incluir: (ref: string, p: ProjetoDeGuia, tamanho: Tamanho) => ProjetoDeGuia | Promise<ProjetoDeGuia>;
+}) {
   const { projeto, executar, podeImportar } = usarMidias();
   return <button className="botao" disabled={!podeImportar} onClick={() => executar(async () => {
     const arquivo = await selecionarImagem();

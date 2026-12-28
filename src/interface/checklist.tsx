@@ -12,7 +12,7 @@ import type { ObjetoJson } from '../editorial/json.ts';
 import type { ProjetoDeGuia } from '../editorial/projeto.ts';
 import { chave, normalizar } from '../editorial/roteiro.ts';
 import { mensagemDeErro } from '../editorial/sessao.ts';
-import { Dialogo } from './dialogo.tsx';
+import { Dialogo, usarConfirmacao } from './dialogo.tsx';
 import { BotoesDeOrdem, Ordenacao } from './ordenacao.tsx';
 import { Opcoes } from './propriedades.tsx';
 
@@ -130,13 +130,14 @@ function Edicoes({ lista, indice, mudar }: {
   mudar: (edicoes?: string[]) => void;
 }) {
   const { edicoes, publicadas, referencias } = indice;
+  const pedirConfirmacao = usarConfirmacao();
   const todas = lista.edicoes === undefined;
   const atuais = todas ? edicoes.map(e => texto(e.id)) : ids(lista.edicoes);
   const refs = referencias(lista);
-  function aplicar(nova?: string[]) {
+  async function aplicar(nova?: string[]) {
     const ocultas = edicoes.filter(e => aplica(lista, e) && nova && !nova.includes(texto(e.id)));
     const afetados = refs.filter(r => r.tipo !== 'Conquista');
-    if (ocultas.length && afetados.length && !window.confirm('A lista e seus itens ficarão indisponíveis em ' +
+    if (ocultas.length && afetados.length && !await pedirConfirmacao('A lista e seus itens ficarão indisponíveis em ' +
       ocultas.map(nome).join(', ') + '. Revise os ' + afetados.length + ' vínculos de roteiro e mapa. Continuar?')) return;
     mudar(nova);
   }

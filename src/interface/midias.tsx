@@ -1,3 +1,4 @@
+import { usarConfirmacao } from './dialogo.tsx';
 import { useState } from 'react';
 import { destino, formato, incluirUrl, prepararImagem, projetarMidias, removerMidia, tamanho, type Midia } from '../editorial/biblioteca.ts';
 import { alterarGeral, fichaDe, objetoOuVazio, texto } from '../editorial/editores.ts';
@@ -13,6 +14,7 @@ import { BotoesDeOrdem } from './ordenacao.tsx';
 
 function Galeria({ caminho }: { caminho?: string }) {
   const { projeto, alterar, indice: indiceMidias } = usarMidias();
+  const pedirConfirmacao = usarConfirmacao();
   const ficha = fichaDe(projeto.rascunho);
   const capturas = Array.isArray(ficha.capturas) ? ficha.capturas : [];
   const publicadas = fichaDe(projetarMidias(projeto)).capturas;
@@ -64,8 +66,8 @@ function Galeria({ caminho }: { caminho?: string }) {
       </> : <small className="texto-erro">Registro importado fora do formato oficial.</small>}
       <div className="acoes-lista">
         <BotoesDeOrdem total={capturas.length} indice={indice} mover={trocar} />
-        <button className="botao" onClick={() => {
-          if (window.confirm('Remover esta captura da galeria?')) {
+        <button className="botao" onClick={async () => {
+          if (await pedirConfirmacao('Remover esta captura da galeria?')) {
             guardar(capturas.filter((_, i) => i !== indice));
             selecionar(Math.max(0, indice - 1));
           }
@@ -77,6 +79,7 @@ function Galeria({ caminho }: { caminho?: string }) {
 
 function PropriedadesDaMidia({ midia }: { midia: Midia }) {
   const { projeto, alterar, ir, executar, podeImportar } = usarMidias();
+  const pedirConfirmacao = usarConfirmacao();
   const { local, referencia, usos, video } = midia;
   const alvo = local && destino(projeto, local);
   const [mensagem, avisar] = useState('');
@@ -115,8 +118,8 @@ function PropriedadesDaMidia({ midia }: { midia: Midia }) {
       </div>)}</div>}
     {usos.length > 0 && !video && <small>Resolva as associações antes de remover o registro. Vínculos de mapa e campos adicionais ficam protegidos.</small>}
     {!video && projeto.biblioteca?.some(m => m.referencia === referencia) &&
-      <button className="botao" disabled={usos.length > 0} onClick={() => {
-        if (window.confirm('Remover o registro da biblioteca? A origem e as versões anteriores serão preservadas.')) {
+      <button className="botao" disabled={usos.length > 0} onClick={async () => {
+        if (await pedirConfirmacao('Remover o registro da biblioteca? A origem e as versões anteriores serão preservadas.')) {
           alterar(removerMidia(projeto, referencia));
         }
       }}>Remover da biblioteca</button>}

@@ -1,3 +1,4 @@
+import { usarConfirmacao } from './dialogo.tsx';
 import { useState } from 'react';
 import { aplica, fichaDe, ids, itens, nome, objetoOuVazio, registros, texto, type Campos } from '../editorial/editores.ts';
 import { idMapa, tituloMapa, type IndiceMapa } from '../editorial/mapas.ts';
@@ -61,6 +62,7 @@ export function VinculosMapa({ indice, ponto, mudar, localizar, leitura }: {
   localizar: (ponto: ObjetoJson) => void;
 }) {
   const { projeto, ir } = usarMidias();
+  const pedirConfirmacao = usarConfirmacao();
   const ficha = fichaDe(projeto.rascunho);
   const posicao = (lista: unknown, r: ObjetoJson) => Array.isArray(lista) ? lista.indexOf(r) : -1;
   const edicoes = registros(projeto.rascunho, 'edicoes');
@@ -96,9 +98,9 @@ export function VinculosMapa({ indice, ponto, mudar, localizar, leitura }: {
     <details open>
       <summary>Roteiro</summary>
       <div className="bloco-campos">
-        <fieldset disabled={leitura}><Seletor rotulo="Capítulo principal" valor={texto(ponto.capitulo)} opcoes={indice.porCapitulo} mudar={id => {
+        <fieldset disabled={leitura}><Seletor rotulo="Capítulo principal" valor={texto(ponto.capitulo)} opcoes={indice.porCapitulo} mudar={async id => {
           if ((ponto.passo !== undefined || ponto.passosRelacionados !== undefined && !id) &&
-            !window.confirm('Remover a etapa principal' + (!id ? ' e as etapas relacionadas' : '') + '?')) return;
+            !await pedirConfirmacao('Remover a etapa principal' + (!id ? ' e as etapas relacionadas' : '') + '?')) return;
           mudar({ capitulo: id || undefined, passo: undefined, ...(!id && { passosRelacionados: undefined }) });
         }} /></fieldset>
         {capitulo && <>

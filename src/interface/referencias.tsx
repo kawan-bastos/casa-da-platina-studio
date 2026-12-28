@@ -1,3 +1,4 @@
+import { usarConfirmacao } from './dialogo.tsx';
 import { caminhoDoPonto } from '../editorial/mapas.ts';
 import { usarMidias } from './imagem.tsx';
 import { useState } from 'react';
@@ -18,6 +19,7 @@ export function Referencias({ projeto, capitulo, passo, mudar, executar, abrir, 
 }) {
   const ficha = fichaDe(projeto.rascunho);
   const { ir } = usarMidias();
+  const pedirConfirmacao = usarConfirmacao();
   const { conquistas, legadas, marcadores, pontosVinculados } = refs;
   const [busca, pesquisar] = useState('');
   const [filtro, filtrar] = useState('');
@@ -86,9 +88,9 @@ export function Referencias({ projeto, capitulo, passo, mudar, executar, abrir, 
             const destino = itens(ficha.capitulos).find(c => c.id === meta.capitulo);
             return <div key={texto(meta.id)} className="linha-acao">
               <label className="check">
-                <input type="checkbox" checked={vinculada} disabled={bloqueada} onChange={() => {
+                <input type="checkbox" checked={vinculada} disabled={bloqueada} onChange={async () => {
                   if (passo && vinculada && passos[0] === passo.id &&
-                    !window.confirm('Remover a primeira etapa altera o destino de “Ver no roteiro”. Continuar?')) return;
+                    !await pedirConfirmacao('Remover a primeira etapa altera o destino de “Ver no roteiro”. Continuar?')) return;
                   executar(() => vincularConquista(projeto, meta, capitulo, passo));
                 }} />
                 <span>{nome(meta)}

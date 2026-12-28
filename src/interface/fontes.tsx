@@ -6,7 +6,7 @@ import { mover } from '../editorial/preparacao.ts';
 import { enderecoDeFonte, repeticoes } from '../editorial/referencias.ts';
 import { normalizar } from '../editorial/roteiro.ts';
 import { ehTexto } from '../validacao-do-guia-online.ts';
-import { Dialogo } from './dialogo.tsx';
+import { Dialogo, usarConfirmacao } from './dialogo.tsx';
 import { usarMidias } from './imagem.tsx';
 import { BotoesDeOrdem, TextosOrdenados } from './ordenacao.tsx';
 
@@ -18,6 +18,7 @@ function OpcoesDeGrupo() {
 
 function ListaDeFontes({ caminho }: { caminho?: string }) {
   const { projeto, alterar } = usarMidias();
+  const pedirConfirmacao = usarConfirmacao();
   const ficha = fichaDe(projeto.rascunho);
   const fontes = Array.isArray(ficha.fontes) ? ficha.fontes : [];
   const [busca, buscar] = useState('');
@@ -78,8 +79,8 @@ function ListaDeFontes({ caminho }: { caminho?: string }) {
       <div className="acoes-lista">
         <BotoesDeOrdem total={fontes.length} indice={indice} mover={(de, para) => guardar(mover(fontes, de, para), para)} />
         <button className="botao" disabled={!objeto(fontes[indice])} onClick={() => incluir({ ...fonte })}>Duplicar</button>
-        <button className="botao" onClick={() => {
-          if (window.confirm('Remover esta fonte?')) guardar(fontes.filter((_, i) => i !== indice), Math.max(0, indice - 1));
+        <button className="botao" onClick={async () => {
+          if (await pedirConfirmacao('Remover esta fonte?')) guardar(fontes.filter((_, i) => i !== indice), Math.max(0, indice - 1));
         }}>Remover</button>
       </div>
     </section>}

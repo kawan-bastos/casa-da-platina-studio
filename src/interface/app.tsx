@@ -7,7 +7,7 @@ import { abrirProjeto, criarProjeto, identificarGuia, importarGuia, revisaoDoCon
 import { mensagemDeErro, SessaoDeProjeto, tituloDoProjeto } from '../editorial/sessao.ts';
 import { ehIdentificador } from '../validacao-do-guia-online.ts';
 import { emDesktop, exportarDados, fecharStudio, gerenciar, ouvirFechamento, persistencia, selecionarArquivo, selecionarProjeto, type DadosDoInicio, type ProjetoAberto, type Registro } from '../nativo/arquivos.ts';
-import { Dialogo } from './dialogo.tsx';
+import { ContextoConfirmacao, Dialogo } from './dialogo.tsx';
 import { sugerirId, type Secao } from '../editorial/editores.ts';
 import { Editor, Leitura, secoes } from './edicao.tsx';
 import { dataLocal, caminhoVisivel, Inicio } from './inicio.tsx';
@@ -15,7 +15,8 @@ import { dataLocal, caminhoVisivel, Inicio } from './inicio.tsx';
 type SelecaoDeCatalogo = { nome: string; entradas: ReturnType<typeof lerCatalogoImportado>; id: string };
 type Mensagem = { erro: boolean; texto: string };
 type Transicao = { titulo: string; seguir: (descartar: boolean) => Promise<void> };
-type Confirmacao = { titulo: string; texto: string; acao: string; confirmar: () => Promise<void> };
+type Confirmacao = { titulo: string; texto: string; acao: string; confirmar: () => Promise<void> }
+  | { titulo: string; texto: string; acao: string; resolver: (aceita: boolean) => void };
 
 const estadoVazio = () => undefined;
 const ouvirVazio = () => () => {};
@@ -64,6 +65,29 @@ export function App() {
   const [transicao, setTransicao] = useState<Transicao>();
   const transicaoAtual = useRef<Transicao>(undefined);
   const [confirmacao, setConfirmacao] = useState<Confirmacao>();
+  function pedirConfirmacao(texto: string) {
+    return new Promise<boolean>(resolver => {
+      setConfirmacao({ titulo: 'Confirmar ação', texto, acao: 'Confirmar', resolver });
+    });
+  }
+
+  function cancelarConfirmacao() {
+    if (confirmacao && 'resolver' in confirmacao) confirmacao.resolver(false);
+    setConfirmacao(undefined);
+  }
+
+  function aceitarConfirmacao() {
+    if (!confirmacao) return;
+    if ('resolver' in confirmacao) {
+      setConfirmacao(undefined);
+      confirmacao.resolver(true);
+    } else {
+      void executar(async () => {
+        await confirmacao.confirmar();
+        setConfirmacao(undefined);
+      });
+    }
+  }
   const [historico, setHistorico] = useState<Registro[]>();
   const [snapshot, setSnapshot] = useState<Registro>();
   const [selecao, setSelecao] = useState<SelecaoDeCatalogo>();
@@ -189,6 +213,7 @@ export function App() {
   function pedirFechamentoNativo() {
     if (operacao.current) {
       fecharDepois.current = true;
+      if (confirmacao && 'resolver' in confirmacao) cancelarConfirmacao();
       return;
     }
     if (transicaoAtual.current) return;
@@ -196,7 +221,7 @@ export function App() {
     setSelecao(undefined);
     setHistorico(undefined);
     setSnapshot(undefined);
-    setConfirmacao(undefined);
+    cancelarConfirmacao();
     solicitar({ titulo: 'Fechar o Studio?', seguir: async (descartar) => {
       await encerrarAtual(descartar);
       await fecharStudio();
@@ -313,7 +338,7 @@ export function App() {
     if (emDesktop && sessao) void executar(async () => { await salvarSessao(sessao, como ? 'como' : 'manual'); });
   }
 
-  function exportar() {
+  async function exportar() {
     if (!projeto) return;
     if (projeto.tipo === 'guia') {
       const resultado = diagnosticarProjeto(projeto);
@@ -321,7 +346,7 @@ export function App() {
       const erros = resultado.diagnosticos.filter(d => d.nivel === 'Erro').length;
       if (erros) pendencias.unshift('Há ' + erros + ' impedimentos à publicação. Confira a seção Validação.');
       pendencias.push('As cópias de rascunho contêm apenas JSONs. Para incluir a biblioteca, salve o projeto.');
-      if (!window.confirm(pendencias.join('\n') + '\n\nExportar cópias de rascunho?')) return;
+      if (!await pedirConfirmacao(pendencias.join('\n') + '\n\nExportar cópias de rascunho?')) return;
     }
     void executar(async () => {
       const caminho = await exportarDados(prepararExportacao(projeto));
@@ -390,6 +415,7 @@ export function App() {
   const temDialogo = Boolean(transicao || novo || historico || confirmacao || selecao);
 
   return (
+    <ContextoConfirmacao.Provider value={pedirConfirmacao}>
     <div className="studio">
       <header className="barra-topo">
         <div className="marca"><span className="simbolo-marca" aria-hidden="true" /><b>Casa da Platina <span>Studio</span></b></div>
@@ -471,15 +497,12 @@ export function App() {
           <button type="button" className="botao principal" onClick={() => concluirTransicao('salvar')} disabled={ocupado || !emDesktop}>Salvar</button>
         </div>
       </Dialogo>}
-      {confirmacao && <Dialogo titulo={confirmacao.titulo} fechar={() => { if (!operacao.current) setConfirmacao(undefined); }}>
-        <p>{confirmacao.texto}</p>
+      {confirmacao && <Dialogo titulo={confirmacao.titulo} fechar={cancelarConfirmacao}>
+        <p style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{confirmacao.texto}</p>
         {mensagem?.erro && <p className="texto-erro" role="alert">{mensagem.texto}</p>}
         <div className="acoes-dialogo">
-          <button type="button" className="botao" onClick={() => setConfirmacao(undefined)} disabled={ocupado} autoFocus>Cancelar</button>
-          <button type="button" className="botao principal" disabled={ocupado} onClick={() => void executar(async () => {
-            await confirmacao.confirmar();
-            setConfirmacao(undefined);
-          })}>{confirmacao.acao}</button>
+          <button type="button" className="botao" onClick={cancelarConfirmacao} disabled={ocupado && !('resolver' in confirmacao)} autoFocus>Cancelar</button>
+          <button type="button" className="botao principal" disabled={ocupado && !('resolver' in confirmacao)} onClick={aceitarConfirmacao}>{confirmacao.acao}</button>
         </div>
       </Dialogo>}
       {historico && <Dialogo titulo={snapshot ? 'Restaurar esta versão?' : 'Histórico local'} fechar={() => {
@@ -509,5 +532,6 @@ export function App() {
         </form>
       </Dialogo>}
     </div>
+    </ContextoConfirmacao.Provider>
   );
 }

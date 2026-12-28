@@ -9,7 +9,7 @@ import { objeto, type ObjetoJson } from '../editorial/json.ts';
 import { mensagemDeErro } from '../editorial/sessao.ts';
 import type { ProjetoDeGuia } from '../editorial/projeto.ts';
 import { ehVersao } from '../validacao-do-guia-online.ts';
-import { Dialogo } from './dialogo.tsx';
+import { Dialogo, usarConfirmacao } from './dialogo.tsx';
 import { Cartografia } from './cartografia.tsx';
 import { CampoImagem, ImportarImagem, medirImagem, usarMidias } from './imagem.tsx';
 import { VinculosMapa } from './vinculos-mapa.tsx';
@@ -20,7 +20,7 @@ type Modo = 'navegar' | 'novo' | 'mover' | 'duplicar';
 type Rascunho = { base: ProjetoDeGuia; ponto: ObjetoJson; anterior?: ObjetoJson };
 
 function ImagemDaRegiao({ regiao, definir }: {
-  regiao: ObjetoJson; definir: (p: ProjetoDeGuia, ref: string, tamanho?: Tamanho) => ProjetoDeGuia;
+  regiao: ObjetoJson; definir: (p: ProjetoDeGuia, ref: string, tamanho?: Tamanho) => Promise<ProjetoDeGuia>;
 }) {
   const { indice, projeto, executar, alterar } = usarMidias();
   const [url, digitar] = useState('');
@@ -42,9 +42,9 @@ function ImagemDaRegiao({ regiao, definir }: {
     <ImportarImagem incluir={(ref, p, tamanho) => definir(p, ref, tamanho)} />
     <small>Até 12 MiB por imagem, 32 MiB no projeto e 40 megapixels.</small>
     <label>URL oficial<input type="url" value={url} onChange={e => digitar(e.currentTarget.value)} /></label>
-    <button disabled={!url} onClick={() => {
+    <button disabled={!url} onClick={async () => {
       try {
-        alterar(definir(incluirUrl(projeto, url), url));
+        alterar(await definir(incluirUrl(projeto, url), url));
         digitar('');
         avisar('');
       } catch (falha) { avisar(mensagemDeErro(falha)); }
@@ -55,10 +55,11 @@ function ImagemDaRegiao({ regiao, definir }: {
 
 function Estrutura({ grupo, registro, definir, localizar }: {
   grupo: Grupo; registro: ObjetoJson;
-  definir: (p: ProjetoDeGuia, ref: string, tamanho?: Tamanho) => ProjetoDeGuia;
+  definir: (p: ProjetoDeGuia, ref: string, tamanho?: Tamanho) => Promise<ProjetoDeGuia>;
   localizar: (pt: ObjetoJson) => void;
 }) {
   const { projeto, alterar, navegar } = usarMidias();
+  const pedirConfirmacao = usarConfirmacao();
   const regiao = grupo === 'regioes';
   const leitura = regiao && avancada(registro);
   const fixo = importado(projeto, grupo, registro);
@@ -88,8 +89,8 @@ function Estrutura({ grupo, registro, definir, localizar }: {
       {refs.map((ref, i) => <p key={i}>{ref}</p>)}
     </details>}
     {regiao && itens(registro.marcadores).length > 0 && <button onClick={() => localizar(itens(registro.marcadores)[0])}>Ver primeiro marcador</button>}
-    <button disabled={!!refs.length} onClick={() => {
-      if (window.confirm('Excluir ' + tituloMapa(registro) + '?')) alterar(editarEstrutura(projeto, grupo, registro));
+    <button disabled={!!refs.length} onClick={async () => {
+      if (await pedirConfirmacao('Excluir ' + tituloMapa(registro) + '?')) alterar(editarEstrutura(projeto, grupo, registro));
     }}>Excluir {regiao ? 'região' : 'camada'}</button>
   </>;
 }
@@ -99,6 +100,7 @@ function PropriedadesPonto({ indice, regiao, rascunho, alterar, cancelar, confir
   cancelar: () => void; confirmar: () => void; localizar: (pt: ObjetoJson) => void; ferramenta: (modo: Modo) => void;
 }) {
   const { projeto, alterar: salvar, simular, indice: midias } = usarMidias();
+  const pedirConfirmacao = usarConfirmacao();
   const { ponto, anterior } = rascunho;
   const leitura = avancada(regiao);
   const mudar = (campos: Campos) => alterar(alterarCampos(ponto, campos));
@@ -156,14 +158,15 @@ function PropriedadesPonto({ indice, regiao, rascunho, alterar, cancelar, confir
       {entradas.map(pt => <button key={chave(pt)} onClick={() => localizar(pt)}>{tituloMapa(pt)}</button>)}
     </details>}
     {refs.length > 0 && <small>Exclusão bloqueada · {refs.join(' · ')}</small>}
-    {anterior && !leitura && !alterado && <button disabled={!!refs.length} onClick={() => {
-      if (window.confirm('Excluir o marcador e seus vínculos com o guia?')) salvar(guardarPonto(projeto, regiao, anterior));
+    {anterior && !leitura && !alterado && <button disabled={!!refs.length} onClick={async () => {
+      if (await pedirConfirmacao('Excluir o marcador e seus vínculos com o guia?')) salvar(guardarPonto(projeto, regiao, anterior));
     }}>Excluir marcador</button>}
   </>;
 }
 
 export function Mapas({ caminho }: { caminho?: string }) {
-  const { projeto, alterar, importarMapa, importarCatalogo, podeImportar, indice: midias, navegar } = usarMidias();
+  const { projeto, alterar, executar, importarMapa, importarCatalogo, podeImportar, indice: midias, navegar } = usarMidias();
+  const pedirConfirmacao = usarConfirmacao();
   const indice = useMemo(() => indexarMapa(projeto), [projeto.rascunho]);
   const { mapa, camadas, regioes, pontos } = indice;
   const { catalogo, mapa: fonte } = projeto.rascunho;
@@ -224,8 +227,8 @@ export function Mapas({ caminho }: { caminho?: string }) {
     avisar('');
   }
 
-  function selecionar(destino: typeof painel, r?: ObjetoJson, ponto?: ObjetoJson) {
-    if (rascunho?.base === projeto && !window.confirm('Descartar a edição provisória do marcador?')) return;
+  async function selecionar(destino: typeof painel, r?: ObjetoJson, ponto?: ObjetoJson) {
+    if (rascunho?.base === projeto && !await pedirConfirmacao('Descartar a edição provisória do marcador?')) return;
     cancelar();
     abrir(destino);
     exibirPropriedades(true);
@@ -266,9 +269,9 @@ export function Mapas({ caminho }: { caminho?: string }) {
     } catch (falha) { avisar(mensagemDeErro(falha)); }
   }
 
-  function definir(p: ProjetoDeGuia, ref: string, medidas?: Tamanho) {
+  async function definir(p: ProjetoDeGuia, ref: string, medidas?: Tamanho) {
     if (!regiao) return p;
-    const confirmar = !itens(regiao.marcadores).length || window.confirm(
+    const confirmar = !itens(regiao.marcadores).length || await pedirConfirmacao(
       'A imagem ou o enquadramento pode mudar. As coordenadas atuais serão mantidas, inclusive se ficarem fora dos limites. Continuar?');
     return confirmar ? definirImagem(p, regiao, ref, medidas, true) : projeto;
   }
@@ -375,7 +378,7 @@ export function Mapas({ caminho }: { caminho?: string }) {
           <Cartografia key={chave(regiao) + imagem} imagem={imagem} local={local} tamanho={tamanho}
             pontos={visiveis.amostra} selecionado={selecionado} provisoria={provisoria}
             selecionar={selecionarNaImagem} posicionando={modo === 'navegar' ? undefined : posicionar}
-            medir={bloqueado || importado(projeto, 'regioes', regiao) ? undefined : medidas => alterar(definir(projeto, imagem, medidas))} />}
+            medir={bloqueado || importado(projeto, 'regioes', regiao) ? undefined : medidas => executar(() => definir(projeto, imagem, medidas))} />}
         {regiao && !avancada(regiao) && !tamanho && <small className="texto-erro">Dimensões pendentes ou inválidas. Confira a imagem.</small>}
         {visiveis.total > 500 && <small>Primeiros 500 pontos na imagem. Refine a busca ou selecione um resultado para localizar.</small>}
         {!propriedades && erro && <p role="alert" className="texto-erro">{erro}</p>}

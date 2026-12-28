@@ -1,3 +1,4 @@
+import { usarConfirmacao } from './dialogo.tsx';
 import { useState } from 'react';
 import { CampoImagem, usarMidias } from './imagem.tsx';
 import type { ProjetoDeGuia } from '../editorial/projeto.ts';
@@ -13,6 +14,7 @@ export function MidiaEtapa({ passo, mudar, associar }: {
   associar: (p: ProjetoDeGuia, foto: ObjetoJson) => ProjetoDeGuia;
 }) {
   const { indice } = usarMidias();
+  const pedirConfirmacao = usarConfirmacao();
   const [link, digitar] = useState('');
   const [erro, avisar] = useState('');
   const foto = objetoOuVazio(passo.foto);
@@ -29,8 +31,8 @@ export function MidiaEtapa({ passo, mudar, associar }: {
           <CampoImagem rotulo="Imagem da etapa" referencia={url} obrigatoria
             mudar={(ref, p) => associar(p, { ...foto, imagem: ref })} />
           <label>Descrição da foto<input value={texto(foto.descricao)} aria-invalid={!ehTexto(foto.descricao)} onChange={e => alterarFoto({ descricao: e.currentTarget.value })} /></label>
-          <button className="botao" onClick={() => {
-            if (window.confirm('Remover a foto e sua descrição desta etapa?')) mudar({ foto: undefined });
+          <button className="botao" onClick={async () => {
+            if (await pedirConfirmacao('Remover a foto e sua descrição desta etapa?')) mudar({ foto: undefined });
           }}>Remover foto</button>
         </>}
       </div>
@@ -41,10 +43,10 @@ export function MidiaEtapa({ passo, mudar, associar }: {
         {passo.video === undefined ? <button className="botao" onClick={() => alterarVideo({ video: '', inicio: 0, titulo: '', canal: '' })}>Adicionar vídeo</button> : <>
           <div className="linha-acao">
             <input type="url" aria-label="URL do YouTube" placeholder="https://www.youtube.com/watch?v=…" value={link} onChange={e => digitar(e.currentTarget.value)} />
-            <button className="botao" disabled={!link} onClick={() => {
+            <button className="botao" disabled={!link} onClick={async () => {
               try {
                 const dados = lerYoutube(link);
-                if (video.video && !window.confirm('Substituir o ID e os tempos do vídeo? Confira o título e o canal.')) return;
+                if (video.video && !await pedirConfirmacao('Substituir o ID e os tempos do vídeo? Confira o título e o canal.')) return;
                 alterarVideo(dados);
                 digitar('');
                 avisar('');
@@ -65,8 +67,8 @@ export function MidiaEtapa({ passo, mudar, associar }: {
           </div>
           <label>Resumo opcional<textarea rows={2} value={texto(video.resumo)} onChange={e => alterarVideo({ resumo: e.currentTarget.value || undefined })} /></label>
           {!valido && <small className="texto-erro">Informe ID de 11 caracteres, título, canal e início em segundos inteiros. O fim deve ser posterior ao início.</small>}
-          <button className="botao" onClick={() => {
-            if (window.confirm('Remover a referência de vídeo desta etapa?')) {
+          <button className="botao" onClick={async () => {
+            if (await pedirConfirmacao('Remover a referência de vídeo desta etapa?')) {
               digitar('');
               avisar('');
               mudar({ video: undefined });
