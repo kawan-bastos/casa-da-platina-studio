@@ -39,6 +39,8 @@ Um salvamento manual captura o estado anterior do arquivo quando o conteúdo mud
 
 ## Armazenamento e compatibilidade
 
+Na 0.6.0, a [biblioteca de mídias](midias.md) acompanha o projeto, inclusive em recuperações e snapshots. A remoção de uma imagem sem uso afeta a revisão atual. Cada versão anterior retida contém seus próprios bytes. Os limites do histórico continuam contando o tamanho integral de cada registro.
+
 No Windows, os dados privados ficam em `%LOCALAPPDATA%\com.casadaplatina.studio`, conforme o diretório local de dados do Tauri. `recentes.json` contém a lista de acesso, `recuperacao/` guarda as cópias e `historico/` guarda os snapshots. Uma trava de sistema operacional em `sessao.lock` impede duas instâncias de escrever no mesmo perfil. Os registros privados usam uma linha JSON de metadados seguida do texto integral do projeto. O Desktop funciona com dados locais.
 
 A extensão `.platina-studio` continua com `versaoProjeto: 1` e carrega os projetos da 0.1.0 sem migração. Projetos, recuperações e snapshots preservam os objetos editoriais, inclusive IDs, versões publicadas, referências Steam, catálogo, mapa, campos desconhecidos e ordem dos arrays. O contrato continua fixado em `b6020645d944047829c8f04c8f45bf6b5e5da891`.

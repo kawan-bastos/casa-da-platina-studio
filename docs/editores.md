@@ -8,7 +8,7 @@ Edite nome, revisão, resumo de catálogo e descrição da ficha. A revisão seg
 
 O catálogo reúne coleção, destaque no carrossel, nomes usados nas buscas e fonte da dificuldade. Informe um nome de plataforma por linha e use HTTPS para a fonte. A ficha mantém informações em pares de título e texto e parágrafos sobre a platina. Use **Arquivos do guia** para anexar catálogo e mapa. Uma fonte importada sem catálogo permite editar a ficha enquanto aguarda a entrada correspondente.
 
-A capa vertical e a arte panorâmica têm referências independentes. A entrada do catálogo tem prioridade sobre a ficha. **Carregar prévia** e **Carregar ícones pela internet** fazem requisições aos endereços oficiais informados pelo autor. As referências permanecem como URLs. O projeto e a exportação guardam os endereços.
+A capa vertical e a arte panorâmica têm referências independentes. A entrada do catálogo tem prioridade sobre a ficha. A partir da 0.6.0, o [seletor de imagens](midias.md) também atende aos ícones de conquistas. A prévia remota exige uma ação do autor em cada imagem.
 
 ## Plataformas e edições
 

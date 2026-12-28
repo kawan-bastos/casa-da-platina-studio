@@ -10,6 +10,7 @@ import { abrirProjeto, importarGuia, revisaoDoContrato, serializarProjeto } from
 import { adicionarCatalogo, adicionarMapa, lerCatalogoImportado, prepararExportacao } from '../src/editorial/intercambio.ts';
 import { diagnosticarProjeto } from '../src/editorial/validacao.ts';
 import { SessaoDeProjeto } from '../src/editorial/sessao.ts';
+import { indexarMidias } from '../src/editorial/biblioteca.ts';
 
 const checkout = process.env.CASA_DA_PLATINA_CHECKOUT ?? fileURLToPath(new URL('../../Casa-da-Platina', import.meta.url));
 const lerArquivo = (caminho) => execFileSync('git', ['-C', checkout, 'show', `${revisaoDoContrato}:${caminho}`], {
@@ -92,6 +93,22 @@ test('Elden Ring mantém PS4 e PS5, Steam, vínculos e terreno em blocos ao salv
   const mapaAlterado = { ...mapa, mapa: { ...mapa.mapa, titulo: 'Nova versão do atlas' } };
   const alterado = { ...reaberto, rascunho: { ...reaberto.rascunho, mapa: mapaAlterado } };
   assert.equal(diagnosticarProjeto(alterado).publicacao.caminho, '/catalogo/mapa/versao');
+});
+
+test('mídias, fontes, créditos e conferências das fichas oficiais sobrevivem à reexportação', () => {
+  for (const id of ['a-short-hike', 'elden-ring']) {
+    const { projeto, fonte } = preparar(id);
+    const reaberto = abrirProjeto(serializarProjeto(projeto));
+    const indice = indexarMidias(reaberto);
+    for (const captura of fonte.ficha.capturas) {
+      assert.ok(indice.some(m => m.referencia === captura.imagem && m.importada && !m.invalida));
+    }
+    const ficha = JSON.parse(prepararExportacao(reaberto).guia).ficha;
+    for (const campo of ['fontes', 'creditosDeMidia', 'validacao', 'capturas', 'capa', 'arte']) {
+      assert.deepEqual(ficha[campo], fonte.ficha[campo]);
+    }
+    assert.equal(reaberto.biblioteca, undefined);
+  }
 });
 
 test('as três fontes legadas reais são preservadas em leitura', () => {

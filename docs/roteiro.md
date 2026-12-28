@@ -40,7 +40,7 @@ O painel de mapa consulta marcadores associados ao capítulo, à etapa e aos pas
 
 ## Fotos e vídeos
 
-A foto exige endereço HTTPS aceito pela política oficial e descrição. **Carregar prévia pela internet** solicita a imagem somente após o clique. Uma falha de carregamento aparece no painel. O vídeo exige ID do YouTube com 11 caracteres, título, canal e início em segundos inteiros a partir de zero. O fim opcional precisa ser posterior ao início. O resumo é opcional.
+A foto exige endereço HTTPS aceito pela política oficial e descrição. Na 0.6.0, o [seletor de imagens](midias.md) permite associar uma imagem local e preparar o endereço depois. **Carregar prévia pela internet** solicita a imagem somente após o clique. Uma falha de carregamento aparece no painel. O vídeo exige ID do YouTube com 11 caracteres, título, canal e início em segundos inteiros a partir de zero. O fim opcional precisa ser posterior ao início. O resumo é opcional. **Usar URL** preenche o ID e os tempos a partir de um link do YouTube.
 
 ## Sessão e validação
 

@@ -25,6 +25,8 @@ O módulo `editorial/checklist.ts` indexa identidades e referências por ID. A i
 
 Um arquivo UTF-8 com extensão `.platina-studio` contém JSON. `formato` é `casa-da-platina-studio`, `versaoProjeto` é `1` e `revisaoContrato` identifica o núcleo oficial usado para salvar. Estes campos são independentes de `versao`, `mapa.versao` e `versao_esquema` nos artefatos oficiais.
 
+Na 0.6.0, `editorial/biblioteca.ts` indexa usos e projeta as referências locais para validação e exportação. `interface/imagem.tsx` compartilha os seletores. `midias.tsx` e `fontes.tsx` reúnem as novas áreas. O Rust cuida dos diálogos e da leitura e escrita de imagens. Consulte [mídias e fontes](midias.md).
+
 - Um projeto `tipo: "guia"` mantém os objetos brutos em `rascunho` e guarda os dados importados em `original`, quando disponíveis. Cada conjunto contém `guia` e pode conter `catalogo` e `mapa`. `origem` registra os nomes dos arquivos importados. `idSugerido`, quando presente, deriva do nome de uma fonte e auxilia a seleção de catálogo. O ID anunciado pelo catálogo ou pelo pacote tem precedência.
 - Um projeto `tipo: "leitura"` preserva o valor integral em `original` e registra o tipo reconhecido e o nome do arquivo. A consulta na tela mostra até 24 mil caracteres. A exportação inclui o valor inteiro.
 
@@ -34,7 +36,7 @@ Os objetos importados preservam campos desconhecidos, valores nulos, ausências,
 
 O fluxo de exportação cria uma pasta própria para cada tentativa e remove os arquivos parciais se detectar uma falha durante a escrita. Cada arquivo exportado é aberto em modo de criação exclusiva. O código nativo verifica nomes e extensão antes de montar os caminhos de saída.
 
-Cada origem tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.5.0 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
+Cada origem JSON tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.6.0 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
 
 ## Interface e contribuição
 
