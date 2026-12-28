@@ -55,7 +55,8 @@ test('o primeiro erro da ficha é navegável e a próxima correção atualiza o 
   for (const [caminho, editor] of [
     ['/ficha/listas/0/itens/0/id', 'checklist'], ['/ficha/conquistas/0/capitulo', 'conquistas'],
     ['/ficha/edicoes/0/steam/conquistas', 'edicoes'], ['/ficha/fontes/0/endereco', 'fontes'],
-    ['/ficha/capturas/2/imagem', 'midias'], ['/catalogo/mapa/versao', 'geral'],
+    ['/ficha/capturas/2/imagem', 'midias'], ['/catalogo/mapa/versao', 'mapas'],
+    ['/mapa/regioes/0/marcadores/1', 'mapas'],
   ]) assert.equal(editorDoCaminho(caminho), editor);
 });
 
