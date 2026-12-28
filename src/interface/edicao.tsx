@@ -12,6 +12,10 @@ import { Colecoes } from './colecoes.tsx';
 import { Preparacao } from './preparacao.tsx';
 import { Roteiro, type Selecao } from './roteiro.tsx';
 import { capitulosDe, chave, passosDe } from '../editorial/roteiro.ts';
+import { indexarMidias } from '../editorial/biblioteca.ts';
+import { ContextoMidias } from './imagem.tsx';
+import { Midias } from './midias.tsx';
+import { Fontes } from './fontes.tsx';
 
 export const secoes = {
   geral: 'Informações gerais',
@@ -21,6 +25,8 @@ export const secoes = {
   roteiro: 'Roteiro',
   checklist: 'Checklist',
   conquistas: 'Conquistas',
+  midias: 'Mídias',
+  fontes: 'Fontes e créditos',
 };
 
 const estados = {
@@ -37,7 +43,7 @@ function Problema({ dados, nivel, ir }: { dados: ProblemaDoContrato; nivel: stri
       <p>{dados.mensagem}</p>
       <code>{dados.caminho}</code>
       <small>{dados.codigo === 'id_duplicado' ? 'Identificador duplicado' : dados.codigo === 'identidade_alterada' ? 'Alteração incompatível' : dados.codigo === 'referencia_invalida' ? 'Referência inválida' : dados.codigo === 'regra_editorial' ? 'Pendência editorial' : dados.codigo}</small>
-      {/^\/(catalogo|ficha\/(preparacao|capitulos|listas|edicoes|expansoes|conquistas|descricao|capa|arte|sobrePlatina|informacoes))/.test(dados.caminho) &&
+      {/^\/(catalogo|ficha\/(preparacao|capitulos|listas|edicoes|expansoes|conquistas|descricao|capa|arte|sobrePlatina|informacoes|fontes|creditosDeMidia|validacao|capturas|justificativaDasCapturas))/.test(dados.caminho) &&
         <button className="botao" onClick={() => ir(dados.caminho)}>Ir ao editor</button>}
     </div>
   );
@@ -78,6 +84,7 @@ export type EditorProps = {
   navegar: (secao: Secao) => void;
   podeImportar: boolean;
   ocupado: boolean;
+  executar: (tarefa: () => Promise<ProjetoDeGuia | undefined>) => void;
   alterar: (projeto: ProjetoDeGuia) => void;
   importarCatalogo: () => void;
   importarMapa: () => void;
@@ -92,6 +99,14 @@ export function Editor(props: EditorProps) {
   const [selecao, selecionar] = useState<Selecao>();
   const [checklist, selecionarChecklist] = useState<SelecaoChecklist>();
   const [caminhoPreparo, preparar] = useState<string>();
+  const [caminhoMidia, selecionarMidia] = useState<string>();
+  const [caminhoFonte, selecionarFonte] = useState<string>();
+  function abrirSecao(destino: Secao) {
+    if (destino === 'midias') selecionarMidia(undefined);
+    if (destino === 'fontes') selecionarFonte(undefined);
+    navegar(destino);
+  }
+  const indiceMidias = useMemo(() => indexarMidias(projeto), [projeto.rascunho, projeto.original, projeto.biblioteca, projeto.idSugerido]);
 
   function abrirConquista(id: string) {
     setAlvos({ ...alvos, conquistas: id });
@@ -119,7 +134,9 @@ export function Editor(props: EditorProps) {
 
   function ir(caminho: string) {
     const [, , campo, indice, propriedade, posicao, detalhe, subcampo] = caminho.split('/');
-    const destino = campo === 'listas' ? 'checklist' : campo === 'capitulos' ? 'roteiro' :
+    const destino = campo === 'capturas' || campo === 'justificativaDasCapturas' ? 'midias' :
+      campo === 'fontes' || campo === 'creditosDeMidia' || campo === 'validacao' ? 'fontes' :
+      campo === 'listas' ? 'checklist' : campo === 'capitulos' ? 'roteiro' :
       campo === 'preparacao' || campo === 'edicoes' || campo === 'expansoes' || campo === 'conquistas' ? campo : 'geral';
     if (destino === 'roteiro') {
       const c = capitulosDe(projeto)[Number(indice)];
@@ -132,6 +149,8 @@ export function Editor(props: EditorProps) {
       const item = propriedade === 'itens' ? itens(lista?.itens)[Number(posicao)] : undefined;
       selecionarChecklist(lista && { lista: chave(lista), item: item && chave(item) });
     } else if (destino === 'preparacao') preparar(caminho);
+    else if (destino === 'midias') selecionarMidia(caminho);
+    else if (destino === 'fontes') selecionarFonte(caminho);
     else if (destino !== 'geral') {
       const item = registros(projeto.rascunho, destino)[Number(indice)];
       setAlvos({ ...alvos, [destino]: texto(item?.id) });
@@ -139,12 +158,15 @@ export function Editor(props: EditorProps) {
     navegar(destino);
     setVisita(visita + 1);
     requestAnimationFrame(() => {
-      const alvoCampo = destino === 'geral' ? campo : destino === 'preparacao' ? posicao ?? indice :
+      const alvoCampo = destino === 'geral' ? caminho.startsWith('/catalogo/ficha/') ? indice : campo :
+        destino === 'midias' || destino === 'fontes' ? campo : destino === 'preparacao' ? posicao ?? indice :
         destino === 'roteiro' && propriedade === 'passos' || destino === 'checklist' && propriedade === 'itens' ? detalhe : propriedade;
       const painel = document.querySelector<HTMLElement>('.area-editor');
       const campoAlvo = painel?.querySelector<HTMLElement>('[data-campo="' + CSS.escape(alvoCampo ?? '') + '"]');
       const alvo = campoAlvo ?? painel?.querySelector<HTMLElement>('.propriedades, .campos-editor') ?? painel;
       if (alvo instanceof HTMLDetailsElement) alvo.open = true;
+      const detalhes = alvo?.closest('details');
+      if (detalhes) detalhes.open = true;
       const campoTexto = alvoCampo === 'instrucoes' ? subcampo : alvoCampo === 'paragrafos' ? detalhe : undefined;
       const textoAlvo = campoTexto && alvo?.querySelectorAll('textarea')[Number(campoTexto)];
       if (textoAlvo) {
@@ -157,13 +179,15 @@ export function Editor(props: EditorProps) {
     });
   }
 
-  return <div className="editor">
+  return <ContextoMidias.Provider value={{ ...props, indice: indiceMidias, ir, navegar: abrirSecao }}><div className="editor">
     <div className="cabecalho-lista">
       <h2>{secoes[secao]}</h2>
       <Validacao resultado={diagnostico} atualizando={dadosParaValidar !== projeto} ir={ir} />
     </div>
     <fieldset className="area-editor" disabled={ocupado} aria-label={secoes[secao]}>
       {secao === 'geral' ? <Geral {...props} /> :
+        secao === 'midias' ? <Midias key={visita} caminho={caminhoMidia} /> :
+        secao === 'fontes' ? <Fontes key={visita} caminho={caminhoFonte} /> :
         secao === 'preparacao' ? <Preparacao key={visita} {...props} caminho={caminhoPreparo} /> :
         secao === 'roteiro' ? <Roteiro key={visita} {...props} selecao={selecao} selecionar={selecionar}
           abrir={abrirConquista} abrirChecklist={abrirChecklist} /> :
@@ -172,5 +196,5 @@ export function Editor(props: EditorProps) {
         <Colecoes key={secao + visita} tipo={secao} projeto={projeto} alterar={alterar} abrirRoteiro={abrirRoteiro} abrirChecklist={abrirChecklist}
           alvo={alvos[secao] ?? ''} selecionar={id => setAlvos({ ...alvos, [secao]: id })} />}
     </fieldset>
-  </div>;
+  </div></ContextoMidias.Provider>;
 }

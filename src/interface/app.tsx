@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { adicionarCatalogo, adicionarMapa, lerCatalogoImportado, prepararExportacao } from '../editorial/intercambio.ts';
+import { pendenciasDeMidia } from '../editorial/biblioteca.ts';
 import { abrirProjeto, criarProjeto, identificarGuia, importarGuia, revisaoDoContrato, serializarProjeto, type Projeto } from '../editorial/projeto.ts';
 import { mensagemDeErro, SessaoDeProjeto, tituloDoProjeto } from '../editorial/sessao.ts';
 import { ehIdentificador } from '../validacao-do-guia-online.ts';
@@ -312,6 +313,8 @@ export function App() {
 
   function exportar() {
     if (!projeto) return;
+    const pendencias = projeto.tipo === 'guia' ? pendenciasDeMidia(projeto) : [];
+    if (pendencias.length && !window.confirm(pendencias.join('\n') + '\n\nExportar cópias de rascunho?')) return;
     void executar(async () => {
       const caminho = await exportarDados(prepararExportacao(projeto));
       if (caminho) setMensagem({ erro: false, texto: 'Arquivos exportados para ' + caminho });
@@ -404,7 +407,7 @@ export function App() {
               <div className="secoes-navegacao">
                 {projeto.tipo === 'guia' && (Object.keys(secoes) as Secao[]).map(chave =>
                   <button key={chave} type="button" className="item-navegacao" aria-current={chave === secao ? 'page' : undefined}
-                    onClick={() => navegar(chave)}>{secoes[chave]}</button> )}
+                    disabled={ocupado} onClick={() => navegar(chave)}>{secoes[chave]}</button> )}
                 {estado.caminho && <button type="button" className="item-navegacao" onClick={verHistorico} disabled={ocupado}>Histórico local</button>}
                 <button type="button" className="item-navegacao" onClick={fecharProjeto} disabled={ocupado} title="Ctrl + W">Fechar projeto</button>
               </div>
@@ -430,7 +433,11 @@ export function App() {
                     else salvar(sessao?.modoComFalha === 'como');
                   }}>Tentar novamente</button>}
               </div>}
-              {projeto.tipo === 'guia' ? <Editor key={sessao?.id} secao={secao} navegar={navegar} projeto={projeto} ocupado={ocupado} podeImportar={emDesktop} alterar={(alterado) => {
+              {projeto.tipo === 'guia' ? <Editor key={sessao?.id} secao={secao} navegar={navegar} projeto={projeto} ocupado={ocupado} podeImportar={emDesktop}
+                executar={tarefa => executar(async () => {
+                  const novo = await tarefa();
+                  if (novo && sessao?.ler().projeto === projeto) sessao.alterar(novo);
+                })} alterar={(alterado) => {
                 if (!operacao.current) sessao?.alterar(alterado);
               }} importarCatalogo={importarCatalogo} importarMapa={importarMapa} /> : <Leitura projeto={projeto} />}
             </div>

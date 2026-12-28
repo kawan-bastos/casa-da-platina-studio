@@ -1,19 +1,20 @@
 import { useState } from 'react';
-import { ehMidiaDeGuiaOficial } from '../midias-dos-guias-oficiais.ts';
+import { CampoImagem, usarMidias } from './imagem.tsx';
+import type { ProjetoDeGuia } from '../editorial/projeto.ts';
+import { lerYoutube } from '../editorial/referencias.ts';
+import { mensagemDeErro } from '../editorial/sessao.ts';
 import { ehTexto, ehVideoDoGuia } from '../validacao-do-guia-online.ts';
 import { alterarCampos, objetoOuVazio, texto, type Campos } from '../editorial/editores.ts';
 import type { ObjetoJson } from '../editorial/json.ts';
 
-function Previa({ url, descricao }: { url: string; descricao: string }) {
-  const [estado, mostrar] = useState<'fechada' | 'aberta' | 'erro'>('fechada');
-  if (estado === 'erro') return <p className="texto-erro">Imagem indisponível.</p>;
-  return estado === 'aberta' ? <div className="previa">
-    <img referrerPolicy="no-referrer" src={url} alt={descricao} onError={() => mostrar('erro')} />
-    <button className="botao" onClick={() => mostrar('fechada')}>Ocultar</button>
-  </div> : <button className="botao" onClick={() => mostrar('aberta')}>Carregar prévia pela internet</button>;
-}
-
-export function MidiaEtapa({ passo, mudar }: { passo: ObjetoJson; mudar: (campos: Campos) => void }) {
+export function MidiaEtapa({ passo, mudar, associar }: {
+  passo: ObjetoJson;
+  mudar: (campos: Campos) => void;
+  associar: (p: ProjetoDeGuia, foto: ObjetoJson) => ProjetoDeGuia;
+}) {
+  const { indice } = usarMidias();
+  const [link, digitar] = useState('');
+  const [erro, avisar] = useState('');
   const foto = objetoOuVazio(passo.foto);
   const video = objetoOuVazio(passo.video);
   const url = texto(foto.imagem);
@@ -22,14 +23,15 @@ export function MidiaEtapa({ passo, mudar }: { passo: ObjetoJson; mudar: (campos
   const alterarVideo = (campos: Campos) => mudar({ video: alterarCampos(video, campos) });
   return <>
     <details data-campo="foto">
-      <summary>Foto {passo.foto !== undefined && (ehMidiaDeGuiaOficial(url) && ehTexto(foto.descricao) ? '· Cadastrada' : '· Revisar')}</summary>
+      <summary>Foto {passo.foto !== undefined && (indice.some(m => m.referencia === url && !m.video && !m.invalida) && ehTexto(foto.descricao) ? '· Cadastrada' : '· Revisar')}</summary>
       <div className="bloco-campos">
         {passo.foto === undefined ? <button className="botao" onClick={() => alterarFoto({ imagem: '', descricao: '' })}>Adicionar foto</button> : <>
-          <label>Endereço da foto<input value={url} aria-invalid={!ehMidiaDeGuiaOficial(url)} onChange={e => alterarFoto({ imagem: e.currentTarget.value })} /></label>
+          <CampoImagem rotulo="Imagem da etapa" referencia={url} obrigatoria
+            mudar={(ref, p) => associar(p, { ...foto, imagem: ref })} />
           <label>Descrição da foto<input value={texto(foto.descricao)} aria-invalid={!ehTexto(foto.descricao)} onChange={e => alterarFoto({ descricao: e.currentTarget.value })} /></label>
-          {ehMidiaDeGuiaOficial(url) ? <Previa key={url} url={url} descricao={texto(foto.descricao)} /> :
-            <small className="texto-erro">Use um endereço oficial de imagem em HTTPS.</small>}
-          <button className="botao" onClick={() => mudar({ foto: undefined })}>Remover foto</button>
+          <button className="botao" onClick={() => {
+            if (window.confirm('Remover a foto e sua descrição desta etapa?')) mudar({ foto: undefined });
+          }}>Remover foto</button>
         </>}
       </div>
     </details>
@@ -37,6 +39,19 @@ export function MidiaEtapa({ passo, mudar }: { passo: ObjetoJson; mudar: (campos
       <summary>Vídeo do YouTube {passo.video !== undefined && (valido ? '· Cadastrado' : '· Revisar')}</summary>
       <div className="bloco-campos">
         {passo.video === undefined ? <button className="botao" onClick={() => alterarVideo({ video: '', inicio: 0, titulo: '', canal: '' })}>Adicionar vídeo</button> : <>
+          <div className="linha-acao">
+            <input type="url" aria-label="URL do YouTube" placeholder="https://www.youtube.com/watch?v=…" value={link} onChange={e => digitar(e.currentTarget.value)} />
+            <button className="botao" disabled={!link} onClick={() => {
+              try {
+                const dados = lerYoutube(link);
+                if (video.video && !window.confirm('Substituir o ID e os tempos do vídeo? Confira o título e o canal.')) return;
+                alterarVideo(dados);
+                digitar('');
+                avisar('');
+              } catch (falha) { avisar(mensagemDeErro(falha)); }
+            }}>Usar URL</button>
+          </div>
+          {erro && <small className="texto-erro" role="alert">{erro}</small>}
           <label>ID do vídeo<input value={texto(video.video)} onChange={e => alterarVideo({ video: e.currentTarget.value })} /></label>
           <div className="linha-campos">
             <label>Título do vídeo<input value={texto(video.titulo)} onChange={e => alterarVideo({ titulo: e.currentTarget.value })} /></label>
@@ -50,7 +65,13 @@ export function MidiaEtapa({ passo, mudar }: { passo: ObjetoJson; mudar: (campos
           </div>
           <label>Resumo opcional<textarea rows={2} value={texto(video.resumo)} onChange={e => alterarVideo({ resumo: e.currentTarget.value || undefined })} /></label>
           {!valido && <small className="texto-erro">Informe ID de 11 caracteres, título, canal e início em segundos inteiros. O fim deve ser posterior ao início.</small>}
-          <button className="botao" onClick={() => mudar({ video: undefined })}>Remover vídeo</button>
+          <button className="botao" onClick={() => {
+            if (window.confirm('Remover a referência de vídeo desta etapa?')) {
+              digitar('');
+              avisar('');
+              mudar({ video: undefined });
+            }
+          }}>Remover vídeo</button>
         </>}
       </div>
     </details>

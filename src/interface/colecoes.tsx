@@ -1,5 +1,4 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { ehMidiaDeGuiaOficial } from '../midias-dos-guias-oficiais.ts';
 import { dependencias, duplicarConquista, fichaDe, graus, guardarRegistro, ids, itens, listarConquistas, moverConquista, nome, origem, plataformas, registros, removerRegistro, sugerirId, sincronizarPlataformas, texto, type Colecao, type Filtros } from '../editorial/editores.ts';
 import { mensagemDeErro } from '../editorial/sessao.ts';
 import type { ObjetoJson } from '../editorial/json.ts';
@@ -71,6 +70,7 @@ function FiltrosDaLista({ ficha, filtros, mudar }: { ficha: ObjetoJson; filtros:
         <select aria-label="Grau" {...campo('grau')}><option value="">Todos os graus</option>{graus.map(g => <option key={g}>{g}</option>)}</select>
         <select aria-label="Estado" {...campo('estado')}><option value="">Todos os estados</option>
           <option value="ocultas">Ocultas</option><option value="incompletas">Incompletas</option><option value="steam">Steam pendente</option>
+          <option value="sem-icone">Sem ícone</option>
         </select>
         <button className="botao" onClick={() => mudar({})}>Limpar filtros</button>
       </div>
@@ -90,7 +90,6 @@ export function Colecoes({ projeto, tipo, alterar, alvo, selecionar, abrirRoteir
   const [filtros, setFiltros] = useState<Filtros>({});
   const [dialogo, setDialogo] = useState<'novo' | 'id' | 'remover' | 'plataforma'>();
   const [plataforma, setPlataforma] = useState('');
-  const [icones, setIcones] = useState(false);
   const [erro, setErro] = useState('');
   const dados = projeto.rascunho;
   const ficha = fichaDe(dados);
@@ -101,7 +100,8 @@ export function Colecoes({ projeto, tipo, alterar, alvo, selecionar, abrirRoteir
   const refs = item ? dependencias(dados, tipo, texto(item.id)) : [];
   const conquistas = tipo === 'conquistas';
   const edicoes = tipo === 'edicoes';
-  const linhas = useMemo(() => conquistas ? listarConquistas(ficha, filtros) : [], [ficha, filtros, conquistas]);
+  const locais = useMemo(() => new Set(projeto.biblioteca?.filter(m => 'dados' in m).map(m => m.referencia)), [projeto.biblioteca]);
+  const linhas = useMemo(() => conquistas ? listarConquistas(ficha, filtros, locais) : [], [ficha, filtros, conquistas, locais]);
   const visiveis = conquistas ? linhas.map(l => l.meta) : lista;
   const podeMover = !Object.values(filtros).some(Boolean);
   const campo = edicoes ? 'rotulo' : 'titulo';
@@ -143,9 +143,6 @@ export function Colecoes({ projeto, tipo, alterar, alvo, selecionar, abrirRoteir
           <button className="botao" onClick={() => alterar(sincronizarPlataformas(projeto))}>Sincronizar</button></div>}
       </div>}
       {conquistas && lista.length > 0 && <FiltrosDaLista ficha={ficha} filtros={filtros} mudar={setFiltros} />}
-      {conquistas && lista.some(r => ehMidiaDeGuiaOficial(r.icone)) && <label className="check">
-        <input type="checkbox" checked={icones} onChange={e => setIcones(e.currentTarget.checked)} />Carregar ícones pela internet
-      </label>}
       {!visiveis.length && <p className="dica">{lista.length ? 'Nenhum resultado. Ajuste a pesquisa ou os filtros.' :
         conquistas ? 'Cadastre a primeira conquista e defina em quais edições ela aparece.' :
         edicoes ? 'Adicione uma edição para cada versão do jogo que o guia cobre.' : 'Adicione uma expansão para separar suas conquistas das do jogo base.'}</p>}
@@ -155,13 +152,12 @@ export function Colecoes({ projeto, tipo, alterar, alvo, selecionar, abrirRoteir
           const expansao = registros(dados, 'expansoes').find(e => e.id === r.expansao);
           return <button key={texto(r.id) + '-' + i} className="registro" aria-current={r === item} onClick={() => escolher(texto(r.id))}>
             <span className="linha-registro">
-              {icones && ehMidiaDeGuiaOficial(r.icone) && <img loading="lazy" referrerPolicy="no-referrer" width="26" height="26" alt="" src={texto(r.icone)} />}
               <strong>{nome(r)}</strong><small>{texto(r.id)}</small>
             </span>
             {linha ? <>
               <small>{r.edicoes === undefined ? 'Todas as edições' : linha.aplicaveis.map(nome).join(', ') || 'Sem edição'} · {expansao ? nome(expansao) : 'Jogo base'}</small>
               <small className="detalhes-registro">{[texto(r.grau), r.gamerscore ? r.gamerscore + ' G' : '', r.oculta ? 'Oculta' : '',
-                linha.aplicaveis.some(e => e.platina === r.id) ? 'Meta de platina' : '', linha.problema, linha.steam ? 'Steam pendente' : ''].filter(Boolean).join(' · ')}</small>
+                linha.aplicaveis.some(e => e.platina === r.id) ? 'Meta de platina' : '', !r.icone ? 'Sem ícone' : '', linha.problema, linha.steam ? 'Steam pendente' : ''].filter(Boolean).join(' · ')}</small>
               {!linha.problema && !linha.steam && <small className="preenchida">Campos preenchidos</small>}
             </> : <small>{edicoes ? plataformas[texto(r.plataforma) as keyof typeof plataformas] : dependencias(dados, tipo, texto(r.id)).length + ' vínculos'}</small>}
           </button>;
@@ -176,7 +172,7 @@ export function Colecoes({ projeto, tipo, alterar, alvo, selecionar, abrirRoteir
         {!original && <button className="botao" disabled={refs.length > 0} onClick={() => setDialogo('id')}>Alterar ID</button>}
       </div>
       {erro && <p className="texto-erro" role="alert">{erro}</p>}
-      {conquistas && <Conquista key={texto(item.id)} {...{ ficha, item, original, mudar, abrirChecklist }} />}
+      {conquistas && <Conquista key={texto(item.id)} {...{ ficha, item, original, mudar, abrirChecklist, locais }} />}
       {conquistas && itens(ficha.capitulos).some(c => c.id === item.capitulo) && <div className="acoes-lista">
         <button className="botao" onClick={() => abrirRoteiro(texto(item.capitulo))}>Abrir capítulo</button>
         {ids(item.passos).map((id, i) => <button key={id} className="botao"

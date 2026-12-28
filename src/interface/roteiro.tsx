@@ -224,7 +224,7 @@ export function Roteiro({ projeto, alterar, selecao, selecionar, abrir, abrirChe
           </div>
           <label data-campo="conferir">Conferência<textarea rows={3} aria-invalid={!ehTexto(passo.conferir)}
             value={texto(passo.conferir)} onChange={e => mudar({ conferir: e.currentTarget.value })} /></label>
-          <MidiaEtapa passo={passo} mudar={mudar} />
+          <MidiaEtapa passo={passo} mudar={mudar} associar={(p, foto) => alterarPasso(p, capitulo, passo, { foto })} />
         </>}
         <Referencias {...{ projeto, capitulo, passo, executar, abrir, refs, abrirChecklist }} mudar={valores => mudar({ [passo ? 'itens' : 'listas']: valores })} />
         <div className="acoes-lista">

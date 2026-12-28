@@ -1,24 +1,15 @@
 import { useState } from 'react';
 import { colecoesOficiais } from '../contrato-dos-guias/catalogo.ts';
+import { destino } from '../editorial/biblioteca.ts';
 import { ehMidiaDeGuiaOficial } from '../midias-dos-guias-oficiais.ts';
+import { CampoImagem, usarMidias } from './imagem.tsx';
 import { ehIdentificador, ehVersao, ehLinkHttps } from '../validacao-do-guia-online.ts';
 import { alterarCampos, alterarGeral, erroEstimativa, fichaDe, ids, itens, objetoOuVazio, texto, type Campos } from '../editorial/editores.ts';
 import { identificarGuia } from '../editorial/projeto.ts';
 import type { EditorProps } from './edicao.tsx';
 
-function Previa({ url, vertical }: { url: string; vertical: boolean }) {
-  const [mostrar, setMostrar] = useState(false);
-  const [falhou, setFalhou] = useState(false);
-  if (!url) return null;
-  if (!ehMidiaDeGuiaOficial(url)) return <small className="texto-erro">Confira o endereço oficial da imagem.</small>;
-  return <div className="previa">
-    <button type="button" className="botao" onClick={() => setMostrar(!mostrar)}>{mostrar ? 'Ocultar prévia' : 'Carregar prévia'}</button>
-    {mostrar && (falhou ? <small>Imagem indisponível.</small> :
-      <img className={vertical ? 'vertical' : 'panorama'} src={url} referrerPolicy="no-referrer" alt={vertical ? 'Capa' : 'Arte panorâmica'} onError={() => setFalhou(true)} />)}
-  </div>;
-}
-
 export function Geral({ projeto, alterar, podeImportar, ocupado, importarCatalogo, importarMapa }: EditorProps) {
+  const { indice, navegar } = usarMidias();
   const { guia, catalogo, mapa } = projeto.rascunho;
   const ficha = fichaDe(projeto.rascunho);
   const resumo = objetoOuVazio(catalogo?.ficha);
@@ -133,17 +124,21 @@ export function Geral({ projeto, alterar, podeImportar, ocupado, importarCatalog
     <details>
       <summary>Capa vertical e arte panorâmica</summary>
       <div className="bloco-campos">
-        <p className="dica">O catálogo tem prioridade sobre a ficha. A prévia consulta o endereço informado pela internet.</p>
+        <p className="dica">O aplicativo prioriza a imagem válida do catálogo e usa a ficha como alternativa.</p>
         {(['capa', 'arte'] as const).map(campo => {
           const chave = campo === 'capa' ? 'imagem' : 'arte';
-          const url = texto(resumo[chave] ?? ficha[campo]);
-          return <div key={campo} className="bloco-campos">
-            <h3>{campo === 'capa' ? 'Capa vertical' : 'Arte panorâmica'}</h3>
-            {catalogo && <label>Endereço no catálogo<input value={texto(resumo[chave])} onChange={e => mudar('resumo', { [chave]: e.currentTarget.value || undefined })} /></label>}
-            <label>Endereço na ficha<input value={texto(ficha[campo])} onChange={e => mudar('ficha', { [campo]: e.currentTarget.value || undefined })} /></label>
-            <Previa key={url} url={url} vertical={campo === 'capa'} />
+          const classe = campo === 'capa' ? 'vertical' : 'panorama';
+          const local = indice.find(m => m.local && m.referencia === resumo[chave])?.local;
+          const prioridade = ehMidiaDeGuiaOficial(resumo[chave]) || local && destino(projeto, local)?.pronto;
+          return <div key={campo} className="bloco-campos" data-campo={campo}>
+            <h3>{campo === 'capa' ? 'Capa vertical · cartão do jogo' : 'Arte panorâmica · destaque horizontal'}</h3>
+            {catalogo && <div data-campo={chave}><CampoImagem rotulo={prioridade ? 'Catálogo · prioritária' : 'Catálogo'} classe={classe}
+              referencia={texto(resumo[chave])} mudar={(ref, p) => alterarGeral(p, 'resumo', { [chave]: ref || undefined })} /></div>}
+            <CampoImagem rotulo={prioridade ? 'Ficha · alternativa' : 'Ficha'} classe={classe}
+              referencia={texto(ficha[campo])} mudar={(ref, p) => alterarGeral(p, 'ficha', { [campo]: ref || undefined })} />
           </div>;
         })}
+        <button className="botao" onClick={() => navegar('midias')}>Abrir biblioteca e galeria</button>
       </div>
     </details>
     <details id="arquivos" open={!catalogo || !!catalogo.mapa && !mapa}>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { alterarCampos, aplica, chaves, verificarChaves, graus, ids, itens, listasCompativeis, nome, objetoOuVazio, passosDoCapitulo, plataformas, problemaDaConquista, texto, type Campos } from '../editorial/editores.ts';
+import { CampoImagem } from './imagem.tsx';
+import { alterarCampos, aplica, chaves, guardarRegistro, verificarChaves, graus, ids, itens, listasCompativeis, nome, objetoOuVazio, passosDoCapitulo, plataformas, problemaDaConquista, texto, type Campos } from '../editorial/editores.ts';
 import type { Json, ObjetoJson } from '../editorial/json.ts';
 
 type Propriedades = {
@@ -50,14 +51,15 @@ function Vinculos({ titulo, opcoes, valor, mudar, abrir }: {
   </details>;
 }
 
-export function Conquista({ ficha, item, original, mudar, abrirChecklist }: Propriedades & {
+export function Conquista({ ficha, item, original, mudar, abrirChecklist, locais }: Propriedades & {
+  locais: ReadonlySet<string>;
   abrirChecklist: (lista: ObjetoJson) => void;
 }) {
   const edicoes = itens(ficha.edicoes);
   const aplicaveis = edicoes.filter(e => aplica(item, e));
   const capitulos = itens(ficha.capitulos);
   const passos = passosDoCapitulo(ficha, item);
-  const problema = problemaDaConquista(ficha, item);
+  const problema = problemaDaConquista(ficha, item, undefined, locais);
   const trofeu = edicoes.filter(e => e.platina === item.id);
   const steam = aplicaveis.filter(e => e.plataforma === 'steam');
   return <>
@@ -104,7 +106,8 @@ export function Conquista({ ficha, item, original, mudar, abrirChecklist }: Prop
       <label>Gamerscore Xbox<input type="number" min="1" step="1" value={typeof item.gamerscore === 'number' ? String(item.gamerscore) : ''}
         onChange={e => mudar({ gamerscore: e.currentTarget.value ? e.currentTarget.valueAsNumber : undefined })} /></label>
     </div>
-    <label data-campo="icone">Endereço do ícone<input value={texto(item.icone)} onChange={e => mudar({ icone: e.currentTarget.value || undefined })} /></label>
+    <div data-campo="icone"><CampoImagem rotulo="Ícone da conquista" classe="icone" referencia={texto(item.icone)}
+      mudar={(ref, p) => guardarRegistro(p, 'conquistas', item, { icone: ref || undefined })} /></div>
     {trofeu.length > 0 && <p className="dica">Platina de {trofeu.map(nome).join(', ')}</p>}
     {steam.map(e => <p key={texto(e.id)} className="dica">{nome(e)} · {verificarChaves(e)(texto(item.id)) ?? texto(chaves(e)[texto(item.id)])}</p>)}
   </>;

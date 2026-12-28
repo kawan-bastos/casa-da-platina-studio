@@ -6,7 +6,7 @@ import type { DadosDoGuia, ProjetoDeGuia } from './projeto.ts';
 export const plataformas = { steam: 'Steam', xbox: 'Xbox', playstation: 'PlayStation' };
 export const graus = ['Bronze', 'Prata', 'Ouro', 'Platina'];
 export type Colecao = 'edicoes' | 'expansoes' | 'conquistas';
-export type Secao = Colecao | 'geral' | 'preparacao' | 'roteiro' | 'checklist';
+export type Secao = Colecao | 'geral' | 'preparacao' | 'roteiro' | 'checklist' | 'midias' | 'fontes';
 export type Campos = Record<string, Json | undefined>;
 export const texto = (valor: unknown) => typeof valor === 'string' ? valor : '';
 export const objetoOuVazio = (valor: unknown) => objeto(valor) ? valor : {};
@@ -273,7 +273,7 @@ export function passosDoCapitulo(ficha: ObjetoJson, meta: ObjetoJson) {
   return itens(capitulo?.passos).filter(p => ehIdentificador(p.id));
 }
 
-export function problemaDaConquista(ficha: ObjetoJson, meta: ObjetoJson, duplicado?: boolean) {
+export function problemaDaConquista(ficha: ObjetoJson, meta: ObjetoJson, duplicado?: boolean, locais?: ReadonlySet<string>) {
   if (!ehIdentificador(meta.id)) return 'Identificador inválido';
   if (duplicado ?? itens(ficha.conquistas).some(m => m !== meta && m.id === meta.id)) return 'ID duplicado';
   if (!ehTexto(meta.titulo)) return 'Título pendente';
@@ -291,7 +291,7 @@ export function problemaDaConquista(ficha: ObjetoJson, meta: ObjetoJson, duplica
       return 'Confira os vínculos de ' + campo;
     }
   }
-  if (meta.icone !== undefined && !ehMidiaDeGuiaOficial(meta.icone)) return 'Ícone inválido';
+  if (meta.icone !== undefined && !ehMidiaDeGuiaOficial(meta.icone) && !locais?.has(texto(meta.icone))) return 'Ícone inválido';
   if (meta.gamerscore !== undefined && (!Number.isSafeInteger(meta.gamerscore) || Number(meta.gamerscore) <= 0)) return 'Gamerscore inválido';
   if (meta.grau !== undefined && !graus.includes(texto(meta.grau))) return 'Grau inválido';
 }
@@ -306,7 +306,7 @@ export type Filtros = {
   ordem?: string;
 };
 
-export function listarConquistas(ficha: ObjetoJson, filtros: Filtros) {
+export function listarConquistas(ficha: ObjetoJson, filtros: Filtros, locais?: ReadonlySet<string>) {
   const normalizar = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const busca = normalizar(filtros.busca?.trim() ?? '');
   const edicoes = itens(ficha.edicoes);
@@ -321,14 +321,15 @@ export function listarConquistas(ficha: ObjetoJson, filtros: Filtros) {
   const linhas = metas.map(meta => {
     const aplicaveis = edicoes.filter(e => aplica(meta, e));
     const steam = aplicaveis.some(e => steamPorEdicao.get(e)?.(texto(meta.id)));
-    return { meta, aplicaveis, steam, problema: problemaDaConquista(ficha, meta, repetidos.has(meta.id)) };
+    return { meta, aplicaveis, steam, problema: problemaDaConquista(ficha, meta, repetidos.has(meta.id), locais) };
   }).filter(({ meta, aplicaveis, steam, problema }) =>
     (!busca || normalizar(nome(meta) + ' ' + texto(meta.id)).includes(busca))
     && (!filtros.plataforma || aplicaveis.some(e => e.plataforma === filtros.plataforma))
     && (!filtros.edicao || aplicaveis.some(e => e.id === filtros.edicao))
     && (!filtros.expansao || (filtros.expansao === '*' ? !meta.expansao : meta.expansao === filtros.expansao))
     && (!filtros.grau || meta.grau === filtros.grau)
-    && (!filtros.estado || (filtros.estado === 'ocultas' ? meta.oculta : filtros.estado === 'steam' ? steam : problema)));
+    && (!filtros.estado || (filtros.estado === 'ocultas' ? meta.oculta : filtros.estado === 'steam' ? steam :
+      filtros.estado === 'sem-icone' ? !meta.icone : problema)));
   if (filtros.ordem) {
     const campo = filtros.ordem;
     linhas.sort((a, b) => texto(a.meta[campo]).localeCompare(texto(b.meta[campo]), 'pt-BR', { numeric: true }));

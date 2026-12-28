@@ -317,6 +317,17 @@ label.check { display: flex; align-items: center; font-weight: 450; gap: 8px; }
 .previa img { max-width: 75%; max-height: 200px; object-fit: contain; }
 .previa .vertical { aspect-ratio: 2/3; }
 .previa .panorama { aspect-ratio: 3/1; }
+.previa .icone { width: 64px; height: 64px; }
+.campo-imagem { display: grid; gap: 9px; min-width: 0; }
+.campo-imagem label, .campos-editor > *, .lista-editor > *, .registro > * { min-width: 0; }
+.endereco-midia, .registro, .propriedades, .formulario-dialogo p { overflow-wrap: anywhere; }
+.uso-midia { display: flex; align-items: center; gap: 8px; padding-block: 8px; border-bottom: 1px solid var(--linha); }
+.uso-midia small { flex: 1; }
+.previa { flex-wrap: wrap; }
+.previa img { max-width: 100%; }
+@media (min-width: 881px) {
+  .barra-lateral nav { max-height: calc(100vh - 130px); overflow-y: auto; }
+}
 .colecoes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 46%); gap: 22px; align-items: start; }
 .lista-editor { display: grid; gap: 12px; min-width: 0; }
 .propriedades { min-width: 0; background: var(--painel); padding: 18px; border: 1px solid var(--linha); border-radius: 7px; scroll-margin-top: 82px; }
