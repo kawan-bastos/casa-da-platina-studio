@@ -68,7 +68,7 @@ Em **Roteiro**, cada etapa admite uma foto com imagem e descrição. **Remover a
 2. Use **Preparar destino**. O Studio propõe `conteudo/midias/<id>/<nome>-<identificador>.<extensão>` e o endereço correspondente sob a raiz oficial do Pages. O nome usa letras minúsculas, números e hífens. A mudança do ID exige preparar o destino novamente.
 3. Use **Salvar cópia da imagem** e escolha a pasta. O nome preparado deve ser mantido. O Rust grava um temporário e publica a cópia com criação exclusiva. A operação recusa colisões e mantém o arquivo existente.
 4. Exporte as cópias JSON e entregue as imagens autorizadas ao mantenedor. A projeção resolve os campos de mídia conhecidos e conserva os demais campos brutos. Referências locais sem destino preparado geram um aviso e ficam vazias nas cópias. O projeto preserva as associações.
-5. O mantenedor incorpora os arquivos à pasta indicada e confere as referências. A exportação completa e o relatório de publicação ficam para a 0.7.0.
+5. O mantenedor incorpora os arquivos à pasta indicada e confere as referências. A [exportação de contribuição da 0.7.0](publicacao.md) reúne os arquivos utilizados e o relatório.
 
 O publicador do aplicativo principal copia `conteudo/midias/` para `midias/` no artefato do Pages. O Studio conhece os destinos do projeto e detecta colisões locais. A disponibilidade remota, o conteúdo do repositório de publicação e a liberação dos direitos dependem de revisão externa. [Política de mídia](https://github.com/kawan-bastos/casa-da-platina/blob/b6020645d944047829c8f04c8f45bf6b5e5da891/src/midias-dos-guias-oficiais.ts) · [Publicação pelo Pages](https://github.com/kawan-bastos/casa-da-platina/blob/b6020645d944047829c8f04c8f45bf6b5e5da891/docs/publicar-guias-no-github-pages.md)
 

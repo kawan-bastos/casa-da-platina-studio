@@ -231,6 +231,7 @@ test('rascunho novo aceita preparação e roteiro completos, com validação de 
   assert.equal(diagnosticarProjeto(p).estado, 'rascunho');
   const video = { video: 'abcdefghijk', canal: 'Canal', titulo: 'Travessia', inicio: 1, fim: 9 };
   const foto = { imagem: ficha(p).capturas[0].imagem, descricao: 'Porto' };
+  p = { ...p, urlsConfirmadas: ficha(p).capturas.map(c => c.imagem) };
   p = alterarPasso(p, primeiro(p), etapa(p), {
     onde: 'Baía', instrucoes: ['Fale com o guia.'], conferir: 'Veja a bússola.', foto, video,
   });

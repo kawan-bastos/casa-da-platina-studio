@@ -46,7 +46,7 @@ A foto exige endereço HTTPS aceito pela política oficial e descrição. Na 0.6
 
 Os editores aplicam alterações imutáveis ao caminho editado. As chaves de seleção em memória acompanham as versões do objeto durante a sessão. O histórico mantém até 100 alterações. Salvamento automático, manual e recuperação seguem a [fila de gravação](gerenciamento-de-projetos.md). O projeto conserva a revisão original e a exportação preserva campos desconhecidos e opcionais ausentes.
 
-A validação apresenta **Rascunho incompleto**, **Estrutura inválida**, **Estrutura válida** ou **Pronto para revisão editorial**. A distinção entre ausência e valor inválido usa o primeiro problema estrutural disponível. É possível salvar em qualquer estado. A revisão pública deve ser incrementada manualmente após alterações no conteúdo publicado.
+A validação apresenta **Rascunho incompleto**, **Estrutura inválida**, **Estrutura válida** ou **Exportável para revisão editorial**. A distinção entre ausência e valor inválido usa os primeiros problemas estruturais disponíveis por chamada. É possível salvar em qualquer estado. A revisão pública deve ser incrementada manualmente após alterações no conteúdo publicado.
 
 ## Aceitação no Windows
 

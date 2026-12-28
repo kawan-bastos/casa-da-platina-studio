@@ -9,6 +9,7 @@ import test from 'node:test';
 import { abrirProjeto, importarGuia, revisaoDoContrato, serializarProjeto } from '../src/editorial/projeto.ts';
 import { adicionarCatalogo, adicionarMapa, lerCatalogoImportado, prepararExportacao } from '../src/editorial/intercambio.ts';
 import { diagnosticarProjeto } from '../src/editorial/validacao.ts';
+import { prepararContribuicao } from '../src/editorial/publicacao.ts';
 import { SessaoDeProjeto } from '../src/editorial/sessao.ts';
 import { indexarMidias } from '../src/editorial/biblioteca.ts';
 
@@ -17,6 +18,22 @@ const lerArquivo = (caminho) => execFileSync('git', ['-C', checkout, 'show', `${
   encoding: 'utf8', maxBuffer: 8 * 1024 * 1024,
 });
 const lerConteudo = (nome) => lerArquivo(`conteudo/${nome}.json`);
+
+test('as contribuições preservam as fontes oficiais e as revisões da base importada', () => {
+  for (const id of ['a-short-hike', 'elden-ring']) {
+    const { projeto, entrada, fonte } = preparar(id);
+    const mapa = id === 'elden-ring' ? lerConteudo('mapa-elden-ring') : undefined;
+    const completo = mapa ? adicionarMapa(projeto, mapa, 'mapa-elden-ring.json') : projeto;
+    const reaberto = abrirProjeto(serializarProjeto(completo));
+    const pacote = prepararContribuicao(reaberto);
+    assert.deepEqual(JSON.parse(pacote.guia), fonte);
+    assert.deepEqual(JSON.parse(pacote.catalogo), entrada);
+    assert.deepEqual(pacote.mapa && JSON.parse(pacote.mapa), mapa && JSON.parse(mapa));
+    assert.equal(diagnosticarProjeto(reaberto).alteracoes.length, 0);
+    assert.deepEqual(pacote.midias, []);
+    assert.deepEqual(reaberto.original, completo.original);
+  }
+});
 
 test('a cópia do núcleo corresponde byte a byte aos blobs oficiais, com normalização LF do Git', () => {
   const arquivos = [

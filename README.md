@@ -2,7 +2,11 @@
 
 Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa da Platina](https://github.com/kawan-bastos/casa-da-platina). O Studio é independente, gratuito, offline e licenciado sob a [GNU GPLv3](LICENSE).
 
-## Versão 0.6.0 · Desenvolvimento interno
+## Versão 0.7.0 · Desenvolvimento interno
+
+Em **Validação**, filtre erros, avisos e informações. Abra o registro indicado e compare o rascunho com a referência importada. A revisão do guia e a do mapa podem ser editadas separadamente em **Informações gerais**.
+
+Em **Publicação**, confira as edições, os destinos das mídias e as declarações editoriais. **Exportar contribuição** cria uma pasta exclusiva com as fontes do guia e do mapa aplicável, a entrada de catálogo separada, as imagens locais usadas e o relatório em português. A aprovação e a publicação cabem ao mantenedor. Consulte o [fluxo da 0.7.0](docs/publicacao.md).
 
 Em **Mídias**, importe imagens para o projeto, registre URLs oficiais e consulte os vínculos com catálogo, ficha, galeria, conquistas, roteiro e mapa. Selecione as imagens diretamente nos editores. O roteiro aceita URLs do YouTube para preencher o ID e os tempos. A galeria mostra repetições e pendências do contrato.
 
@@ -14,7 +18,7 @@ O arquivo de projeto inclui as imagens locais. Prepare o destino de cada imagem 
 
 O Studio protege a identidade e a lista de origem dos itens importados. Consulte os capítulos, etapas e marcadores vinculados antes de excluir ou transferir itens novos. Os editores compartilham os objetos brutos e o histórico da sessão.
 
-A implementação das versões 0.5.0 e 0.6.0 aguarda aceitação prática. Os testes, a compilação e a execução do aplicativo ficam reservados à etapa oficial de verificação. Consulte os [cenários pendentes da 0.6.0](docs/midias.md#aceitação-pendente).
+A implementação das versões 0.5.0, 0.6.0 e 0.7.0 aguarda aceitação prática. Os testes, a compilação e a execução do aplicativo ficam reservados à etapa oficial de verificação. Consulte os [cenários pendentes da 0.7.0](docs/publicacao.md#aceitação-pendente).
 
 Crie um rascunho, importe fichas oficiais genéricas com catálogo e mapa, ou continue de um projeto recente. O Studio salva alterações automaticamente, oferece recuperação de rascunhos, protege o fechamento e mantém um histórico local para projetos com destino. Projetos da 0.1.0 abrem no mesmo formato.
 
@@ -51,6 +55,7 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D w
 
 ## Documentação
 
+- [Validação, revisão, contribuição e aceitação pendente da 0.7.0](docs/publicacao.md)
 - [Mídias, fontes, créditos e aceitação pendente da 0.6.0](docs/midias.md)
 - [Checklists, colecionáveis e aceitação pendente da 0.5.0](docs/checklist.md)
 - [Preparação, roteiro e aceitação da 0.4.0](docs/roteiro.md)
@@ -58,4 +63,4 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D w
 - [Arquitetura, formato de projeto e desenvolvimento](docs/arquitetura.md)
 - [Salvamento, recuperação, recentes, histórico e atalhos](docs/gerenciamento-de-projetos.md)
 - [Contrato oficial, validação e fluxo editorial](docs/contrato-e-fluxo-editorial.md)
-- [Roadmap e limites da 0.6.0](docs/roadmap.md)
+- [Roadmap e limites da 0.7.0](docs/roadmap.md)
