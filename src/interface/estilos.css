@@ -222,13 +222,7 @@ textarea { resize: vertical; line-height: 1.5; }
 .arquivos-lista strong { display: block; font-size: .88rem; }
 .arquivos-lista small { display: block; margin-top: 4px; color: var(--secundario); overflow-wrap: anywhere; }
 .painel-validacao { scroll-margin-top: 87px; padding: 16px; background: var(--painel); border: 1px solid var(--borda); border-radius: 8px; overflow-wrap: anywhere; }
-.painel-validacao h2 { margin-bottom: 11px; }
-.painel-validacao p { font-size: .84rem; }
-.pendencias { margin: 9px 0 0; padding-left: 16px; color: var(--secundario); font-size: .82rem; }
-.pendencias li { padding-block: 3px; line-height: 1.5; }
-.diagnostico { border-top: 1px solid var(--borda); margin-top: 12px; padding-top: 11px; }
-.diagnostico .rotulo-diagnostico { color: var(--secundario); font-size: .75rem; font-weight: 650; margin-bottom: 4px; }
-.diagnostico code, .diagnostico small { display: block; color: var(--secundario); margin-top: 4px; }
+
 .somente-leitura p { max-width: 62ch; color: var(--secundario); }
 .somente-leitura details { margin-top: 20px; }
 .somente-leitura summary { color: var(--ciano); cursor: pointer; width: fit-content; margin-bottom: 10px; }
@@ -294,9 +288,45 @@ dialog h2 { margin: 0 0 16px; font-size: 1.28rem; }
 .area-editor { min-width: 0; margin: 0; padding: 0; border: 0; }
 .area-editor > .campos-editor { max-width: 880px; }
 .painel-validacao { padding: 8px 12px; font-size: .84rem; max-width: 440px; }
-.painel-validacao[open] { flex: 1 1 340px; }
-.painel-validacao summary { color: var(--ciano); }
-.diagnostico button { margin-top: 10px; }
+.botao.painel-validacao { color: var(--ciano); }
+.painel-revisao {
+  display: grid;
+  gap: 20px;
+  max-width: 1120px;
+  font-size: .92rem;
+  overflow-wrap: anywhere;
+}
+.painel-revisao .cabecalho-lista { flex-wrap: wrap; }
+.painel-revisao details > :not(summary) { margin-top: 12px; }
+.painel-revisao ul, .painel-revisao ol { margin: 8px 0; padding-left: 22px; line-height: 1.65; }
+.resumo-revisao {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  background: var(--painel);
+  border-left: 3px solid var(--ciano);
+}
+.resumo-revisao .cabecalho-lista strong { color: var(--ciano); font-size: 1.04rem; }
+.resumo-revisao dl { display: grid; grid-template-columns: max-content 1fr; column-gap: 18px; align-items: baseline; }
+.resumo-revisao dt, .resumo-revisao span { color: var(--secundario); }
+.lista-diagnosticos { display: grid; gap: 20px; }
+.lista-diagnosticos h3 { color: var(--texto); font-size: 1rem; }
+.linha-revisao { display: flex; gap: 14px; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid var(--linha); }
+.linha-revisao > div { min-width: 0; }
+.linha-revisao .botao { flex-shrink: 0; }
+.linha-revisao strong, .linha-revisao small { display: block; margin-bottom: 4px; }
+.linha-revisao details { padding-top: 4px; border: 0; }
+.linha-revisao details summary { color: var(--secundario); font-size: .8rem; font-weight: 400; }
+.linha-revisao .aviso { color: var(--alerta); }
+.linha-revisao .informacao { color: var(--ciano); }
+.lista-inventario { max-height: 48vh; overflow-y: auto; padding-right: 10px; }
+.criterios { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 18px; }
+.painel-revisao .check input { flex-shrink: 0; }
+.aviso-revisao { display: grid; justify-items: start; gap: 6px; margin-bottom: 18px; padding: 12px; background: var(--painel); overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .linha-revisao { flex-direction: column; align-items: start; }
+  .resumo-revisao dl { grid-template-columns: 1fr; gap: 5px; }
+}
 .editor summary { cursor: pointer; font-weight: 600; }
 .area-editor details { border-top: 1px solid var(--linha); padding-top: 12px; }
 .area-editor summary { font-size: .9rem; color: #d8e7f0; }

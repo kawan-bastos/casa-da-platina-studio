@@ -1,6 +1,7 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import type { ArquivosExportados } from '../editorial/intercambio.ts';
+import type { Contribuicao } from '../editorial/publicacao.ts';
 import type { Gravacao, Persistencia } from '../editorial/sessao.ts';
 
 type ArquivoLido = { nome: string; texto: string };
@@ -50,6 +51,10 @@ export function gerenciar<T extends keyof Operacoes>(acao: T, dados: Operacoes[T
 
 export function exportarDados(dados: ArquivosExportados) {
   return invoke<string | null>('exportar_dados', { dados });
+}
+
+export function exportarContribuicao(dados: Contribuicao) {
+  return invoke<string | null>('exportar_contribuicao', { dados });
 }
 
 export function ouvirFechamento(fechar: () => void) {

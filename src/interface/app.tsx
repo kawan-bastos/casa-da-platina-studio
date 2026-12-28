@@ -1,6 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { adicionarCatalogo, adicionarMapa, lerCatalogoImportado, prepararExportacao } from '../editorial/intercambio.ts';
 import { pendenciasDeMidia } from '../editorial/biblioteca.ts';
+import { versaoStudio } from '../editorial/publicacao.ts';
+import { diagnosticarProjeto } from '../editorial/validacao.ts';
 import { abrirProjeto, criarProjeto, identificarGuia, importarGuia, revisaoDoContrato, serializarProjeto, type Projeto } from '../editorial/projeto.ts';
 import { mensagemDeErro, SessaoDeProjeto, tituloDoProjeto } from '../editorial/sessao.ts';
 import { ehIdentificador } from '../validacao-do-guia-online.ts';
@@ -313,8 +315,14 @@ export function App() {
 
   function exportar() {
     if (!projeto) return;
-    const pendencias = projeto.tipo === 'guia' ? pendenciasDeMidia(projeto) : [];
-    if (pendencias.length && !window.confirm(pendencias.join('\n') + '\n\nExportar cópias de rascunho?')) return;
+    if (projeto.tipo === 'guia') {
+      const resultado = diagnosticarProjeto(projeto);
+      const pendencias = pendenciasDeMidia(projeto, resultado.midias.usadas);
+      const erros = resultado.diagnosticos.filter(d => d.nivel === 'Erro').length;
+      if (erros) pendencias.unshift('Há ' + erros + ' impedimentos à publicação. Confira a seção Validação.');
+      pendencias.push('As cópias de rascunho contêm apenas JSONs. Para incluir a biblioteca, salve o projeto.');
+      if (!window.confirm(pendencias.join('\n') + '\n\nExportar cópias de rascunho?')) return;
+    }
     void executar(async () => {
       const caminho = await exportarDados(prepararExportacao(projeto));
       if (caminho) setMensagem({ erro: false, texto: 'Arquivos exportados para ' + caminho });
@@ -450,7 +458,7 @@ export function App() {
       </div>}
       <footer className="barra-status">
         <span role="status">{status}{projeto?.tipo === 'leitura' && ' · Somente leitura'}</span>
-        <span>Studio 0.6.0</span>
+        <span>Studio {versaoStudio}</span>
       </footer>
 
       {novo && <NovoProjeto criar={novoRascunho} fechar={() => setNovo(false)} />}

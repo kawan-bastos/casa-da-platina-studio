@@ -123,14 +123,14 @@ function PropriedadesDaMidia({ midia }: { midia: Midia }) {
   </section>;
 }
 
-function Biblioteca() {
+function Biblioteca({ referencia }: { referencia?: Midia }) {
   const { indice, projeto, alterar } = usarMidias();
   const [busca, buscar] = useState('');
   const [tipo, filtrar] = useState('');
   const [estado, definir] = useState('');
   const [url, digitar] = useState('');
   const [erro, avisar] = useState('');
-  const [selecao, selecionar] = useState<Pick<Midia, 'referencia' | 'video'>>();
+  const [selecao, selecionar] = useState<Pick<Midia, 'referencia' | 'video'> | undefined>(referencia);
   const visiveis = indice.filter(m =>
     (!tipo || (tipo === 'video' ? m.video : tipo === 'imagem' ? !m.video : m.usos.some(u => u.tipo === tipo))) &&
     (!estado || (estado === 'local' ? m.local : estado === 'remota' ? !m.video && !m.local :
@@ -189,13 +189,13 @@ function Biblioteca() {
   </div>;
 }
 
-export function Midias({ caminho }: { caminho?: string }) {
+export function Midias({ caminho, referencia }: { caminho?: string; referencia?: Midia }) {
   const [galeria, abrir] = useState(!!caminho);
   return <div className="campos-editor">
     <div className="acoes-lista">
       <button className="botao" aria-pressed={!galeria} onClick={() => abrir(false)}>Biblioteca</button>
       <button className="botao" aria-pressed={galeria} onClick={() => abrir(true)}>Galeria</button>
     </div>
-    {galeria ? <Galeria caminho={caminho} /> : <Biblioteca />}
+    {galeria ? <Galeria caminho={caminho} /> : <Biblioteca referencia={referencia} />}
   </div>;
 }

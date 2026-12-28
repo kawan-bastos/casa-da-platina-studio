@@ -4,7 +4,7 @@ import { destino } from '../editorial/biblioteca.ts';
 import { ehMidiaDeGuiaOficial } from '../midias-dos-guias-oficiais.ts';
 import { CampoImagem, usarMidias } from './imagem.tsx';
 import { ehIdentificador, ehVersao, ehLinkHttps } from '../validacao-do-guia-online.ts';
-import { alterarCampos, alterarGeral, erroEstimativa, fichaDe, ids, itens, objetoOuVazio, texto, type Campos } from '../editorial/editores.ts';
+import { alterarCampos, alterarGeral, alterarRevisaoDoMapa, erroEstimativa, fichaDe, ids, itens, objetoOuVazio, texto, type Campos } from '../editorial/editores.ts';
 import { identificarGuia } from '../editorial/projeto.ts';
 import type { EditorProps } from './edicao.tsx';
 
@@ -42,11 +42,11 @@ export function Geral({ projeto, alterar, podeImportar, ocupado, importarCatalog
   }
 
   return <div className="campos-editor">
-    {catalogo && <label>Nome do jogo<input value={texto(catalogo.titulo)} onChange={e => mudar('catalogo', { titulo: e.currentTarget.value })} />
+    {catalogo && <label data-campo="titulo">Nome do jogo<input value={texto(catalogo.titulo)} onChange={e => mudar('catalogo', { titulo: e.currentTarget.value })} />
       {!texto(catalogo.titulo).trim() && <small className="texto-erro">Informe o nome do jogo.</small>}
     </label>}
     <div className="linha-campos">
-      <label>Identificador {idFixo && '· protegido'}
+      <label data-campo="id">Identificador {idFixo && '· protegido'}
         <input value={id ?? texto(catalogo?.id ?? identificarGuia(projeto))} readOnly={idFixo} maxLength={100}
           onChange={e => {
             const valor = e.currentTarget.value;
@@ -60,7 +60,7 @@ export function Geral({ projeto, alterar, podeImportar, ocupado, importarCatalog
         {catalogo && !ehVersao(versao) && <small className="texto-erro">Use três números separados por pontos, como 1.0.1.</small>}
       </label>
     </div>
-    {catalogo && <label>Resumo no catálogo<textarea value={texto(resumo.resumo)} rows={2} onChange={e => mudar('resumo', { resumo: e.currentTarget.value })} />
+    {catalogo && <label data-campo="resumo">Resumo no catálogo<textarea value={texto(resumo.resumo)} rows={2} onChange={e => mudar('resumo', { resumo: e.currentTarget.value })} />
       {!texto(resumo.resumo).trim() && <small className="dica">Resumo pendente</small>}
     </label>}
     <label data-campo="descricao">Descrição do guia<textarea value={texto(ficha.descricao)} rows={4} onChange={e => mudar('ficha', { descricao: e.currentTarget.value })} />
@@ -141,13 +141,18 @@ export function Geral({ projeto, alterar, podeImportar, ocupado, importarCatalog
         <button className="botao" onClick={() => navegar('midias')}>Abrir biblioteca e galeria</button>
       </div>
     </details>
-    <details id="arquivos" open={!catalogo || !!catalogo.mapa && !mapa}>
+    <details id="arquivos" data-campo="arquivos" open={!catalogo || !!catalogo.mapa && !mapa}>
       <summary>Arquivos do guia</summary>
       <ul className="arquivos-lista">
         <li><div><strong>Ficha oficial</strong><small>{projeto.origem?.guia ?? 'Criada neste projeto'}</small></div></li>
         <li><div><strong>Entrada do catálogo</strong><small>{projeto.origem?.catalogo ?? (catalogo ? 'Incluída no projeto' : 'Aguardando importação')}</small></div>
           {!catalogo && <button className="botao" onClick={importarCatalogo} disabled={!podeImportar || ocupado}>Adicionar catálogo</button>}</li>
-        <li><div><strong>Mapa</strong><small>{projeto.origem?.mapa ?? (mapa ? 'Incluído no projeto' : catalogo?.mapa ? 'Anunciado no catálogo' : 'Opcional')}</small></div>
+        <li data-campo="mapa"><div><strong>Mapa</strong><small>{projeto.origem?.mapa ?? (mapa ? 'Incluído no projeto' : catalogo?.mapa ? 'Anunciado no catálogo' : 'Opcional')}</small></div>
+          {catalogo && mapa && <label>Revisão do mapa
+            <input value={texto(objetoOuVazio(catalogo.mapa).versao)} placeholder="Ex.: 1.0.0"
+              onChange={e => alterar(alterarRevisaoDoMapa(projeto, e.currentTarget.value))} />
+            {!ehVersao(objetoOuVazio(catalogo.mapa).versao) && <small className="texto-erro">Informe a revisão para anunciar o mapa no catálogo.</small>}
+          </label>}
           {!mapa && <button className="botao" onClick={importarMapa} disabled={!podeImportar || ocupado}>Adicionar mapa</button>}</li>
       </ul>
     </details>

@@ -8,6 +8,7 @@ fn main() {
         "gravar_recuperacao",
         "gerenciar",
         "exportar_dados",
+        "exportar_contribuicao",
         "fechar_studio",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifesto))

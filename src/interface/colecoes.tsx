@@ -78,11 +78,12 @@ function FiltrosDaLista({ ficha, filtros, mudar }: { ficha: ObjetoJson; filtros:
   </>;
 }
 
-export function Colecoes({ projeto, tipo, alterar, alvo, selecionar, abrirRoteiro, abrirChecklist }: {
+export function Colecoes({ projeto, tipo, alterar, alvo, posicao, selecionar, abrirRoteiro, abrirChecklist }: {
   projeto: ProjetoDeGuia;
   tipo: Colecao;
   alterar: (p: ProjetoDeGuia) => void;
   alvo: string;
+  posicao?: number;
   abrirRoteiro: (id: string, passo?: string) => void;
   abrirChecklist: (lista: ObjetoJson) => void;
   selecionar: (id: string) => void;
@@ -94,7 +95,9 @@ export function Colecoes({ projeto, tipo, alterar, alvo, selecionar, abrirRoteir
   const dados = projeto.rascunho;
   const ficha = fichaDe(dados);
   const lista = registros(dados, tipo);
-  const item = lista.find(r => r.id === alvo) ?? lista[0];
+  const bruto = ficha[tipo];
+  const selecionado = posicao !== undefined && Array.isArray(bruto) ? bruto[posicao] : undefined;
+  const item = lista.find(r => r === selecionado && r.id === alvo) ?? lista.find(r => r.id === alvo) ?? lista[0];
   const indice = lista.indexOf(item);
   const original = projeto.original && registros(projeto.original, tipo).find(r => r.id === item?.id);
   const refs = item ? dependencias(dados, tipo, texto(item.id)) : [];
@@ -166,7 +169,7 @@ export function Colecoes({ projeto, tipo, alterar, alvo, selecionar, abrirRoteir
     </section>
     {item && <section className="propriedades campos-editor">
       <div className="cabecalho-lista"><h3>Propriedades</h3><small>{origem(projeto, tipo, item)}</small></div>
-      <label>{rotulos[tipo]}<input value={texto(item[campo])} onChange={e => mudar({ [campo]: e.currentTarget.value })} /></label>
+      <label data-campo={campo}>{rotulos[tipo]}<input value={texto(item[campo])} onChange={e => mudar({ [campo]: e.currentTarget.value })} /></label>
       {!conquistas && !texto(item[campo]).trim() && <small className="texto-erro">Preencha este campo.</small>}
       <div className="linha-acao"><small>ID · {texto(item.id)} {original && '· protegido'}</small>
         {!original && <button className="botao" disabled={refs.length > 0} onClick={() => setDialogo('id')}>Alterar ID</button>}

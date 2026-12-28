@@ -161,10 +161,10 @@ export function Edicao(props: Propriedades) {
   const { ficha, item, original, mudar } = props;
   const metas = itens(ficha.conquistas).filter(m => aplica(m, item));
   return <>
-    <label>Plataforma<select value={texto(item.plataforma)} disabled={!!original} onChange={e => mudar({ plataforma: e.currentTarget.value })}>
+    <label data-campo="plataforma">Plataforma<select value={texto(item.plataforma)} disabled={!!original} onChange={e => mudar({ plataforma: e.currentTarget.value })}>
       {Object.entries(plataformas).map(([id, rotulo]) => <option key={id} value={id}>{rotulo}</option>)}
     </select></label>
-    {(item.plataforma === 'playstation' || item.platina !== undefined) && <label>Meta de platina do jogo base
+    {(item.plataforma === 'playstation' || item.platina !== undefined) && <label data-campo="platina">Meta de platina do jogo base
       <select value={texto(item.platina)} disabled={!!original?.platina} onChange={e => mudar({ platina: e.currentTarget.value || undefined })}>
         <option value="">Sem meta de platina</option><Opcoes registros={metas.filter(m => !m.expansao)} />
       </select></label>}

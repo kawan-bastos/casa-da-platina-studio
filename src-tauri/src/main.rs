@@ -2,6 +2,7 @@
 
 mod armazenamento;
 mod arquivos;
+mod contribuicao;
 mod midias;
 
 use armazenamento::{Armazenamento, Gravacao, Inicio, ProjetoAberto, Registro};
@@ -270,6 +271,28 @@ async fn exportar_dados(
 }
 
 #[tauri::command]
+async fn exportar_contribuicao(
+    janela: WebviewWindow,
+    dados: contribuicao::Contribuicao,
+) -> Result<Option<String>, String> {
+    executar(move || {
+        let Some(selecionado) = janela
+            .dialog()
+            .file()
+            .set_parent(&janela)
+            .set_title("Escolher onde criar a pasta da contribuição")
+            .blocking_pick_folder()
+        else {
+            return Ok(None);
+        };
+        let pasta = selecionado.into_path().map_err(|_| "Selecione uma pasta local.")?;
+        contribuicao::exportar(&pasta, dados)
+            .map(|destino| Some(destino.to_string_lossy().into_owned()))
+    })
+    .await
+}
+
+#[tauri::command]
 fn fechar_studio(janela: WebviewWindow) -> Result<(), String> {
     janela.destroy().map_err(|erro| erro.to_string())
 }
@@ -299,6 +322,7 @@ fn main() {
             gravar_recuperacao,
             gerenciar,
             exportar_dados,
+            exportar_contribuicao,
             fechar_studio
         ])
         .on_window_event(|janela, evento| {

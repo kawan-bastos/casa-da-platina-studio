@@ -52,21 +52,27 @@ fn formato_valido(extensao: &str, bytes: &[u8]) -> bool {
     }
 }
 
+pub fn decodificar(nome: &str, dados: &str) -> Result<Vec<u8>, String> {
+    let (base, extensao) = nome.rsplit_once('.').ok_or("Nome de destino inválido.")?;
+    if base.is_empty()
+        || nome.len() > 150
+        || !base.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
+        || dados.len() as u64 > LIMITE * 4 / 3
+    {
+        return Err("Nome ou tamanho de imagem inválido.".into());
+    }
+    let bytes = STANDARD.decode(dados).map_err(|_| "A imagem do projeto está corrompida.")?;
+    if !formato_valido(extensao, &bytes) {
+        return Err("A imagem do projeto está corrompida.".into());
+    }
+
+    Ok(bytes)
+}
+
 #[tauri::command]
 pub async fn copiar_imagem(janela: WebviewWindow, nome: String, dados: String) -> Result<bool, String> {
     crate::executar(move || {
-        let (base, extensao) = nome.rsplit_once('.').ok_or("Nome de destino inválido.")?;
-        if base.is_empty()
-            || nome.len() > 150
-            || !base.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
-            || dados.len() as u64 > LIMITE * 4 / 3
-        {
-            return Err("Nome ou tamanho de imagem inválido.".into());
-        }
-        let bytes = STANDARD.decode(dados).map_err(|_| "A imagem do projeto está corrompida.")?;
-        if !formato_valido(extensao, &bytes) {
-            return Err("A imagem do projeto está corrompida.".into());
-        }
+        let bytes = decodificar(&nome, &dados)?;
         let Some(arquivo) = janela.dialog().file().set_parent(&janela)
             .set_title("Salvar cópia da imagem para revisão")
             .set_file_name(&nome)
