@@ -4,7 +4,7 @@ import { escreverJson } from './json.ts';
 import { revisaoDoContrato, type ProjetoDeGuia } from './projeto.ts';
 import { diagnosticarProjeto, type DiagnosticoDoProjeto } from './validacao.ts';
 
-export const versaoStudio = '0.7.0';
+export const versaoStudio = '0.8.0';
 
 export function inventario(resultado: DiagnosticoDoProjeto) {
   const { catalogo, mapa } = resultado.dados;

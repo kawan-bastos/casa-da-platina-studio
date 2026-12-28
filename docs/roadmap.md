@@ -9,7 +9,7 @@
 | **0.5.0** | Checklists, colecionáveis, cadastro em massa e aplicabilidade por edição. Implementação interna com aceitação pendente. |
 | **0.6.0** | Biblioteca de mídias, galeria, imagens locais, vídeos, fontes, créditos e conferência editorial. Implementação interna com aceitação pendente. |
 | **0.7.0** | Diagnósticos navegáveis, revisão e exportação publicável com relatório. Implementação interna com aceitação pendente. |
-| **0.8.0** | Prévia interativa com edições, vínculos e progresso simulado. |
+| **0.8.0** | Prévia interativa com edições, vínculos, progresso simulado e consulta de mapas. Implementação interna com aceitação pendente. |
 | **0.9.0** | Mapas raster, vínculos e estabilização. |
 | **1.0.0** | Fluxo completo, documentação para a comunidade e aceitação ponta a ponta. |
 
@@ -21,6 +21,10 @@
 - A validação compara o rascunho com a referência disponível. Uma referência incompleta mantém a comparação pendente. O publicador confere a base oficial anterior.
 - Guias legados e pacotes instaláveis continuam em leitura. A [central de Publicação](publicacao.md) prepara uma contribuição para a ficha genérica. A disponibilidade remota e o catálogo integral dependem de conferência externa.
 
-## Prioridade para a 0.8.0
+## Limites da 0.8.0
 
-Preparar a prévia da ficha com seleção de edição, navegação entre vínculos e progresso simulado isolado do projeto. Reutilizar a projeção das mídias e os diagnósticos da 0.7.0. A aceitação da 0.5.0 à 0.7.0 continua pendente.
+A [prévia interativa](previa.md) consulta os dados do projeto, incluindo imagens locais e marcadores. A cartografia em blocos fica disponível como dados de região e pontos. A aceitação prática da 0.5.0 à 0.8.0 continua pendente.
+
+## Prioridade para a 0.9.0
+
+Usar a prévia raster como referência para o editor visual. Conferir o posicionamento em coordenadas da imagem original, a edição de camadas, a integridade das referências e a preservação de mapas importados. Reservar a estabilização para os resultados da aceitação prática.

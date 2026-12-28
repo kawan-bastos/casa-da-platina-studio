@@ -12,6 +12,29 @@ import { diagnosticarProjeto } from '../src/editorial/validacao.ts';
 import { prepararContribuicao } from '../src/editorial/publicacao.ts';
 import { SessaoDeProjeto } from '../src/editorial/sessao.ts';
 import { indexarMidias } from '../src/editorial/biblioteca.ts';
+import { contexto, projetarPrevia } from '../src/editorial/previa.ts';
+
+test('a prévia lê os passos antigos de A Short Hike e as regiões do atlas de Elden Ring', () => {
+  const curto = preparar('a-short-hike').projeto;
+  const ilha = projetarPrevia(curto.rascunho);
+  assert.equal([...ilha.passos.values()].flat().filter(p => p.id === undefined).length, 16);
+  assert.deepEqual(ilha.validas.map(e => e.plataforma), ['steam', 'xbox', 'playstation']);
+  assert.equal(ilha.temMapa, false);
+  const anel = adicionarMapa(preparar('elden-ring').projeto, lerConteudo('mapa-elden-ring'), 'mapa-elden-ring.json');
+  const anterior = serializarProjeto(anel);
+  const atlas = projetarPrevia(anel.rascunho);
+  assert.equal(atlas.temMapa, true);
+  assert.ok(atlas.regioes.some(r => r.terreno && atlas.pontos.get(r).length));
+  assert.ok(atlas.locais.size);
+  const edicoes = atlas.validas.filter(e => e.plataforma === 'playstation');
+  assert.equal(edicoes.length, 2);
+  for (const edicao of edicoes) {
+    const ctx = contexto(atlas, edicao);
+    assert.equal(ctx.platina.id, edicao.platina);
+    assert.ok(!ctx.base.includes(ctx.platina));
+  }
+  assert.equal(serializarProjeto(anel), anterior);
+});
 
 const checkout = process.env.CASA_DA_PLATINA_CHECKOUT ?? fileURLToPath(new URL('../../Casa-da-Platina', import.meta.url));
 const lerArquivo = (caminho) => execFileSync('git', ['-C', checkout, 'show', `${revisaoDoContrato}:${caminho}`], {
