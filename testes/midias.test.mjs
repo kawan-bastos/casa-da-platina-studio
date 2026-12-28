@@ -14,6 +14,14 @@ const png = {
 };
 const url = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/42/capa.jpg?t=123';
 
+test('um WebP truncado com cabeçalho reconhecido é recusado na importação e na reabertura', () => {
+  const p = criarProjeto('jogo', 'Jogo');
+  const arquivo = { nome: 'capa.webp', dados: btoa('RIFF\x20\x00\x00\x00WEBP') };
+  assert.throws(() => incluirImagem(p, arquivo), /imagem/);
+  const projeto = { ...p, biblioteca: [{ ...arquivo, referencia: 'studio:' + 'a'.repeat(32) }] };
+  assert.throws(() => abrirProjeto(serializarProjeto(projeto)), /biblioteca/);
+});
+
 test('preserva os bytes no projeto, protege usos e prepara o destino sem alterar o rascunho', () => {
   const { projeto, local } = incluirImagem(criarProjeto('jogo', 'Jogo'), png);
   const outra = incluirImagem(projeto, png);

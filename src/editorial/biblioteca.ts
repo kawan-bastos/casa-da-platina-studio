@@ -45,7 +45,12 @@ function imagemValida(item: ImagemLocal) {
     switch (formato(nome)) {
       case 'png': return bytes.startsWith('\x89PNG\r\n\x1a\n') && bytes.endsWith('IEND\xaeB\x60\x82');
       case 'jpeg': return bytes.startsWith('\xff\xd8\xff') && bytes.endsWith('\xff\xd9');
-      case 'webp': return bytes.startsWith('RIFF') && bytes.slice(8, 12) === 'WEBP';
+      case 'webp': {
+        if (bytes.length < 12 || !bytes.startsWith('RIFF') || bytes.slice(8, 12) !== 'WEBP') return false;
+        const tamanhoRiff = bytes.charCodeAt(4) + bytes.charCodeAt(5) * 256
+          + bytes.charCodeAt(6) * 65536 + bytes.charCodeAt(7) * 16777216;
+        return tamanhoRiff === bytes.length - 8;
+      }
       case 'avif': return bytes.slice(4, 12) === 'ftypavif';
       default: return false;
     }
