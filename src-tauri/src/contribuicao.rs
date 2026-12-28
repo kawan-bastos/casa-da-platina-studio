@@ -37,7 +37,8 @@ struct Entrada<'a> {
 fn conferir_fontes(dados: &Contribuicao) -> Result<(), String> {
     let entrada = serde_json::from_str::<Entrada<'_>>(&dados.catalogo)
         .map_err(|_| "Entrada do catálogo inválida.")?;
-    if entrada.id != dados.id || !entrada.ficha.get().starts_with('{')
+    if entrada.id != dados.id
+        || !entrada.ficha.get().starts_with('{')
         || entrada.mapa.is_some() != dados.mapa.is_some()
     {
         return Err("A entrada do catálogo diverge dos arquivos preparados.".into());
@@ -68,14 +69,41 @@ fn criar_pasta(pasta: &Path) -> Result<(), String> {
 
 pub fn exportar(pasta: &Path, dados: Contribuicao) -> Result<PathBuf, String> {
     let id = id_para_arquivo(Some(&dados.id)).ok_or("ID de guia inválido.")?;
-    if id.starts_with('-') || id.ends_with('-') || id.contains("--")
-        || !dados.midias.is_empty() && matches!(id, "con" | "prn" | "aux" | "nul" | "com1" | "com2" | "com3" | "com4" |
-            "com5" | "com6" | "com7" | "com8" | "com9" | "lpt1" | "lpt2" | "lpt3" |
-            "lpt4" | "lpt5" | "lpt6" | "lpt7" | "lpt8" | "lpt9")
+    if id.starts_with('-')
+        || id.ends_with('-')
+        || id.contains("--")
+        || !dados.midias.is_empty()
+            && matches!(
+                id,
+                "con"
+                    | "prn"
+                    | "aux"
+                    | "nul"
+                    | "com1"
+                    | "com2"
+                    | "com3"
+                    | "com4"
+                    | "com5"
+                    | "com6"
+                    | "com7"
+                    | "com8"
+                    | "com9"
+                    | "lpt1"
+                    | "lpt2"
+                    | "lpt3"
+                    | "lpt4"
+                    | "lpt5"
+                    | "lpt6"
+                    | "lpt7"
+                    | "lpt8"
+                    | "lpt9"
+            )
     {
         return Err("O ID do guia é incompatível com nomes de pasta.".into());
     }
-    if dados.guia.is_empty() || dados.catalogo.is_empty() || dados.relatorio.is_empty()
+    if dados.guia.is_empty()
+        || dados.catalogo.is_empty()
+        || dados.relatorio.is_empty()
         || dados.mapa.as_ref().is_some_and(String::is_empty)
     {
         return Err("A contribuição está incompleta.".into());
@@ -86,10 +114,17 @@ pub fn exportar(pasta: &Path, dados: Contribuicao) -> Result<PathBuf, String> {
         if !nomes.insert(&imagem.nome) {
             return Err("Duas imagens têm o mesmo destino.".into());
         }
-        let url = format!("https://kawan-bastos.github.io/casa-da-platina/midias/{id}/{}", imagem.nome);
+        let url = format!(
+            "https://kawan-bastos.github.io/casa-da-platina/midias/{id}/{}",
+            imagem.nome
+        );
         let referencia = format!("\"{url}\"");
-        if !dados.guia.contains(&referencia) && !dados.catalogo.contains(&referencia)
-            && !dados.mapa.as_ref().is_some_and(|mapa| mapa.contains(&referencia))
+        if !dados.guia.contains(&referencia)
+            && !dados.catalogo.contains(&referencia)
+            && !dados
+                .mapa
+                .as_ref()
+                .is_some_and(|mapa| mapa.contains(&referencia))
         {
             return Err("O destino de uma imagem não corresponde aos arquivos preparados.".into());
         }
@@ -100,11 +135,20 @@ pub fn exportar(pasta: &Path, dados: Contribuicao) -> Result<PathBuf, String> {
         .map_err(|erro| format!("Não foi possível criar uma pasta exclusiva. {erro}"))?;
     let raiz = destino.path();
     let marcador = raiz.join("EXPORTACAO-INCOMPLETA.txt");
-    gravar(&marcador, b"Exportacao incompleta. Gere uma nova contribuicao.")?;
+    gravar(
+        &marcador,
+        b"Exportacao incompleta. Gere uma nova contribuicao.",
+    )?;
     let conteudo = raiz.join("conteudo");
     criar_pasta(&conteudo)?;
-    gravar(&conteudo.join(format!("guia-{id}.json")), dados.guia.as_bytes())?;
-    gravar(&raiz.join("entrada-catalogo.json"), dados.catalogo.as_bytes())?;
+    gravar(
+        &conteudo.join(format!("guia-{id}.json")),
+        dados.guia.as_bytes(),
+    )?;
+    gravar(
+        &raiz.join("entrada-catalogo.json"),
+        dados.catalogo.as_bytes(),
+    )?;
     if let Some(mapa) = dados.mapa {
         gravar(&conteudo.join(format!("mapa-{id}.json")), mapa.as_bytes())?;
     }
@@ -123,8 +167,12 @@ pub fn exportar(pasta: &Path, dados: Contribuicao) -> Result<PathBuf, String> {
             gravar(&pasta_do_guia.join(imagem.nome), &bytes)?;
         }
     }
-    gravar(&raiz.join("relatorio-de-exportacao.md"), dados.relatorio.as_bytes())?;
-    fs::remove_file(marcador).map_err(|erro| format!("Não foi possível concluir a exportação. {erro}"))?;
+    gravar(
+        &raiz.join("relatorio-de-exportacao.md"),
+        dados.relatorio.as_bytes(),
+    )?;
+    fs::remove_file(marcador)
+        .map_err(|erro| format!("Não foi possível concluir a exportação. {erro}"))?;
     Ok(destino.keep())
 }
 

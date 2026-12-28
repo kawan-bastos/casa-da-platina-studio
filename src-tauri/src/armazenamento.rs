@@ -736,15 +736,23 @@ mod testes {
             r#""tipo":"guia""#,
             r#""tipo":"guia","biblioteca":[{"referencia":"studio:0123456789abcdef0123456789abcdef","nome":"capa.png","dados":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII="}]"#,
         ).replace(r#""descricao":"Base""#, r#""descricao":"Base","capa":"studio:0123456789abcdef0123456789abcdef""#);
-        dados.gravar_recuperacao(SESSAO, "Teste", &com_midia).unwrap();
+        dados
+            .gravar_recuperacao(SESSAO, "Teste", &com_midia)
+            .unwrap();
         assert_eq!(dados.recuperar(SESSAO).unwrap().arquivo.texto, com_midia);
         for destino in [&primeiro, &segundo] {
-            dados.gravar_projeto(SESSAO, "Teste", com_midia.clone(), Some(destino), false).unwrap();
+            dados
+                .gravar_projeto(SESSAO, "Teste", com_midia.clone(), Some(destino), false)
+                .unwrap();
             assert_eq!(fs::read_to_string(destino).unwrap(), com_midia);
         }
-        dados.gravar_projeto(SESSAO, "Teste", PROJETO.to_owned(), None, false).unwrap();
+        dados
+            .gravar_projeto(SESSAO, "Teste", PROJETO.to_owned(), None, false)
+            .unwrap();
         let anterior = dados.historico(SESSAO).unwrap().remove(0);
-        let restaurado = dados.restaurar(SESSAO, &anterior.id, "Teste", PROJETO).unwrap();
+        let restaurado = dados
+            .restaurar(SESSAO, &anterior.id, "Teste", PROJETO)
+            .unwrap();
         assert_eq!(restaurado, com_midia);
         assert_eq!(fs::read_to_string(primeiro).unwrap(), com_midia);
     }

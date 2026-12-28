@@ -285,7 +285,9 @@ async fn exportar_contribuicao(
         else {
             return Ok(None);
         };
-        let pasta = selecionado.into_path().map_err(|_| "Selecione uma pasta local.")?;
+        let pasta = selecionado
+            .into_path()
+            .map_err(|_| "Selecione uma pasta local.")?;
         contribuicao::exportar(&pasta, dados)
             .map(|destino| Some(destino.to_string_lossy().into_owned()))
     })
