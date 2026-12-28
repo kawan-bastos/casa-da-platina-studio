@@ -26,6 +26,8 @@ A lista de conquistas mostra título, ID, escopo, expansão, grau PlayStation, G
 
 Os seletores mostram capítulos, passos identificados do capítulo escolhido e listas que cobrem todas as edições aplicáveis. Desvincule os passos antes de trocar de capítulo. Em um guia novo, deixe o capítulo pendente até cadastrar o roteiro. A ausência de listas permite manter os vínculos opcionais em aberto.
 
+Na 0.5.0, use **Abrir lista** para editar uma lista vinculada. O [editor de checklists](checklist.md) também permite associar e desvincular conquistas. Ao criar uma edição, confira a cobertura das listas das conquistas aplicáveis a todas as edições.
+
 ## Identidade, histórico e validação
 
 O Studio sugere IDs com até 100 caracteres, letras minúsculas, números e hífens entre segmentos. Para colisões na seção, acrescenta um sufixo numérico. O título pode mudar sem alterar o ID. O painel indica **Novo**, **Importado** ou **Modificado** por comparação com a referência original. Trate o original importado como publicado. O Studio protege seus IDs, plataformas das edições, metas de platina, AppIDs, chaves Steam e cobertura publicada.

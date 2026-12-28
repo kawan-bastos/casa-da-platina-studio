@@ -34,6 +34,8 @@ Em **Conquistas**, associe uma conquista ao capítulo e selecione etapas identif
 
 Use **Editar** no roteiro para abrir a conquista. Na conquista, **Abrir capítulo** e os botões de etapa levam ao roteiro. Os vínculos com checklists estão disponíveis quando o guia já tem listas. Pesquise por título, texto ou ID e filtre por edição. A cobertura acompanha a lista. A conquista precisa de listas disponíveis em todas as suas edições. O aplicativo exibe os itens conforme a edição em uso.
 
+Na 0.5.0, use **Abrir** junto a uma lista ou item vinculado para acessar o [editor de checklists](checklist.md). O painel de referências permite voltar ao capítulo ou à etapa, inclusive quando a etapa importada carece de ID.
+
 O painel de mapa consulta marcadores associados ao capítulo, à etapa e aos passos relacionados. Ele identifica revelações de spoilers e apresenta destinos entre pontos. Os dados de cartografia permanecem no objeto bruto importado.
 
 ## Fotos e vídeos
