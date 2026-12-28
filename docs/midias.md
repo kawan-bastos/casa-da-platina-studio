@@ -16,7 +16,7 @@ O índice de `src/editorial/biblioteca.ts` é derivado dos objetos brutos. Uma r
 | Roteiro | `capitulos[].passos[].foto.imagem`, `capitulos[].passos[].video.video` |
 | Mapa | `camadas[].icone`, `regioes[].imagem`, `regioes[].marcadores[].icone` |
 
-O índice também procura ocorrências exatas das referências cadastradas em outros campos. Uma região com terreno plano e imagem vazia usa a cartografia do aplicativo principal. A edição de mapas permanece prevista para a 0.9.0.
+O índice também procura ocorrências exatas das referências cadastradas em outros campos. Uma região com terreno plano e imagem vazia usa a cartografia do aplicativo principal. O [editor de mapas](mapas.md) reutiliza a biblioteca para imagens de regiões e ícones.
 
 Para remover uma imagem cadastrada, resolva primeiro todos os usos. A ação fica bloqueada enquanto houver dependências, inclusive em campos adicionais. O domínio recalcula o índice antes de remover. Para referências descobertas no guia, altere a associação no editor correspondente. A remoção de um registro livre retira a cópia da revisão atual. O arquivo original e as versões anteriores retidas conservam seus dados.
 

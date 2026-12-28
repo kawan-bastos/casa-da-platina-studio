@@ -2,13 +2,15 @@
 
 Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa da Platina](https://github.com/kawan-bastos/casa-da-platina). O Studio é independente, gratuito, offline e licenciado sob a [GNU GPLv3](LICENSE).
 
-## Versão 0.8.0 · Desenvolvimento interno
+## Versão 0.9.0 · Desenvolvimento interno
+
+Em **Mapas**, crie um mapa opcional ou importe a fonte anunciada no catálogo. Adicione uma região, selecione uma imagem da biblioteca e crie uma camada. Use **Novo marcador** para posicionar pontos em pixels da imagem original. Confirme o título, a descrição, os vínculos e os spoilers. **Reposicionar**, **Duplicar** e **Conferir na prévia** ficam nas propriedades do ponto. Consulte o [editor de mapas e os cenários pendentes](docs/mapas.md).
 
 Em qualquer seção de um guia, use **Pré-visualizar guia** para consultar o rascunho atual. Escolha a edição, navegue pela ficha, abra etapas e confira os vínculos com conquistas, checklists e mapas. As marcações são temporárias e independentes por edição. **Voltar à edição** ou Esc devolve o foco ao editor. **Reiniciar simulação** limpa o progresso de todas as edições da sessão.
 
 Imagens locais podem aparecer antes da preparação para publicação. Para mídias remotas, escolha **Carregar pela internet**. O atlas em blocos permite consultar regiões e marcadores. Consulte as [diferenças da prévia e os cenários pendentes](docs/previa.md).
 
-Em **Validação**, filtre erros, avisos e informações. Abra o registro indicado e compare o rascunho com a referência importada. A revisão do guia e a do mapa podem ser editadas separadamente em **Informações gerais**.
+Em **Validação**, filtre erros, avisos e informações. Abra o registro indicado e compare o rascunho com a referência importada. A revisão do guia fica em **Informações gerais**. A revisão independente do mapa também pode ser editada em **Mapas**.
 
 Em **Publicação**, confira as edições, os destinos das mídias e as declarações editoriais. **Exportar contribuição** cria uma pasta exclusiva com as fontes do guia e do mapa aplicável, a entrada de catálogo separada, as imagens locais usadas e o relatório em português. A aprovação e a publicação cabem ao mantenedor. Consulte o [fluxo da 0.7.0](docs/publicacao.md).
 
@@ -22,7 +24,7 @@ O arquivo de projeto inclui as imagens locais. Prepare o destino de cada imagem 
 
 O Studio protege a identidade e a lista de origem dos itens importados. Consulte os capítulos, etapas e marcadores vinculados antes de excluir ou transferir itens novos. Os editores compartilham os objetos brutos e o histórico da sessão.
 
-A implementação das versões 0.5.0 a 0.8.0 aguarda aceitação prática. Os testes, a compilação e a execução do aplicativo ficam reservados à etapa oficial de verificação. Consulte os [cenários pendentes da 0.7.0](docs/publicacao.md#aceitação-pendente).
+A implementação das versões 0.5.0 a 0.9.0 aguarda aceitação prática. Os testes, a compilação e a execução do aplicativo ficam reservados à etapa oficial de verificação. Consulte os [cenários pendentes da 0.7.0](docs/publicacao.md#aceitação-pendente).
 
 Crie um rascunho, importe fichas oficiais genéricas com catálogo e mapa, ou continue de um projeto recente. O Studio salva alterações automaticamente, oferece recuperação de rascunhos, protege o fechamento e mantém um histórico local para projetos com destino. Projetos da 0.1.0 abrem no mesmo formato.
 
@@ -59,6 +61,7 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D w
 
 ## Documentação
 
+- [Mapas raster e aceitação pendente da 0.9.0](docs/mapas.md)
 - [Prévia interativa e aceitação pendente da 0.8.0](docs/previa.md)
 - [Validação, revisão, contribuição e aceitação pendente da 0.7.0](docs/publicacao.md)
 - [Mídias, fontes, créditos e aceitação pendente da 0.6.0](docs/midias.md)
@@ -68,4 +71,4 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --locked --all-targets -- -D w
 - [Arquitetura, formato de projeto e desenvolvimento](docs/arquitetura.md)
 - [Salvamento, recuperação, recentes, histórico e atalhos](docs/gerenciamento-de-projetos.md)
 - [Contrato oficial, validação e fluxo editorial](docs/contrato-e-fluxo-editorial.md)
-- [Roadmap e limites da 0.8.0](docs/roadmap.md)
+- [Roadmap e estabilização](docs/roadmap.md)

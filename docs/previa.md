@@ -1,4 +1,4 @@
-# Prévia interativa do Studio 0.8.0
+# Prévia interativa do Studio · 0.8.0 e 0.9.0
 
 A implementação interna está no código. A aceitação prática está pendente, incluindo a comparação visual com a Casa da Platina. O projeto continua no formato 1 e o núcleo oficial permanece na revisão `b6020645d944047829c8f04c8f45bf6b5e5da891`.
 
@@ -47,7 +47,7 @@ O Studio apresenta os textos como conteúdo React e usa a biblioteca local para 
 
 ## Mapas e diferenças de apresentação
 
-A prévia raster usa as dimensões da região para posicionar os marcadores em relação à imagem. A sobreposição apresenta até 150 pontos do filtro. A lista permite consultar os demais. A cartografia em blocos de Elden Ring oferece a fonte do terreno, dimensões, níveis de zoom, camadas e pontos com vínculos. O terreno em blocos, a navegação cartográfica avançada e o editor de mapas ficam fora desta versão.
+Na 0.9.0, a prévia raster compartilha o enquadramento e a navegação com o [editor de mapas](mapas.md). A sobreposição apresenta até 150 pontos do filtro e inclui a seleção mesmo fora da amostra. A lista permite consultar os demais. **Conferir na prévia** abre o marcador a partir do editor. Em Elden Ring, a prévia apresenta a fonte do terreno, dimensões, níveis de zoom, camadas e pontos com vínculos. A renderização dos blocos permanece no aplicativo principal.
 
 O renderizador do Studio é independente. A comparação considera a [interface dos guias](https://github.com/kawan-bastos/casa-da-platina/blob/b6020645d944047829c8f04c8f45bf6b5e5da891/docs/interface-dos-guias.md) e o [padrão editorial](https://github.com/kawan-bastos/casa-da-platina/blob/b6020645d944047829c8f04c8f45bf6b5e5da891/docs/padrao-dos-guias.md). A ficha usa exclusivamente o conteúdo do rascunho. Complementos embutidos no aplicativo principal, como associações específicas de A Short Hike, requisitos de sistema, dados de conta e integração Steam ficam fora da simulação. A seleção de edição está na barra do Studio e o desbloqueio usa controles editoriais. A galeria, os cartões, a preparação e o mapa têm apresentação própria. A fidelidade visual aguarda comparação prática.
 

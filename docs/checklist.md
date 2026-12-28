@@ -41,7 +41,7 @@ Em **Associar conquistas**, pesquise e marque os objetivos compatíveis. Desmarq
 
 A consulta de uma lista reúne seus vínculos e os dos itens. A consulta de um item mostra referências diretas. O índice considera `conquistas[].listas`, `capitulos[].listas`, `capitulos[].passos[].itens`, `mapa.regioes[].marcadores[].itens` e os campos opcionais `guia.listas` e `guia.itens` do marcador. O painel identifica região e marcador. A cartografia, os destinos, as coordenadas e os demais dados do mapa permanecem no objeto bruto.
 
-A exclusão de uma lista nova exige ausência de dependências nela e nos itens. Para excluir ou transferir um item novo, resolva antes seus vínculos diretos. O diálogo informa o efeito sobre vínculos da lista de origem e mostra a cobertura do destino. A transferência conserva o ID e coloca o item no fim da outra lista. Uma lista que perde o último item fica pendente. Quando falta um mapa anunciado no catálogo, importe-o antes de excluir ou transferir. A edição de marcadores está prevista para a 0.9.0.
+A exclusão de uma lista nova exige ausência de dependências nela e nos itens. Para excluir ou transferir um item novo, resolva antes seus vínculos diretos. O diálogo informa o efeito sobre vínculos da lista de origem e mostra a cobertura do destino. A transferência conserva o ID e coloca o item no fim da outra lista. Uma lista que perde o último item fica pendente. Quando falta um mapa anunciado no catálogo, importe-o antes de excluir ou transferir. Na 0.9.0, abra o marcador no [editor de mapas](mapas.md) pelo vínculo do checklist.
 
 ## Persistência e validação
 

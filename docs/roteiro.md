@@ -36,7 +36,7 @@ Use **Editar** no roteiro para abrir a conquista. Na conquista, **Abrir capítul
 
 Na 0.5.0, use **Abrir** junto a uma lista ou item vinculado para acessar o [editor de checklists](checklist.md). O painel de referências permite voltar ao capítulo ou à etapa, inclusive quando a etapa importada carece de ID.
 
-O painel de mapa consulta marcadores associados ao capítulo, à etapa e aos passos relacionados. Ele identifica revelações de spoilers e apresenta destinos entre pontos. Os dados de cartografia permanecem no objeto bruto importado.
+O painel de mapa consulta marcadores associados ao capítulo, à etapa e aos passos relacionados. Ele identifica revelações de spoilers e apresenta destinos entre pontos. Na 0.9.0, selecione uma referência para abrir o marcador no [editor de mapas](mapas.md).
 
 ## Fotos e vídeos
 

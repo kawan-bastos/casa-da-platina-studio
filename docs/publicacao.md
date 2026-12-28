@@ -14,7 +14,7 @@ Abra **Validação** pela navegação lateral ou pelo estado no cabeçalho dos e
 | Exportável para revisão editorial | A análise local permitiu preparar a contribuição. O mantenedor decide a aprovação. |
 | Revisão editorial registrada | O autor marcou todas as conferências humanas. A indicação acompanha o estado técnico. |
 
-A sessão permite salvar e recuperar em qualquer estado. **Ir ao editor** usa os índices do JSON bruto para selecionar o registro, inclusive em listas com IDs duplicados. A seleção de capítulos, etapas e itens usa as chaves locais dos editores. Galeria, fontes, créditos e preparação abrem a aba pertinente. O Studio mantém a mensagem original junto ao formulário até a próxima edição. Quando o campo exato está indisponível, consulte o editor da seção. Para um problema de mapa, confira o arquivo e a revisão em **Informações gerais**. A cartografia continua em leitura. A correção de uma fonte de mapa inválida pode exigir uma nova importação em outro projeto.
+A sessão permite salvar e recuperar em qualquer estado. **Ir ao editor** usa os índices do JSON bruto para selecionar o registro, inclusive em listas com IDs duplicados. A seleção de capítulos, etapas e itens usa as chaves locais dos editores. Galeria, fontes, créditos e preparação abrem a aba pertinente. O Studio mantém a mensagem original junto ao formulário até a próxima edição. Quando o campo exato está indisponível, consulte o editor da seção. Na 0.9.0, os diagnósticos de mapa abrem [Mapas](mapas.md) e selecionam a região, a camada ou o ponto indicado quando disponível. A correção de uma fonte de mapa inválida pode exigir uma nova importação em outro projeto.
 
 ## Arquitetura da análise
 
@@ -33,7 +33,7 @@ Em **Alterações desde a importação**, abra os grupos para ver registros novo
 
 Preserve a finalidade de cada objetivo publicado. Para outro objetivo, crie um novo registro. Os editores protegem IDs importados e os vínculos de origem. O contrato confere o jogo, a plataforma de cada edição, as expansões, as conquistas, os capítulos, os passos identificados, as listas e seus itens, a cobertura de edições, a platina, o AppID e as chaves Steam. Para o mapa, confere o identificador, as camadas, as regiões e os marcadores. O significado de uma mudança de texto exige revisão humana.
 
-Em **Informações gerais**, altere a revisão do guia e, em **Arquivos do guia**, a revisão independente do mapa importado. O Studio compara as fontes com os valores autoritativos da base, como o publicador. Alterações no conteúdo exigem incremento da revisão correspondente. Metadados exclusivos do catálogo podem manter as revisões. Salvar, recuperar e exportar conservam a referência anterior. Verifique a base oficial no Git antes de incorporar a contribuição.
+Em **Informações gerais**, altere a revisão do guia. A revisão independente do mapa fica em **Arquivos do guia** e em **Mapas**. O Studio compara as fontes com os valores autoritativos da base, como o publicador. Alterações no conteúdo exigem incremento da revisão correspondente. Metadados exclusivos do catálogo podem manter as revisões. Salvar, recuperar e exportar conservam a referência anterior. Verifique a base oficial no Git antes de incorporar a contribuição.
 
 O esquema do catálogo é 1. Guia e mapa usam esquema 2 na distribuição. Os limites são 1 MiB para o guia e 4 MiB para o mapa, medidos no JSON compacto do publicador com a quebra de linha. O Studio verifica se a entrada sozinha cabe no limite de 4 MiB. O tamanho do catálogo completo depende da incorporação pelo mantenedor.
 

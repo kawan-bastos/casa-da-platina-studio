@@ -21,6 +21,8 @@ As operações de `editorial/preparacao.ts` e `editorial/roteiro.ts` preservam o
 
 O módulo `editorial/checklist.ts` indexa identidades e referências por ID. A interface em `interface/checklist.tsx` reaproveita o índice de vínculos enquanto conquistas, capítulos e mapa conservam a mesma referência. A seleção usa as chaves de sessão do roteiro. A prévia de um lote fica no diálogo e a confirmação envia um único projeto à sessão. Consulte [checklists](checklist.md).
 
+Na 0.9.0, `editorial/mapas.ts` edita as coleções brutas do mapa. `editorial/cartografia.ts` e `interface/cartografia.tsx` compartilham a transformação e o plano raster com a prévia. A posição provisória fica em `interface/mapas.tsx` até a confirmação. Consulte [mapas](mapas.md).
+
 ## Projeto local
 
 Um arquivo UTF-8 com extensão `.platina-studio` contém JSON. `formato` é `casa-da-platina-studio`, `versaoProjeto` é `1` e `revisaoContrato` identifica o núcleo oficial usado para salvar. Estes campos são independentes de `versao`, `mapa.versao` e `versao_esquema` nos artefatos oficiais.
@@ -40,7 +42,7 @@ Os objetos importados preservam campos desconhecidos, valores nulos, ausências,
 
 O fluxo de exportação cria uma pasta própria para cada tentativa e remove os arquivos parciais se detectar uma falha durante a escrita. Cada arquivo exportado é aberto em modo de criação exclusiva. O código nativo verifica nomes e extensão antes de montar os caminhos de saída.
 
-Cada origem JSON tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.8.0 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
+Cada origem JSON tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.9.0 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
 
 ## Interface e contribuição
 
