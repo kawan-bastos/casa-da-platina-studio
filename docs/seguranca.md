@@ -25,3 +25,13 @@ A revisão cobriu o Studio e seus arquivos locais em perfil isolado. Foram usado
 A instalação congelada funcionou offline. A consulta `pnpm audit --json` falhou com `ENOTFOUND registry.npmjs.org`. `cargo-audit` estava indisponível. A verificação pontual do Vite encontrou a versão 7.3.8, indicada como corrigida no aviso de execução remota por servidor de desenvolvimento exposto. A configuração local escuta em 127.0.0.1. A revisão completa das dependências diretas e transitivas continua bloqueada. [Aviso do Vite](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)
 
 As versões conferidas incluem React e React DOM 19.3.1, TypeScript 5.9.3, Tauri 2.13.1, API 2.13.0, plugin de diálogos 2.9.0, serde_json 1.0.157 e tempfile 3.27.0. Os arquivos de bloqueio foram preservados, exceto pela versão do pacote local.
+
+## RC.2 · Auditoria de 29/12/2026
+
+O pnpm 10.34.9 consultou `https://registry.npmjs.org/` com o lockfile do projeto. `pnpm audit --json` retornou 133 dependências. `pnpm audit --prod --json` retornou cinco. Ambas as consultas retornaram zero avisos em todas as gravidades. O relatório global inclui produção, desenvolvimento e transitivas. O pnpm não separou a contagem de desenvolvimento nos metadados. Os resultados estão em `final-audit-js.json` e `final-audit-prod.json`.
+
+O cargo-audit 0.23.0 foi compilado em `.verificacao/rc2-tools`. A base RustSec em `.verificacao/rc2-rustsec` foi atualizada para `55fbfd28e673c42dbf029e5ad0271f8b8c68d22f`. A varredura final de 389 dependências do Cargo.lock contra 1.711 avisos terminou com código zero e sem correspondências. A primeira consulta teve erro no bloqueio do índice local. Uma tentativa com cache vazio não conseguiu conferir versões retiradas. A execução final com o índice habitual terminou sem esses avisos. Os logs são `base-audit-rust.log`, `final-audit-rust.json` e `rc2-audit-rust.log`. Nenhuma atualização de dependência foi indicada pelos resultados. [RustSec](https://github.com/RustSec/advisory-db/tree/55fbfd28e673c42dbf029e5ad0271f8b8c68d22f)
+
+A pré-validação de imagens locais identifica dimensões em IHDR, quadros JPEG, VP8, VP8L, VP8X e caixas ispe de AVIF. O WebView continua responsável pela decodificação e pela verificação final. Cabeçalhos incomuns, imagens remotas e conteúdo inválido com assinaturas válidas ainda podem exigir alocação. O teste de rede interceptou respostas HTTPS. Em uma resposta 302, a origem permitida carregou e o destino externo foi bloqueado pela política de conteúdo.
+
+O teste de arquivo somente leitura preservou os bytes anteriores. A verificação de versão protege até a comparação final. Permanecem os riscos de alterações concorrentes, destinos especiais e perda física de energia descritos na [matriz da RC.2](matriz-rc2.md).

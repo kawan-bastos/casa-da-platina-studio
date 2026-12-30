@@ -65,3 +65,7 @@ O roteiro abaixo foi definido na versão original. A [matriz da RC1](matriz-de-a
 - [ ] Conferir desfazer, refazer, salvamento concorrente, fechamento, recuperação e histórico. Comparar o rascunho antes e depois de simulação, zoom, filtros e cancelamento.
 - [ ] Exercitar a validação de campos, o primeiro diagnóstico, a revisão independente e a exportação com e sem mapa. Conferir limites do pacote, inventário, destinos, colisões, permissões e reimportação.
 - [ ] Medir latência, consumo de memória e liberação de recursos com 150, 500, 1.000 e 5.000 marcadores. Alternar regiões, pesquisar e localizar pontos além do limite visível. Repetir com imagens de alta resolução e projetos próximos do limite de armazenamento.
+
+## Verificação da RC.2
+
+Em 760 × 560, a lista de regiões fica ao lado do mapa. O campo **Região ou camada** mantém o nome acessível **Buscar regiões e camadas**. Use a rolagem para centralizar o plano na janela. A busca encontrou o ponto 4999 e a seleção permaneceu visível após limpar o filtro. Os fatores emulados 1, 1,25 e 1,5 produziram a mesma posição perto da borda. Consulte a [matriz da RC.2](matriz-rc2.md).

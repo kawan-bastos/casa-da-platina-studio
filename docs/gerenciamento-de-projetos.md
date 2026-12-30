@@ -71,3 +71,9 @@ Os atalhos respeitam diálogos abertos e a proteção de saída. O histórico de
 A conferência interativa usou uma instância Tauri de depuração, perfis separados e arquivos sintéticos. Foram exercitados os diálogos nativos de abrir projeto, importar JSON, salvar, salvar como e selecionar pasta de exportação. Uma falha de gravação induzida preservou o arquivo anterior. O botão de cancelar no fechamento nativo manteve as alterações no editor e foi possível repetir a gravação. A restauração pelo histórico conservou o estado anterior. Um encerramento forçado após gravar a cópia de um rascunho importado foi seguido pela recuperação bem-sucedida no reinício.
 
 O descarte de recuperação e a localização de projetos movidos foram verificados pelos testes automatizados. A aceitação simulou a interrupção do processo. A perda física de energia não foi testada.
+
+## Verificação da RC.2
+
+O ensaio de interrupção encerrou processos de teste durante a recuperação, antes da criação do temporário, após escrita parcial, após escrita completa, antes da substituição e após a publicação. O registro privado incompleto foi limpo ao reiniciar. Temporários no diretório escolhido pelo autor podem permanecer. A sessão usa apenas o arquivo selecionado e as cópias privadas válidas. O teste simulou falha de sincronização separadamente.
+
+No Windows, a cópia recuperada e a última versão salva abriram com seus conteúdos distintos após uma falha de gravação. Seis snapshots de 86 MiB deixaram cinco versões legíveis dentro do teto de 512 MiB. Consulte a [matriz da RC.2](matriz-rc2.md).

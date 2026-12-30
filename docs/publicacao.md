@@ -93,3 +93,7 @@ O roteiro abaixo foi definido na versão original. A [matriz da RC1](matriz-de-a
 O Base64 aumenta o volume em cerca de um terço. O histórico da sessão compartilha objetos, mas a recuperação e os snapshots persistentes armazenam o projeto completo. A comunicação nativa pode criar cópias temporárias das imagens usadas. A exportação decodifica um arquivo por vez. Consulte as [medições da RC1](desempenho.md).
 
 **Nenhum teste, compilação ou execução do aplicativo foi realizado nesta tarefa, conforme solicitado pelo mantenedor.**
+
+## Verificação da RC.2
+
+As fronteiras de 4 MiB foram verificadas para o mapa e a entrada de catálogo isolada, incluindo o envelope e a quebra de linha. O processo interrompido deixou o marcador de incompletude e uma tentativa posterior criou outra pasta. O publicador em cópia local da revisão `db95ca5` aceitou A Short Hike, Elden Ring e Farol da Serra. A disponibilidade de URLs e a aprovação editorial seguem sob conferência humana. Consulte a [matriz da RC.2](matriz-rc2.md).

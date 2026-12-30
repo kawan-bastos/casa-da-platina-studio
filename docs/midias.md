@@ -22,7 +22,7 @@ Para remover uma imagem cadastrada, resolva primeiro todos os usos. A ação fic
 
 ## Importação e segurança
 
-**Importar imagem** abre o diálogo nativo. O Rust lê somente o arquivo escolhido, limita a leitura a 12 MiB e confere a extensão, os bytes de identificação e o tamanho. O WebView tenta decodificar a imagem e verifica o limite de 40 megapixels após a decodificação. A biblioteca aceita PNG, JPEG, WebP e AVIF com marca principal `avif`. O limite agregado é de 32 MiB de imagens por projeto. Cancelar ou falhar antes da associação deixa a sessão intacta.
+**Importar imagem** abre o diálogo nativo. O Rust lê somente o arquivo escolhido, limita a leitura a 12 MiB e confere a extensão, os bytes de identificação e o tamanho. A partir da RC.2, o Studio recusa dimensões excessivas identificáveis no cabeçalho antes de pedir a decodificação e confere novamente o limite de 40 megapixels no WebView. A biblioteca aceita PNG, JPEG, WebP e AVIF com marca principal `avif`. O limite agregado é de 32 MiB de imagens por projeto. Cancelar ou falhar antes da associação deixa a sessão intacta.
 
 Cada importação recebe um identificador próprio, inclusive quando dois arquivos têm o mesmo nome. O Studio conserva os bytes originais, sem recorte ou conversão. A prévia local usa uma URL de objeto temporária, liberada ao sair do componente. A política do Tauri permite `blob:` para imagens e mantém os comandos de seleção e cópia restritos à janela principal.
 
@@ -90,3 +90,7 @@ O roteiro abaixo foi definido na versão original. A [matriz da RC1](matriz-de-a
 - [ ] Conferir o fluxo por teclado e a apresentação em Full HD e QHD, inclusive listas longas, seleção, mensagens de erro e navegação pelos diagnósticos.
 
 **Nenhum teste, compilação ou execução do aplicativo foi realizado nesta tarefa, conforme solicitado pelo mantenedor.**
+
+## Verificação da RC.2
+
+O seletor real aceitou PNG, JPEG, WebP e AVIF sintéticos. O PNG de 8000 × 5000 foi usado no mapa, salvo, reaberto, visualizado e exportado com igualdade de bytes. A biblioteca de 32 MiB menos um byte recusou uma imagem adicional. A [matriz da RC.2](matriz-rc2.md) registra os limites e os ensaios restantes.

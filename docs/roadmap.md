@@ -12,6 +12,7 @@
 | **0.8.0** | Prévia interativa com edições, vínculos, progresso simulado e consulta de mapas. Implementação interna com aceitação pendente. |
 | **0.9.0** | Editor de mapas raster, vínculos, spoilers e prévia. Implementação interna com aceitação pendente. |
 | **1.0.0-rc.1** | Estabilização local, 104 testes aprovados e aceitação parcial. [Relatório](estabilizacao-rc1.md) · [Matriz](matriz-de-aceitacao.md) |
+| **1.0.0-rc.2** | Estabilização local, 110 testes aprovados, seletores nativos, cortes de escrita e auditorias. [Relatório](estabilizacao-rc2.md) · [Matriz](matriz-rc2.md) |
 | **1.0.0** | Fluxo completo, documentação para a comunidade e aceitação ponta a ponta. |
 
 ## Limites da 0.7.0
@@ -32,4 +33,4 @@ O [editor de mapas](mapas.md) cobre imagens raster e consulta de regiões em blo
 
 ## Próxima decisão do mantenedor
 
-A RC1 ainda depende da verificação dos diálogos nativos, das dependências e dos cenários pendentes na matriz. A recomendação é preparar uma RC2 após concluir esses ensaios e repetir as verificações de integridade. A versão 1.0.0 depende de aprovação técnica e decisão separada sobre distribuição.
+A RC.2 continua em aceitação. Recomenda-se uma RC.3 para encerrar os ensaios físicos de resolução e escala, disponibilidade das demais URLs, armazenamento e edição pendentes na matriz. A versão 1.0.0 depende de aprovação técnica e decisão separada sobre distribuição.

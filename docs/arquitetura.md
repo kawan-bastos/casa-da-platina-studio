@@ -49,3 +49,7 @@ Cada origem JSON tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficia
 A interface usa grafite e azul-petróleo com ciano para ação e seleção, a partir da paleta do aplicativo principal. Preserve a navegação lateral, a área de edição e o painel de validação. Em janelas menores, o painel passa para uma coluna. Mantenha rótulos visíveis, feedback sobre arquivos e foco de teclado. Os botões da tela inicial correspondem a operações disponíveis.
 
 Consulte os comandos de verificação no [README](../README.md). Para contribuir, descreva o fluxo afetado, execute os testes independentes e rode a suíte de referências quando houver mudança de importação, persistência ou contrato. Use dados sintéticos ou copie as referências por leitura dos blobs Git. Mudanças de contrato seguem o procedimento de atualização registrado no [fluxo editorial](contrato-e-fluxo-editorial.md).
+
+## Verificação da RC.2
+
+O ensaio desktop usou os comandos Tauri e os diálogos nativos. Os pontos de interrupção Rust são compilados apenas para testes. A inspeção das dependências diretas encontrou uso nos módulos, tipos, scripts e ferramentas de compilação. A separação entre armazenamento, sessão e contrato permaneceu suficiente para os testes. Consulte a [matriz da RC.2](matriz-rc2.md).

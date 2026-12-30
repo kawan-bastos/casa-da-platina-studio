@@ -71,3 +71,7 @@ O roteiro abaixo foi definido na versão original. A [matriz da RC1](matriz-de-a
 | Raster | Importar uma região com pontos nos cantos e no centro. Conferir proporções, camadas, coordenadas, marcações e destinos. Comparar o mapa original após a consulta. |
 | Escala | Usar centenas de conquistas, mais de mil etapas, listas extensas, várias edições e uma biblioteca próxima de 32 MiB. Medir abertura, busca, troca de capítulo, memória após repetidas aberturas e liberação de recursos. |
 | Teclado e apresentação | Conferir Tab, Shift+Tab, Enter, Espaço, Esc, foco após vínculos e legibilidade em Full HD e QHD. Comparar a hierarquia, o espaçamento e a apresentação com a ficha oficial na mesma largura. |
+
+## Verificação da RC.2
+
+O ensaio offline de Farol da Serra percorreu conquistas, roteiro, checklist e mapa, alternou as edições e reiniciou a simulação. O projeto permaneceu idêntico em bytes. A prévia raster exibiu a imagem local de 40 MP depois de reabrir o projeto. O carregamento remoto controlado foi exercitado na biblioteca. Consulte a [matriz da RC.2](matriz-rc2.md).

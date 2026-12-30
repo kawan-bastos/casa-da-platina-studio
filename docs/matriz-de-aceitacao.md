@@ -1,5 +1,7 @@
 # Matriz de aceitação · 1.0.0-rc.1
 
+O acompanhamento da versão seguinte está na [matriz de resolução da RC.2](matriz-rc2.md). Os resultados abaixo pertencem à RC.1.
+
 A linha de base é o commit 093b848. Os testes novos começam como **Pendente** quando não houve uma execução equivalente na linha de base. **Aprovado** cobre a asserção descrita, no ambiente indicado. **Reprovado** registra uma falha reproduzida. **Corrigido e aprovado** exige repetição após o ajuste. **Bloqueado** indica impedimento externo. As limitações da última coluna ainda precisam de verificação. O roteiro original das versões 0.5 a 0.9 permanece nos documentos de cada editor.
 
 Os nomes de suítes indicam arquivos em `testes/` com sufixo `.test.mjs`. Rust indica os módulos de `src-tauri/src`. Desktop indica Tauri debug com WebView2 e seleção de caminhos injetada em uma cópia isolada. A abertura dos binários originais foi testada separadamente. As evidências locais estão em `.verificacao/rc1`. Os números de captura referem-se ao índice em [estabilização](estabilizacao-rc1.md).

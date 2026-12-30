@@ -2,9 +2,9 @@
 
 Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa da Platina](https://github.com/kawan-bastos/casa-da-platina). O Studio é independente, gratuito, offline e licenciado sob a [GNU GPLv3](LICENSE).
 
-## Versão 1.0.0-rc.1 · Estabilização
+## Versão 1.0.0-rc.2 · Estabilização
 
-O candidato passou em 104 testes automatizados e compilou em debug e release no Windows. A aprovação técnica continua pendente. Consulte o [relatório da RC1](docs/estabilizacao-rc1.md), a [matriz de aceitação](docs/matriz-de-aceitacao.md), a [auditoria de segurança](docs/seguranca.md) e as [medições de desempenho](docs/desempenho.md).
+O candidato passou em 110 testes automatizados e compilou em debug e release no Windows. A aprovação técnica continua pendente. Consulte o [relatório da RC.2](docs/estabilizacao-rc2.md), a [matriz de resolução](docs/matriz-rc2.md), a [auditoria de segurança](docs/seguranca.md) e as [medições de desempenho](docs/desempenho.md). O [relatório da RC.1](docs/estabilizacao-rc1.md) preserva a linha de base.
 
 Em **Mapas**, crie um mapa opcional ou importe a fonte anunciada no catálogo. Adicione uma região, selecione uma imagem da biblioteca e crie uma camada. Use **Novo marcador** para posicionar pontos em pixels da imagem original. Confirme o título, a descrição, os vínculos e os spoilers. **Reposicionar**, **Duplicar** e **Conferir na prévia** ficam nas propriedades do ponto. Consulte o [editor de mapas e os cenários pendentes](docs/mapas.md).
 
@@ -26,7 +26,7 @@ O arquivo de projeto inclui as imagens locais. Prepare o destino de cada imagem 
 
 O Studio protege a identidade e a lista de origem dos itens importados. Consulte os capítulos, etapas e marcadores vinculados antes de excluir ou transferir itens novos. Os editores compartilham os objetos brutos e o histórico da sessão.
 
-Na RC1, o fluxo de autoria foi exercitado com o guia fictício Farol da Serra. O ensaio usou uma cópia de teste para fornecer caminhos aos seletores de arquivos. O relatório registra as limitações da verificação.
+Na RC.2, o fluxo de autoria de Farol da Serra usou os seletores nativos do Windows. O ensaio incluiu a criação do projeto, o salvamento, a reabertura, a simulação e a exportação em uma sessão com acesso externo indisponível.
 
 Crie um rascunho, importe fichas oficiais genéricas com catálogo e mapa, ou continue de um projeto recente. O Studio salva alterações automaticamente, oferece recuperação de rascunhos, protege o fechamento e mantém um histórico local para projetos com destino. Projetos da 0.1.0 abrem no mesmo formato.
 
