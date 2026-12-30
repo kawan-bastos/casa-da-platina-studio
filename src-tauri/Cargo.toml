@@ -1,6 +1,6 @@
 [package]
 name = "casa-da-platina-studio"
-version = "1.0.0-rc.2"
+version = "0.10.0-beta.1"
 description = "Ferramenta de autoria de guias da Casa da Platina"
 edition = "2021"
 license = "GPL-3.0-only"

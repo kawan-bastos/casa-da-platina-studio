@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Casa da Platina Studio",
-  "version": "1.0.0-rc.2",
+  "version": "0.10.0-beta.1",
   "identifier": "com.casadaplatina.studio",
   "build": {
     "beforeDevCommand": "pnpm dev:web",
