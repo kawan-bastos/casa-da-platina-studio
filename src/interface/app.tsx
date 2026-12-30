@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type
 import { adicionarCatalogo, adicionarMapa, lerCatalogoImportado, prepararExportacao } from '../editorial/intercambio.ts';
 import { pendenciasDeMidia } from '../editorial/biblioteca.ts';
 import { versaoStudio } from '../editorial/publicacao.ts';
+import marcaCasaDaPlatina from '../recursos/marca-casa-da-platina.png';
 import { diagnosticarProjeto } from '../editorial/validacao.ts';
 import { abrirProjeto, criarProjeto, identificarGuia, importarGuia, revisaoDoContrato, serializarProjeto, type Projeto } from '../editorial/projeto.ts';
 import { mensagemDeErro, SessaoDeProjeto, tituloDoProjeto } from '../editorial/sessao.ts';
@@ -418,7 +419,10 @@ export function App() {
     <ContextoConfirmacao.Provider value={pedirConfirmacao}>
     <div className="studio">
       <header className="barra-topo">
-        <div className="marca"><span className="simbolo-marca" aria-hidden="true" /><b>Casa da Platina <span>Studio</span></b></div>
+        <div className="marca">
+          <img src={marcaCasaDaPlatina} alt="" width={32} height={32} />
+          <b>Casa da Platina <span>Studio</span></b>
+        </div>
         {projeto && <div className="localizacao-projeto" title={estado.caminho ? caminhoVisivel(estado.caminho) : undefined}><span aria-hidden="true">/</span> {tituloDoProjeto(projeto)}</div>}
         {projeto && <div className="acoes-topo">
           {projeto.tipo === 'guia' && <div className="acoes-lista">

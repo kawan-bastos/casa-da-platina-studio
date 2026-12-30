@@ -47,17 +47,6 @@ code { font: .82rem/1.5 Consolas, monospace; }
 .marca { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: .96rem; letter-spacing: -.01em; }
 .marca b { font-weight: 680; }
 .marca b span { color: var(--ciano); }
-.simbolo-marca {
-  width: 30px;
-  height: 30px;
-  position: relative;
-  border: 1px solid #365b70;
-  border-radius: 7px;
-  background: #152a37;
-}
-.simbolo-marca::before, .simbolo-marca::after { content: ""; position: absolute; border: 2px solid var(--ciano); }
-.simbolo-marca::before { width: 12px; height: 15px; left: 7px; top: 6px; border-right: 0; }
-.simbolo-marca::after { width: 9px; height: 10px; top: 11px; right: 6px; border-left: 0; }
 .localizacao-projeto { color: var(--secundario); font-size: .85rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .localizacao-projeto span { color: #637f90; padding-right: 7px; }
 .acoes-topo { margin-left: auto; display: flex; gap: 9px; flex-shrink: 0; }

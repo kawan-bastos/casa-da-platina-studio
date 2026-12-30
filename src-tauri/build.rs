@@ -1,4 +1,6 @@
 fn main() {
+    println!("cargo:rerun-if-changed=icons/icon.ico");
+
     let manifesto = tauri_build::AppManifest::new().commands(&[
         "ler_arquivo",
         "selecionar_imagem",
