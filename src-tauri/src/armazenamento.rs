@@ -925,6 +925,32 @@ mod testes {
     }
 
     #[test]
+    fn limita_historico_por_bytes_antes_de_atingir_a_contagem_maxima() {
+        let pasta = tempfile::tempdir().unwrap();
+        let raiz = pasta.path().join("privado");
+        let dados = Armazenamento::abrir(&raiz).unwrap();
+        let caminho = pasta.path().join("teste.platina-studio");
+        let preenchimento = " ".repeat(86 * 1024 * 1024);
+        for numero in 0..MAX_POR_PROJETO {
+            let mut revisao = PROJETO.replace("Base", &format!("Versão {numero}"));
+            revisao.push_str(&preenchimento);
+            dados
+                .salvar_snapshot(&caminho, "Teste", &revisao, true)
+                .unwrap();
+        }
+        let registros = dados.registros_do_historico();
+        assert_eq!(registros.len(), 5);
+        let total = registros.iter().map(|item| item.2).sum::<u64>();
+        assert!(total <= MAX_BYTES_HISTORICO);
+        assert!(total + registros[0].2 > MAX_BYTES_HISTORICO);
+        for (i, (_, arquivo, _)) in registros.iter().enumerate() {
+            let conteudo = ler_conteudo(ler_registro(arquivo).unwrap().1).unwrap();
+            assert!(conteudo.contains(&format!("Versão {}", 5 - i)));
+        }
+        println!("Histórico: {total} bytes, {} versões", registros.len());
+    }
+
+    #[test]
     fn limita_recentes_e_snapshots_e_nao_cria_historico_a_cada_autosave() {
         let pasta = tempfile::tempdir().unwrap();
         let mut dados = Armazenamento::abrir(&pasta.path().join("privado")).unwrap();
