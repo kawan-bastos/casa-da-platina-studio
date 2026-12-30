@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.11.1-beta.1 · Beta interna
+
+- Ampliados provisoriamente os limites da [visualização editorial](previa.md) após o conjunto de PNGs do guia de Sekiro atingir o teto anterior. A preparação admite 16 MiB por PNG e 64 MiB no conjunto. O pedido UTF-8 com Base64 admite 96 MiB.
+- O Studio prioriza o diagnóstico da Casa da Platina quando o processo encerra a leitura durante o envio. A resposta com os limites anteriores orienta a seleção do executável atualizado em **Trocar executável**.
+- O protocolo editorial continua na versão 1. A biblioteca mantém 12 MiB por imagem e 32 MiB no total. A conversão ocorre em memória e preserva os originais e as coordenadas dos mapas.
+
 ## 0.11.0-beta.1 · Beta interna
 
 - **Visualizar na Casa da Platina** envia o rascunho em memória pelo protocolo editorial 1. O Studio guarda o executável escolhido após a primeira abertura e mantém a [prévia interna](previa.md) disponível.

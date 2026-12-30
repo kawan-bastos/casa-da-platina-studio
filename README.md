@@ -2,7 +2,7 @@
 
 Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa da Platina](https://github.com/kawan-bastos/casa-da-platina). O Studio é independente, gratuito, offline e licenciado sob a [GNU GPLv3](LICENSE).
 
-## Versão 0.11.0-beta.1 · Beta interna
+## Versão 0.11.1-beta.1 · Beta interna
 
 O mantenedor usa o Studio para produzir guias reais e orientar as próximas correções. A avaliação para distribuição pública começa quando a Casa da Platina atingir a versão 1.0.0. Consulte a [estratégia da beta, execução e backups](docs/estrategia-de-beta-interna.md) e o [histórico de alterações](docs/changelog.md).
 
@@ -11,6 +11,8 @@ A RC.2 passou em 110 testes automatizados e compilou em debug e release no Windo
 Em **Mapas**, crie um mapa opcional ou importe a fonte anunciada no catálogo. Adicione uma região, selecione uma imagem da biblioteca e crie uma camada. Use **Novo marcador** para posicionar pontos em pixels da imagem original. Confirme o título, a descrição, os vínculos e os spoilers. **Reposicionar**, **Duplicar** e **Conferir na prévia** ficam nas propriedades do ponto. Consulte o [editor de mapas e os cenários pendentes](docs/mapas.md).
 
 Em qualquer seção do guia, use **Visualizar na Casa da Platina**. Na primeira abertura, selecione o executável da Casa da Platina com suporte ao protocolo editorial 1. O Studio envia a versão atual do rascunho, inclusive as alterações em memória e as imagens locais usadas. Para consultar novas edições, clique novamente. Cada abertura cria uma janela independente. Use **Trocar executável** para escolher outra instalação.
+
+Durante a autoria de Sekiro, a conversão para PNG fez o conjunto de imagens ultrapassar o limite da visualização. Como solução provisória, a beta 0.11.1 aceita **16 MiB por PNG, 64 MiB no conjunto e 96 MiB por pedido JSON**. Para rascunhos maiores, use **Trocar executável** e selecione a versão atualizada da Casa da Platina. A biblioteca do Studio mantém os limites de 12 MiB por imagem e 32 MiB no total.
 
 **Prévia interna** mantém a simulação do Studio disponível. **Voltar à edição** ou Esc fecha o diálogo. Consulte a [configuração, os limites e as diferenças entre as visualizações](docs/previa.md).
 

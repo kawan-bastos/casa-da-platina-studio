@@ -5,7 +5,7 @@
 Na beta 0.11.0-beta.1, a visualização principal usa a ficha genérica da Casa da Platina. Durante a produção do guia de Sekiro, as diferenças de navegação e apresentação da prévia independente dificultaram a revisão. O modo editorial compartilha os componentes, os estilos e a navegação do aplicativo principal.
 
 1. Abra um guia editável no Studio para Windows e clique em **Visualizar na Casa da Platina**.
-2. Na primeira abertura, escolha o arquivo `.exe` local da Casa da Platina que inclui o protocolo editorial 1. O Studio guarda o caminho após receber a resposta de abertura. **Trocar executável** permite selecionar outra versão e abrir o mesmo rascunho.
+2. Na primeira abertura, escolha o arquivo `.exe` local da Casa da Platina que inclui o protocolo editorial 1 com os limites ampliados. O Studio guarda o caminho após receber a resposta de abertura. **Trocar executável** permite selecionar outra versão e abrir o mesmo rascunho.
 3. Consulte a ficha e volte ao Studio. O editor conserva a seleção e os formulários. O salvamento automático segue sua programação habitual.
 4. Para consultar alterações posteriores, clique novamente. Cada pedido cria uma janela com o conteúdo do momento do clique e uma simulação nova. Use **Sair da prévia** ou feche a janela editorial para encerrar essa instância.
 
@@ -17,7 +17,15 @@ O aplicativo principal fornece textos provisórios para campos em elaboração. 
 
 O mapa acompanha a ficha quando há camadas, regiões com dimensões e imagens ou terrenos e uma lista de marcadores por região. O Studio avisa quando a estrutura ainda está incompleta. Marcadores sem título ou descrição recebem textos provisórios. A Casa da Platina verifica os vínculos, os limites e a correspondência entre a imagem local e as dimensões da região.
 
-O protocolo admite até 256 imagens locais. O limite por PNG é de 8 MiB e 8.192 pixels por lado. O conjunto admite 24 MiB e 32 milhões de pixels. As mídias externas usam as origens HTTPS oficiais e dependem da conexão. As seções de catálogo e ficha admitem 1 MiB cada, o mapa admite 4 MiB e o pedido completo admite 40 MiB. Cada texto admite 32.768 unidades UTF-16, cada lista admite 10.000 entradas e cada seção admite 16 níveis.
+Durante a autoria de Sekiro, a conversão de imagens para PNG elevou o volume da visualização acima do teto anterior. A versão 0.11.1-beta.1 amplia provisoriamente os limites para **16 MiB por PNG e 64 MiB no conjunto**. O Studio calcula o tamanho dos bytes de cada PNG a partir do Base64, descontando o preenchimento. A conversão em memória preserva a resolução, as imagens da biblioteca e as coordenadas do mapa. A biblioteca continua limitada a 12 MiB por imagem e 32 MiB no total.
+
+O pedido completo admite **96 MiB em UTF-8**, incluindo o JSON compacto e as imagens em Base64. Os 64 MiB de PNGs ocupam cerca de 85,34 MiB em Base64. O restante comporta o catálogo e a ficha de até 1 MiB cada, o mapa de até 4 MiB e o envelope com os identificadores das imagens.
+
+O protocolo admite até 256 imagens locais, com 8.192 pixels por lado e 32 milhões de pixels no conjunto. Uma região pode ter até 32.768 unidades por lado. Cada texto admite 32.768 unidades UTF-16, cada lista admite 10.000 entradas e cada seção admite 16 níveis. As mídias externas usam as origens HTTPS oficiais e dependem da conexão.
+
+### Compatibilidade do executável
+
+As duas versões da Casa da Platina usam o protocolo 1. A resposta de abertura informa a versão do protocolo. Os executáveis anteriores ainda aceitam até 8 MiB por PNG, 24 MiB no conjunto e 40 MiB por pedido. Se a resposta `tamanho_excedido` indicar um desses limites em `/` ou `/midias/<id>`, o Studio orienta o uso de **Trocar executável** para selecionar a versão atualizada. O diagnóstico tem prioridade quando o aplicativo fecha a entrada durante o envio. Os erros de dimensões, pixels e tamanho das seções mantêm a mensagem específica.
 
 IDs duplicados, âncoras em conflito, referências inexistentes e dados incompatíveis podem impedir a abertura. O Studio mostra o diagnóstico devolvido pelo aplicativo, incluindo o caminho do campo. Se o executável foi movido, removido ou é incompatível, use **Trocar executável**. Uma versão antiga pode abrir a janela normal e deixar o pedido sem resposta. O Studio encerra a espera após 30 segundos.
 

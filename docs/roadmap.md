@@ -15,6 +15,7 @@
 | **1.0.0-rc.2** | Estabilização local, 110 testes aprovados, seletores nativos, cortes de escrita e auditorias. [Relatório](estabilizacao-rc2.md) · [Matriz](matriz-rc2.md) |
 | **0.10.0-beta.1** | Uso exclusivo pelo mantenedor na produção de guias. [Estratégia e execução](estrategia-de-beta-interna.md) |
 | **0.11.0-beta.1** | [Visualização editorial na Casa da Platina](previa.md) e [edição de parágrafos sobre a platina](editores.md#sobre-a-platina-e-informações-do-jogo). |
+| **0.11.1-beta.1** | Ampliação provisória dos [limites da visualização editorial](previa.md#rascunhos-e-limites) para a autoria de Sekiro. |
 
 ## Limites da 0.7.0
 
