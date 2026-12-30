@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Studio: compilar debug",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "pnpm.cmd", "exec", "tauri", "build", "--debug", "--no-bundle"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Studio: compilar e abrir debug com dados isolados",
+      "dependsOn": "Studio: compilar debug",
+      "type": "process",
+      "command": "${workspaceFolder}\\src-tauri\\target\\debug\\casa-da-platina-studio.exe",
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PLATINA_STUDIO_DADOS_DEBUG": "${workspaceFolder}\\.verificacao\\debug-vscode\\dados",
+          "WEBVIEW2_USER_DATA_FOLDER": "${workspaceFolder}\\.verificacao\\debug-vscode\\perfil"
+        }
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}
