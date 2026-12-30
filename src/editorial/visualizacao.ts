@@ -1,7 +1,7 @@
 import { ehMidiaDeGuiaOficial } from '../midias-dos-guias-oficiais.ts';
 import { ehTexto, ehVideoDoGuia } from '../validacao-do-guia-online.ts';
 import { arquivoDaImagem, formato, substituirReferencias, tamanho, type ImagemLocal } from './biblioteca.ts';
-import { alterarCampos, chaves, erroEstimativa, fichaDe, ids, itens, objetoOuVazio, texto } from './editores.ts';
+import { alterarCampos, chaves, erroEstimativa, fichaDe, ids, itens, objetoOuVazio } from './editores.ts';
 import { escreverJson, type Json, type ObjetoJson } from './json.ts';
 import { mapaDe, tamanhoRegiao } from './mapas.ts';
 import { identificarGuia, type ProjetoDeGuia } from './projeto.ts';
@@ -111,7 +111,7 @@ export async function prepararVisualizacao(projeto: ProjetoDeGuia) {
     const local = locais.get(ref);
     if (!local) throw new Error('Imagem indisponível ou endereço inválido em ' + caminho + '.');
     usadas.add(local);
-    return 'local:' + ref.slice(7);
+    return 'local:' + local.referencia.slice(7);
   });
   if (usadas.size > 256) throw new Error('A visualização aceita até 256 imagens locais.');
   const midias: ObjetoJson = {};
