@@ -7,6 +7,7 @@ import { ehIdentificador, ehVersao, ehLinkHttps } from '../validacao-do-guia-onl
 import { alterarCampos, alterarGeral, alterarRevisaoDoMapa, erroEstimativa, fichaDe, ids, itens, objetoOuVazio, texto, type Campos } from '../editorial/editores.ts';
 import { identificarGuia } from '../editorial/projeto.ts';
 import type { EditorProps } from './edicao.tsx';
+import { TextosOrdenados } from './ordenacao.tsx';
 
 export function Geral({ projeto, alterar, podeImportar, ocupado, importarCatalogo, importarMapa }: EditorProps) {
   const { indice, navegar } = usarMidias();
@@ -20,7 +21,6 @@ export function Geral({ projeto, alterar, podeImportar, ocupado, importarCatalog
   const idFixo = !!projeto.original || !!mapa || !catalogo;
   const versao = texto(catalogo?.versao ?? guia.versao);
   const info = itens(ficha.informacoes);
-  const sobre = ids(ficha.sobrePlatina);
 
   function estimativa(campo: string, titulo: string, limite: number) {
     const atual = objetoOuVazio(estimativas[campo]);
@@ -108,11 +108,11 @@ export function Geral({ projeto, alterar, podeImportar, ocupado, importarCatalog
     <details>
       <summary>Sobre a platina e informações do jogo</summary>
       <div className="bloco-campos">
-        {sobre.map((paragrafo, i) => <div className="linha-acao" key={i}>
-          <label>Parágrafo {i + 1}<textarea rows={2} value={paragrafo} onChange={e => mudar('ficha', { sobrePlatina: sobre.map((p, j) => i === j ? e.currentTarget.value : p) })} /></label>
-          <button className="botao" onClick={() => mudar('ficha', { sobrePlatina: sobre.length === 1 ? undefined : sobre.filter((_, j) => i !== j) })}>Remover</button>
-        </div>)}
-        <button className="botao" onClick={() => mudar('ficha', { sobrePlatina: [...sobre, ''] })}>Adicionar parágrafo sobre a platina</button>
+        <div data-campo="sobrePlatina">
+          <TextosOrdenados valor={ficha.sobrePlatina} rotulo="Parágrafo"
+            mudar={paragrafos => mudar('ficha', { sobrePlatina: paragrafos.length ? paragrafos : undefined })} />
+        </div>
+        <h3>Informações do jogo</h3>
         {info.map((item, i) => <div className="bloco-campos" key={i}>
           <label>Título da informação<input value={texto(item.titulo)} onChange={e => mudar('ficha', { informacoes: info.map(r => r === item ? { ...r, titulo: e.currentTarget.value } : r) })} /></label>
           <label>Texto<textarea rows={2} value={texto(item.texto)} onChange={e => mudar('ficha', { informacoes: info.map(r => r === item ? { ...r, texto: e.currentTarget.value } : r) })} /></label>

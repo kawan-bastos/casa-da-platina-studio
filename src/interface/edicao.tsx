@@ -150,7 +150,8 @@ export function Editor(props: EditorProps) {
       if (alvo instanceof HTMLDetailsElement) alvo.open = true;
       const detalhes = alvo?.closest('details');
       if (detalhes) detalhes.open = true;
-      const campoTexto = alvoCampo === 'instrucoes' ? subcampo : alvoCampo === 'paragrafos' ? detalhe : undefined;
+      const campoTexto = alvoCampo === 'instrucoes' ? subcampo : alvoCampo === 'paragrafos' ? detalhe :
+        alvoCampo === 'sobrePlatina' ? indice : undefined;
       const textoAlvo = campoTexto && alvo?.querySelectorAll('textarea')[Number(campoTexto)];
       if (textoAlvo) {
         textoAlvo.scrollIntoView({ block: 'center' });
