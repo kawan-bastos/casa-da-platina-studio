@@ -88,6 +88,9 @@ aside.painel-mapa { flex-basis: clamp(265px, 21vw, 360px); }
   .centro-mapa { min-width: min(100%, 340px); }
   aside.painel-mapa { flex: 1 0 100%; height: auto; }
 }
+@media (max-width: 880px) {
+  .centro-mapa { min-width: min(100%, 280px); }
+}
 .mira-mapa {
   position: absolute;
   top: 50%;

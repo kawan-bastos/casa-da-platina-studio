@@ -331,7 +331,7 @@ export function Mapas({ caminho }: { caminho?: string }) {
       <p role="alert">Coleções inválidas. Confira a fonte importada e os diagnósticos.</p>}
     <div className="grade-mapa">
       {lista && <fieldset className="painel-mapa" disabled={bloqueado}>
-        <input type="search" aria-label="Buscar regiões e camadas" placeholder="Buscar regiões e camadas" value={buscaEstrutura}
+        <input type="search" aria-label="Buscar regiões e camadas" placeholder="Região ou camada" value={buscaEstrutura}
           onChange={e => buscarEstrutura(e.currentTarget.value)} />
         <details open><summary>Regiões ({regioes.length})</summary>
           {regioes.filter(corresponde).map(r => <button key={chave(r)} aria-current={regiao === r} onClick={() => selecionar('regioes', r)}>
