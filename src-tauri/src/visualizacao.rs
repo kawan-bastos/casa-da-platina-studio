@@ -10,6 +10,7 @@ use tauri::WebviewWindow;
 use tauri_plugin_dialog::DialogExt;
 
 const INCOMPATIVEL: &str = "Selecione uma versão da Casa da Platina com suporte ao protocolo editorial 1.";
+const LIMITE_PEDIDO_MIB: usize = 96;
 const PRAZO: Duration = Duration::from_secs(30);
 
 fn escolher(janela: &WebviewWindow, preferencia: &Path, trocar: bool) -> Result<Option<PathBuf>, String> {
@@ -66,6 +67,17 @@ struct Diagnostico {
     mensagem: String,
 }
 
+impl Diagnostico {
+    fn limite_anterior(&self) -> bool {
+        // Ambas as versões respondem pelo protocolo 1. Os limites de pixels e de seções
+        // usam o mesmo código, por isso a orientação depende também do caminho e do teto.
+        self.codigo == "tamanho_excedido"
+            && ((self.caminho == "/" && self.mensagem.contains("40 MiB"))
+                || (self.caminho.starts_with("/midias/")
+                    && (self.mensagem.contains("8 MiB") || self.mensagem.contains("24 MiB"))))
+    }
+}
+
 fn ler_resposta(saida: impl Read) -> Result<(), String> {
     let mut linha = String::new();
     BufReader::new(saida)
@@ -78,7 +90,11 @@ fn ler_resposta(saida: impl Read) -> Result<(), String> {
     match serde_json::from_str(&linha) {
         Ok(Resposta::Pronta { versao: 1 }) => Ok(()),
         Ok(Resposta::Erro { erro }) if erro.codigo != "versao_invalida" => {
-            Err(format!("{} · {} ({})", erro.mensagem, erro.caminho, erro.codigo))
+            let mut mensagem = format!("{} · {} ({})", erro.mensagem, erro.caminho, erro.codigo);
+            if erro.limite_anterior() {
+                mensagem.push_str(" Use Trocar executável e selecione a versão atualizada da Casa da Platina, com suporte a 16 MiB por PNG, 64 MiB no conjunto e 96 MiB por pedido.");
+            }
+            Err(mensagem)
         }
         _ => Err(INCOMPATIVEL.into()),
     }
@@ -95,7 +111,7 @@ fn abrir(caminho: &Path, pedido: String) -> Result<(), String> {
     let mut entrada = processo.stdin.take().expect("entrada configurada com pipe");
     let saida = processo.stdout.take().expect("saída configurada com pipe");
     let (enviar, receber) = mpsc::channel();
-    let escrita = enviar.clone();
+    let (escrita, fim_escrita) = mpsc::channel();
     let inicio = Instant::now();
     thread::spawn(move || {
         let resultado = entrada.write_all(pedido.as_bytes())
@@ -110,18 +126,19 @@ fn abrir(caminho: &Path, pedido: String) -> Result<(), String> {
     thread::spawn(move || {
         let _ = processo.wait();
     });
-    for _ in 0..2 {
-        receber.recv_timeout(PRAZO.saturating_sub(inicio.elapsed()))
-            .map_err(|_| format!("A Casa da Platina não respondeu em 30 segundos. {INCOMPATIVEL}"))??;
-    }
-    Ok(())
+    // Um executável antigo pode encerrar a leitura antes do fim do pedido. Priorize
+    // o diagnóstico da saída padrão sobre o erro de escrita causado pelo pipe fechado.
+    receber.recv_timeout(PRAZO.saturating_sub(inicio.elapsed()))
+        .map_err(|_| format!("A Casa da Platina não respondeu em 30 segundos. {INCOMPATIVEL}"))??;
+    fim_escrita.recv_timeout(PRAZO.saturating_sub(inicio.elapsed()))
+        .map_err(|_| "Não foi possível concluir o envio do rascunho em 30 segundos.".to_string())?
 }
 
 #[tauri::command]
 pub async fn visualizar_guia(janela: WebviewWindow, pedido: String, trocar: bool) -> Result<bool, String> {
     executar(move || {
-        if pedido.len() > 40 * 1024 * 1024 {
-            return Err("O rascunho com as imagens ultrapassa 40 MiB.".into());
+        if pedido.len() > LIMITE_PEDIDO_MIB * 1024 * 1024 {
+            return Err(format!("O pedido JSON em UTF-8, incluindo as imagens em Base64, excede {LIMITE_PEDIDO_MIB} MiB."));
         }
         let preferencia = armazenar(&janela, |dados| Ok(dados.preferencia_editorial()))?;
         let Some(selecionado) = escolher(&janela, &preferencia, trocar)? else {

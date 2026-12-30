@@ -8,6 +8,8 @@ import { identificarGuia, type ProjetoDeGuia } from './projeto.ts';
 import { enderecoDeFonte } from './referencias.ts';
 
 const mib = 1024 * 1024;
+const limitePorPng = 16;
+const limiteDePngs = 64;
 
 function catalogoEditorial(projeto: ProjetoDeGuia) {
   const catalogo = projeto.rascunho.catalogo ?? {};
@@ -121,9 +123,13 @@ export async function prepararVisualizacao(projeto: ProjetoDeGuia) {
     const imagem = await png(local, pixelsRestantes);
     pixelsRestantes -= imagem.pixels;
     const peso = tamanho(imagem.dados);
-    if (peso > 8 * mib) throw new Error(local.nome + ' excede 8 MiB em PNG.');
+    if (peso > limitePorPng * mib) {
+      throw new Error(local.nome + ' excede o limite de ' + limitePorPng + ' MiB por PNG na visualização editorial.');
+    }
     bytes += peso;
-    if (bytes > 24 * mib) throw new Error('As imagens locais excedem 24 MiB em PNG.');
+    if (bytes > limiteDePngs * mib) {
+      throw new Error('O conjunto de PNGs da visualização editorial excede ' + limiteDePngs + ' MiB.');
+    }
     midias[local.referencia.slice(7)] = imagem.dados;
   }
   const pedido = alterarCampos({ versao: 1, ficha: fichaDe(dados), midias }, {
