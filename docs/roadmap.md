@@ -14,6 +14,7 @@
 | **1.0.0-rc.1** | Estabilização local, 104 testes aprovados e aceitação parcial. [Relatório](estabilizacao-rc1.md) · [Matriz](matriz-de-aceitacao.md) |
 | **1.0.0-rc.2** | Estabilização local, 110 testes aprovados, seletores nativos, cortes de escrita e auditorias. [Relatório](estabilizacao-rc2.md) · [Matriz](matriz-rc2.md) |
 | **0.10.0-beta.1** | Uso exclusivo pelo mantenedor na produção de guias. [Estratégia e execução](estrategia-de-beta-interna.md) |
+| **0.11.0-beta.1** | [Visualização editorial na Casa da Platina](previa.md) e [edição de parágrafos sobre a platina](editores.md#sobre-a-platina-e-informações-do-jogo). |
 
 ## Limites da 0.7.0
 
@@ -32,6 +33,8 @@ A [prévia interativa](previa.md) consulta os dados do projeto, incluindo imagen
 O [editor de mapas](mapas.md) cobre imagens raster e consulta de regiões em blocos. A cartografia importada tem proteção de imagem e dimensões. O formato interno continua em 1. A RC1 verificou os limites de renderização e a navegação em mapas extensos.
 
 ## Beta interna
+
+O uso do Studio na produção do guia de Sekiro motivou a integração com a ficha genérica do aplicativo principal. A prévia interna permanece como alternativa durante a avaliação do fluxo pelo mantenedor. A decisão sobre sua retirada fica para uma versão posterior.
 
 As RCs registram a estabilização anterior à beta. A experiência de autoria define o ritmo das próximas versões. Priorize riscos de perda ou corrupção de projetos, segurança e compatibilidade. Use os problemas observados para orientar correções, usabilidade e produtividade editorial. Mudanças no contrato oficial exigem autorização. O [inventário da RC.2](matriz-rc2.md#inventário-das-combinações-restantes) continua aberto.
 

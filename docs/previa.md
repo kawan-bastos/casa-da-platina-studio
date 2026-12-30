@@ -1,10 +1,35 @@
-# Prévia interativa do Studio · 0.8.0 e 0.9.0
+# Visualização editorial e prévia interna
+
+## Visualizar na Casa da Platina
+
+Na beta 0.11.0-beta.1, a visualização principal usa a ficha genérica da Casa da Platina. Durante a produção do guia de Sekiro, as diferenças de navegação e apresentação da prévia independente dificultaram a revisão. O modo editorial compartilha os componentes, os estilos e a navegação do aplicativo principal.
+
+1. Abra um guia editável no Studio para Windows e clique em **Visualizar na Casa da Platina**.
+2. Na primeira abertura, escolha o arquivo `.exe` local da Casa da Platina que inclui o protocolo editorial 1. O Studio guarda o caminho após receber a resposta de abertura. **Trocar executável** permite selecionar outra versão e abrir o mesmo rascunho.
+3. Consulte a ficha e volte ao Studio. O editor conserva a seleção e os formulários. O salvamento automático segue sua programação habitual.
+4. Para consultar alterações posteriores, clique novamente. Cada pedido cria uma janela com o conteúdo do momento do clique e uma simulação nova. Use **Sair da prévia** ou feche a janela editorial para encerrar essa instância.
+
+O pedido usa a sessão atual, inclusive alterações ainda em memória. A publicação e o cadastro no catálogo são etapas independentes. O modo editorial mantém em memória a edição escolhida, o progresso, os desbloqueios, os spoilers e as marcações de listas e mapas. A instância normal da Casa da Platina mantém seu próprio perfil.
+
+### Rascunhos e limites
+
+O aplicativo principal fornece textos provisórios para campos em elaboração. O Studio omite na cópia as linhas vazias, as capturas e fotos sem imagem, as fontes sem título ou endereço válido, os vídeos pendentes e os vínculos Steam sem AppID válido ou chaves preenchidas. Dificuldade e tempo são enviados juntos quando completos. A visualização conserva IDs e vínculos entre edições, expansões, capítulos, passos, conquistas, listas, itens e marcadores.
+
+O mapa acompanha a ficha quando há camadas, regiões com dimensões e imagens ou terrenos e uma lista de marcadores por região. O Studio avisa quando a estrutura ainda está incompleta. Marcadores sem título ou descrição recebem textos provisórios. A Casa da Platina verifica os vínculos, os limites e a correspondência entre a imagem local e as dimensões da região.
+
+O protocolo admite até 256 imagens locais. O limite por PNG é de 8 MiB e 8.192 pixels por lado. O conjunto admite 24 MiB e 32 milhões de pixels. As mídias externas usam as origens HTTPS oficiais e dependem da conexão. As seções de catálogo e ficha admitem 1 MiB cada, o mapa admite 4 MiB e o pedido completo admite 40 MiB. Cada texto admite 32.768 unidades UTF-16, cada lista admite 10.000 entradas e cada seção admite 16 níveis.
+
+IDs duplicados, âncoras em conflito, referências inexistentes e dados incompatíveis podem impedir a abertura. O Studio mostra o diagnóstico devolvido pelo aplicativo, incluindo o caminho do campo. Se o executável foi movido, removido ou é incompatível, use **Trocar executável**. Uma versão antiga pode abrir a janela normal e deixar o pedido sem resposta. O Studio encerra a espera após 30 segundos.
+
+Consulte o [protocolo editorial da Casa da Platina](https://github.com/kawan-bastos/casa-da-platina/blob/main/docs/visualizacao-editorial-studio.md) e a [arquitetura do Studio](arquitetura.md).
+
+## Prévia interna · 0.8.0 e 0.9.0
 
 O projeto usa o formato 1 e o contrato `b6020645d944047829c8f04c8f45bf6b5e5da891`. Consulte a [matriz da RC1](matriz-de-aceitacao.md) para verificar a cobertura e os limites.
 
 ## Da edição à simulação
 
-Crie ou importe uma ficha genérica e escolha **Pré-visualizar guia**. O Studio abre um diálogo sobre o editor, com o conteúdo atual da sessão, inclusive alterações ainda em memória. **Voltar à edição** e Esc fecham o diálogo. O editor permanece montado para conservar o formulário, a seleção e a posição de rolagem. Uma ação de correção fecha a prévia e encaminha o autor ao campo responsável.
+Crie ou importe uma ficha genérica e escolha **Prévia interna**. O Studio abre um diálogo sobre o editor, com o conteúdo atual da sessão, inclusive alterações ainda em memória. **Voltar à edição** e Esc fecham o diálogo. O editor permanece montado para conservar o formulário, a seleção e a posição de rolagem. Uma ação de correção fecha a prévia e encaminha o autor ao campo responsável.
 
 O diálogo acompanha a sessão do projeto. A navegação e as marcações ficam em memória. O salvamento automático continua tratando as alterações editoriais pendentes. A prévia recebe os dados do projeto, o índice de mídias e os diagnósticos. A interface de simulação possui apenas ações de navegação, marcação, reinício e retorno ao editor. O histórico, a recuperação, as conferências, as versões e a exportação usam o fluxo editorial existente.
 

@@ -2,7 +2,7 @@
 
 Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa da Platina](https://github.com/kawan-bastos/casa-da-platina). O Studio é independente, gratuito, offline e licenciado sob a [GNU GPLv3](LICENSE).
 
-## Versão 0.10.0-beta.1 · Beta interna
+## Versão 0.11.0-beta.1 · Beta interna
 
 O mantenedor usa o Studio para produzir guias reais e orientar as próximas correções. A avaliação para distribuição pública começa quando a Casa da Platina atingir a versão 1.0.0. Consulte a [estratégia da beta, execução e backups](docs/estrategia-de-beta-interna.md) e o [histórico de alterações](docs/changelog.md).
 
@@ -10,9 +10,11 @@ A RC.2 passou em 110 testes automatizados e compilou em debug e release no Windo
 
 Em **Mapas**, crie um mapa opcional ou importe a fonte anunciada no catálogo. Adicione uma região, selecione uma imagem da biblioteca e crie uma camada. Use **Novo marcador** para posicionar pontos em pixels da imagem original. Confirme o título, a descrição, os vínculos e os spoilers. **Reposicionar**, **Duplicar** e **Conferir na prévia** ficam nas propriedades do ponto. Consulte o [editor de mapas e os cenários pendentes](docs/mapas.md).
 
-Em qualquer seção de um guia, use **Pré-visualizar guia** para consultar o rascunho atual. Escolha a edição, navegue pela ficha, abra etapas e confira os vínculos com conquistas, checklists e mapas. As marcações são temporárias e independentes por edição. **Voltar à edição** ou Esc devolve o foco ao editor. **Reiniciar simulação** limpa o progresso de todas as edições da sessão.
+Em qualquer seção do guia, use **Visualizar na Casa da Platina**. Na primeira abertura, selecione o executável da Casa da Platina com suporte ao protocolo editorial 1. O Studio envia a versão atual do rascunho, inclusive as alterações em memória e as imagens locais usadas. Para consultar novas edições, clique novamente. Cada abertura cria uma janela independente. Use **Trocar executável** para escolher outra instalação.
 
-Imagens locais podem aparecer antes da preparação para publicação. Para mídias remotas, escolha **Carregar pela internet**. O atlas em blocos permite consultar regiões e marcadores. Consulte as [diferenças da prévia e os cenários pendentes](docs/previa.md).
+**Prévia interna** mantém a simulação do Studio disponível. **Voltar à edição** ou Esc fecha o diálogo. Consulte a [configuração, os limites e as diferenças entre as visualizações](docs/previa.md).
+
+Em **Informações gerais**, abra **Sobre a platina e informações do jogo**. Cada clique em **Adicionar parágrafo** cria um campo numerado. Use a alça ou **Subir** e **Descer** para ordenar os textos. **Adicionar informação** cria um registro com título e texto. Consulte o [editor de informações gerais](docs/editores.md).
 
 Em **Validação**, filtre erros, avisos e informações. Abra o registro indicado e compare o rascunho com a referência importada. A revisão do guia fica em **Informações gerais**. A revisão independente do mapa também pode ser editada em **Mapas**.
 
@@ -73,7 +75,7 @@ Para abrir o executável local, use `& .\src-tauri\target\release\casa-da-platin
 ## Documentação
 
 - [Mapas raster e aceitação pendente da 0.9.0](docs/mapas.md)
-- [Prévia interativa e aceitação pendente da 0.8.0](docs/previa.md)
+- [Visualização na Casa da Platina e prévia interna](docs/previa.md)
 - [Validação, revisão, contribuição e aceitação pendente da 0.7.0](docs/publicacao.md)
 - [Mídias, fontes, créditos e aceitação pendente da 0.6.0](docs/midias.md)
 - [Checklists, colecionáveis e aceitação pendente da 0.5.0](docs/checklist.md)

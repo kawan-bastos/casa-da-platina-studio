@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.11.0-beta.1 · Beta interna
+
+- **Visualizar na Casa da Platina** envia o rascunho em memória pelo protocolo editorial 1. O Studio guarda o executável escolhido após a primeira abertura e mantém a [prévia interna](previa.md) disponível.
+- A visualização usa as imagens da biblioteca local, converte JPEG, WebP e AVIF em PNG e preserva as referências HTTPS permitidas. Cada clique abre uma nova instância com o conteúdo atual.
+- O [editor de informações gerais](editores.md) mostra os parágrafos vazios, oferece uma ação única de adição e permite ordenar e remover cada entrada.
+- A versão do Studio passa a 0.11.0-beta.1 nos manifestos, no Cargo.lock, na interface e no relatório de contribuição. O formato de projeto 1 e a revisão do contrato oficial continuam em uso.
+
 ## 0.10.0-beta.1 · 30/12/2026
 
 - Adoção da [beta interna](estrategia-de-beta-interna.md) para produção de guias pelo mantenedor. A preparação pública depende da versão 1.0.0 da Casa da Platina e de aprovação explícita.

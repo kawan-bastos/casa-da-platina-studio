@@ -1,4 +1,4 @@
-# Editores da versão 0.3.0
+# Editores de informações gerais, edições, expansões e conquistas
 
 Abra um projeto e escolha uma seção na lateral. O cabeçalho reúne as operações de arquivo e o histórico da sessão. O rodapé mostra o estado da gravação. Em janelas estreitas, as propriedades ficam abaixo da lista. Selecione **Validação** para consultar as pendências e o primeiro problema devolvido pelo contrato. Quando houver um editor correspondente, **Ir ao editor** abre a seção e seleciona o registro indicado.
 
@@ -8,7 +8,15 @@ Edite nome, revisão, resumo de catálogo e descrição da ficha. A revisão seg
 
 O catálogo reúne coleção, destaque no carrossel, nomes usados nas buscas e fonte da dificuldade. Informe um nome de plataforma por linha e use HTTPS para a fonte. A ficha mantém informações em pares de título e texto e parágrafos sobre a platina. Use **Arquivos do guia** para anexar catálogo e mapa. Uma fonte importada sem catálogo permite editar a ficha enquanto aguarda a entrada correspondente.
 
-A capa vertical e a arte panorâmica têm referências independentes. A entrada do catálogo tem prioridade sobre a ficha. A partir da 0.6.0, o [seletor de imagens](midias.md) também atende aos ícones de conquistas. A prévia remota exige uma ação do autor em cada imagem.
+### Sobre a platina e informações do jogo
+
+Durante a autoria do guia de Sekiro, o botão de parágrafo gravava uma string vazia em `sobrePlatina`. O editor usava `ids` para ler a lista. Esse seletor exige texto com conteúdo depois de remover os espaços das extremidades. O novo campo desaparecia e a edição seguinte reconstruía a lista a partir dos textos visíveis.
+
+Desde a 0.11.0-beta.1, **Adicionar parágrafo** acrescenta um campo numerado por clique. O componente `TextosOrdenados` lê o array bruto, incluindo strings vazias e espaços de projetos anteriores. Edite o texto, arraste pela alça ou use **Subir**, **Descer** e **Remover**. A remoção do último parágrafo retira o campo opcional da ficha. **Adicionar informação** cria um par de título e texto em `informacoes`.
+
+Cada operação passa por `alterarGeral` e pela sessão do projeto. Desfazer, refazer, salvamento automático, recuperação e histórico seguem o fluxo comum. A validação oficial continua indicando os textos pendentes. A [visualização editorial](previa.md) omite os parágrafos em branco somente na cópia enviada.
+
+A capa vertical e a arte panorâmica têm referências independentes. A entrada do catálogo tem prioridade sobre a ficha. A partir da 0.6.0, o [seletor de imagens](midias.md) também atende aos ícones de conquistas. Na prévia interna, cada imagem remota exige uma ação do autor.
 
 ## Plataformas e edições
 

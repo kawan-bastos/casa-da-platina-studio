@@ -46,7 +46,17 @@ Os objetos importados preservam campos desconhecidos, valores nulos, ausências,
 
 O fluxo de exportação cria uma pasta própria para cada tentativa e remove os arquivos parciais se detectar uma falha durante a escrita. Cada arquivo exportado é aberto em modo de criação exclusiva. O código nativo verifica nomes e extensão antes de montar os caminhos de saída.
 
-Cada origem JSON tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.10.0-beta.1 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
+Cada origem JSON tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.11.0-beta.1 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
+
+## Visualização editorial
+
+`interface/edicao.tsx` entrega a revisão atual do projeto a `editorial/visualizacao.ts`. A projeção cria o envelope do protocolo 1 com os objetos internos de catálogo, ficha e mapa e as mídias usadas. A seleção de campos do catálogo exclui os metadados de publicação. As mudanças na projeção usam cópias dos caminhos afetados. A sessão continua responsável pela edição e pela persistência.
+
+`biblioteca.ts` compartilha o percurso dos campos de mídia entre exportação e visualização. A visualização traduz referências `studio:` em `local:` com o mesmo ID e inclui uma entrada Base64 por imagem usada. O WebView2 decodifica a imagem e converte JPEG, WebP e AVIF em PNG com um canvas na resolução original. O Studio envia os bytes dos PNGs diretamente. O aplicativo principal verifica os PNGs e cria URLs locais para a janela editorial.
+
+O comando Tauri `visualizar_guia` recebe o JSON e a opção de trocar o executável. A seleção nativa e a preferência privada determinam o caminho. O backend resolve o arquivo local e inicia o processo diretamente com o argumento fixo `--visualizacao-editorial`. A escrita UTF-8 na entrada padrão termina com o fechamento do pipe. A leitura da primeira linha da saída padrão ocorre em paralelo. A resposta `pronta` com versão 1 confirma a abertura. Uma tarefa aguarda o encerramento do processo mesmo após a resposta.
+
+Os documentos e as imagens circulam em memória. O único registro persistente da integração é `visualizacao-editorial.json`, gravado atomicamente no perfil do Studio após a abertura. A janela editorial libera seus recursos ao fechar. Consulte o [fluxo de uso e limites](previa.md).
 
 ## Interface e contribuição
 
