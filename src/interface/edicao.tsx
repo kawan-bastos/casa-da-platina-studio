@@ -18,6 +18,9 @@ import { Midias } from './midias.tsx';
 import { Mapas } from './mapas.tsx';
 import { Fontes } from './fontes.tsx';
 import { PreviaDoGuia } from './previa/ficha.tsx';
+import { prepararVisualizacao } from '../editorial/visualizacao.ts';
+import { mensagemDeErro } from '../editorial/sessao.ts';
+import { emDesktop, visualizarGuia } from '../nativo/arquivos.ts';
 
 export { secoes };
 
@@ -52,6 +55,8 @@ export type EditorProps = {
 export function Editor(props: EditorProps) {
   const { projeto, secao, navegar, alterar, ocupado } = props;
   const [previa, mostrarPrevia] = useState(false);
+  const [abrindo, setAbrindo] = useState(false);
+  const [aviso, setAviso] = useState<{ erro: boolean; texto: string }>();
   const [alvoPrevia, focarPrevia] = useState<{ regiao: number; ponto: number }>();
   const diferido = useDeferredValue(projeto);
   const dadosParaValidar = previa || secao === 'validacao' || secao === 'publicacao' ? projeto : diferido;
@@ -169,6 +174,22 @@ export function Editor(props: EditorProps) {
     mostrarPrevia(true);
   }
 
+  async function visualizar(trocar: boolean) {
+    setAbrindo(true);
+    setAviso(undefined);
+    try {
+      const { pedido, mapaPendente } = await prepararVisualizacao(projeto);
+      const aberta = await visualizarGuia(pedido, trocar);
+      if (aberta && mapaPendente) {
+        setAviso({ erro: false, texto: 'A ficha abriu sem o mapa. Complete as camadas, regiões e imagens em Mapas.' });
+      }
+    } catch (erro) {
+      setAviso({ erro: true, texto: mensagemDeErro(erro) });
+    } finally {
+      setAbrindo(false);
+    }
+  }
+
   return <ContextoMidias.Provider value={{ ...props, indice: indiceMidias, ir, navegar: abrirSecao, simular }}><div className="editor">
     <PreviaDoGuia aberta={previa} alvoMapa={alvoPrevia} fechar={() => mostrarPrevia(false)} projeto={projeto} indice={indice}
       diagnostico={diagnostico} corrigir={(caminho, d) => {
@@ -179,13 +200,24 @@ export function Editor(props: EditorProps) {
     <div className="cabecalho-lista">
       <h2>{secoes[secao]}</h2>
       <div className="acoes-lista">
-        <button className="botao principal" disabled={ocupado} aria-haspopup="dialog"
-          onClick={() => { focarPrevia(undefined); mostrarPrevia(true); }}>Pré-visualizar guia</button>
+        {emDesktop && <>
+          <button className="botao principal" disabled={ocupado || abrindo} onClick={() => visualizar(false)}>
+            {abrindo ? 'Abrindo visualização…' : 'Visualizar na Casa da Platina'}
+          </button>
+          <button className="botao" disabled={ocupado || abrindo} onClick={() => visualizar(true)}
+            title="Selecionar outro executável e abrir a visualização">Trocar executável</button>
+        </>}
+        <button className={emDesktop ? 'botao' : 'botao principal'} disabled={ocupado} aria-haspopup="dialog"
+          onClick={() => { focarPrevia(undefined); mostrarPrevia(true); }}>Prévia interna</button>
         {secao !== 'validacao' && <button className="botao painel-validacao" onClick={() => navegar('validacao')}>
           Validação · {dadosParaValidar !== projeto ? 'Verificando…' : estados[diagnostico.estado]}
         </button>}
       </div>
     </div>
+    {aviso && <div className="aviso-revisao">
+      <span role={aviso.erro ? 'alert' : 'status'} className={aviso.erro ? 'texto-erro' : undefined}>{aviso.texto}</span>
+      <button className="botao" onClick={() => setAviso(undefined)}>Fechar aviso</button>
+    </div>}
     {problema && problema.projeto === projeto && problema.secao === secao && secao !== 'publicacao' && <div className="aviso-revisao" role="status">
       <strong>{problema.dados.nivel} · {problema.dados.mensagem}</strong>
       <small>{problema.dados.caminho} {problema.dados.codigo}</small>

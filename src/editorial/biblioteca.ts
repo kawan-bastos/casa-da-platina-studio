@@ -248,9 +248,13 @@ export function projetarMidias(projeto: ProjetoDeGuia, preservarPendentes = fals
     }
   }
   if (!locais.size) return projeto.rascunho;
+  return substituirReferencias(projeto.rascunho, ref => locais.get(ref) ?? ref);
+}
+
+export function substituirReferencias(dados: DadosDoGuia, resolver: (ref: string, caminho: string) => string): DadosDoGuia {
   function projetar(valor: Json, caminho: string): Json {
-    if (typeof valor === 'string' && locais.has(valor) && campos.some(([padrao]) => padrao.test(caminho))) {
-      return locais.get(valor)!;
+    if (typeof valor === 'string' && campos.some(([padrao]) => padrao.test(caminho))) {
+      return resolver(valor, caminho);
     }
     // Os campos oficiais de mídia ficam a até oito níveis da raiz.
     if (caminho.split('/').length > 9) return valor;
@@ -271,7 +275,7 @@ export function projetarMidias(projeto: ProjetoDeGuia, preservarPendentes = fals
     }
     return valor;
   }
-  const { guia, catalogo, mapa } = projeto.rascunho;
+  const { guia, catalogo, mapa } = dados;
   return { guia: projetar(guia, '') as typeof guia, catalogo: catalogo && projetar(catalogo, '/catalogo') as typeof catalogo,
     mapa: mapa && projetar(mapa, '') as typeof mapa };
 }

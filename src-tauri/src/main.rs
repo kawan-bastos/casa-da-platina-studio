@@ -4,6 +4,7 @@ mod armazenamento;
 mod arquivos;
 mod contribuicao;
 mod midias;
+mod visualizacao;
 
 use armazenamento::{Armazenamento, Gravacao, Inicio, ProjetoAberto, Registro};
 use arquivos::{ArquivoLido, ArquivosExportados, EXTENSAO};
@@ -325,6 +326,7 @@ fn main() {
             gerenciar,
             exportar_dados,
             exportar_contribuicao,
+            visualizacao::visualizar_guia,
             fechar_studio
         ])
         .on_window_event(|janela, evento| {

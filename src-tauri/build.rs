@@ -11,6 +11,7 @@ fn main() {
         "gerenciar",
         "exportar_dados",
         "exportar_contribuicao",
+        "visualizar_guia",
         "fechar_studio",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifesto))

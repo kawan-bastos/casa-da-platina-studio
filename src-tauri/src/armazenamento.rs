@@ -155,6 +155,10 @@ fn remover(caminho: &Path) -> Result<(), String> {
 }
 
 impl Armazenamento {
+    pub fn preferencia_editorial(&self) -> PathBuf {
+        self.raiz.join("visualizacao-editorial.json")
+    }
+
     pub fn abrir(raiz: &Path) -> Result<Self, String> {
         fs::create_dir_all(raiz).map_err(|erro| erro.to_string())?;
         let raiz = raiz.canonicalize().map_err(|erro| erro.to_string())?;

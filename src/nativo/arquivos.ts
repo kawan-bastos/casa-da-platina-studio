@@ -57,6 +57,10 @@ export function exportarContribuicao(dados: Contribuicao) {
   return invoke<string | null>('exportar_contribuicao', { dados });
 }
 
+export function visualizarGuia(pedido: string, trocar: boolean) {
+  return invoke<boolean>('visualizar_guia', { pedido, trocar });
+}
+
 export function ouvirFechamento(fechar: () => void) {
   return listen('studio-fechar-solicitado', fechar);
 }
