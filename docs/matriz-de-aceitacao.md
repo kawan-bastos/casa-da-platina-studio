@@ -101,3 +101,21 @@ Os roteiros abaixo mantêm os casos originais e suas combinações. A tabela reg
 ## Bloqueios de aprovação
 
 O publicador, os leitores e a interface da Casa da Platina foram exercitados em cópia isolada. Faltam a verificação dos seletores Windows, a cobertura das combinações pendentes e a conferência de mídias e conexões externas. A auditoria de dependências continua parcial. A [decisão da RC](estabilizacao-rc1.md) registra os critérios e o trabalho restante.
+
+## Verificação da 0.10.0-beta.1
+
+Em 30/12/2026, a verificação da [beta interna](estrategia-de-beta-interna.md) partiu de `9b86a10`. As linhas acima registram a RC.1. A [matriz da RC.2](matriz-rc2.md) conserva os resultados posteriores e o inventário em aberto. Os ensaios abaixo cobrem a transição de versão.
+
+| Verificação | Resultado |
+| --- | --- |
+| `pnpm verificar-tipos` e `pnpm compilar:web` | Aprovados. O build release executou a compilação web. |
+| `pnpm testar` | 79 testes aprovados. |
+| `pnpm testar:referencias` | 10 testes aprovados, incluindo a comparação do núcleo com os blobs oficiais. |
+| `cargo check --manifest-path src-tauri/Cargo.toml --locked --offline` | Aprovado. |
+| `cargo test --manifest-path src-tauri/Cargo.toml --locked --offline armazenamento:: -- --skip retencao` | 12 testes de armazenamento aprovados e 9 filtrados. |
+| `pnpm exec tauri build --no-bundle` | Release Windows x64 compilado, sem assinatura nem instalador. |
+| Versão | Os cinco pontos de versionamento, o relatório sintético, os metadados textuais do Windows e o rodapé exibiram `0.10.0-beta.1`. A versão numérica do arquivo é `0.10.0.0`. |
+| Abertura | Uma cópia do executável sozinha em outra pasta abriu no WebView2 159. O SHA-256 coincidiu com o release original. |
+| Projeto sintético | No release, a automação criou um guia, editou a descrição, salvou, fechou e reabriu pelos diálogos nativos. O formato 1, a descrição e os bytes foram conferidos. |
+
+O ensaio usou um perfil Windows isolado, uma pasta exclusiva para o WebView2 e um arquivo sintético em `.verificacao/beta-save`. As capturas `inicio.png` e `reaberto.png` ficam nessa pasta local. A primeira tentativa de preparar o roteiro de abertura falhou por erro de sintaxe. A execução seguinte passou. A campanha integral da RC.2 e as auditorias de dependências permanecem como evidências históricas.

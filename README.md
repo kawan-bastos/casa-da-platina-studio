@@ -2,9 +2,11 @@
 
 Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa da Platina](https://github.com/kawan-bastos/casa-da-platina). O Studio é independente, gratuito, offline e licenciado sob a [GNU GPLv3](LICENSE).
 
-## Versão 1.0.0-rc.2 · Estabilização
+## Versão 0.10.0-beta.1 · Beta interna
 
-O candidato passou em 110 testes automatizados e compilou em debug e release no Windows. A aprovação técnica continua pendente. Consulte o [relatório da RC.2](docs/estabilizacao-rc2.md), a [matriz de resolução](docs/matriz-rc2.md), a [auditoria de segurança](docs/seguranca.md) e as [medições de desempenho](docs/desempenho.md). O [relatório da RC.1](docs/estabilizacao-rc1.md) preserva a linha de base.
+O mantenedor usa o Studio para produzir guias reais e orientar as próximas correções. A avaliação para distribuição pública começa quando a Casa da Platina atingir a versão 1.0.0. Consulte a [estratégia da beta, execução e backups](docs/estrategia-de-beta-interna.md) e o [histórico de alterações](docs/changelog.md).
+
+A RC.2 passou em 110 testes automatizados e compilou em debug e release no Windows. A aprovação técnica integral continua pendente. Consulte o [relatório da RC.2](docs/estabilizacao-rc2.md), a [matriz de resolução](docs/matriz-rc2.md), a [auditoria de segurança](docs/seguranca.md) e as [medições de desempenho](docs/desempenho.md). O [relatório da RC.1](docs/estabilizacao-rc1.md) preserva a linha de base.
 
 Em **Mapas**, crie um mapa opcional ou importe a fonte anunciada no catálogo. Adicione uma região, selecione uma imagem da biblioteca e crie uma camada. Use **Novo marcador** para posicionar pontos em pixels da imagem original. Confirme o título, a descrição, os vínculos e os spoilers. **Reposicionar**, **Duplicar** e **Conferir na prévia** ficam nas propriedades do ponto. Consulte o [editor de mapas e os cenários pendentes](docs/mapas.md).
 
@@ -38,7 +40,9 @@ Desfaça e refaça alterações na sessão. O validador oficial indica pendênci
 
 ## Executar no Windows
 
-Use Node.js 24 ou posterior, pnpm 10, Rust estável com o alvo MSVC, Microsoft C++ Build Tools e Microsoft Edge WebView2 atualizado. [Pré-requisitos do Tauri](https://v2.tauri.app/start/prerequisites/)
+Para uso pessoal em Windows x64 com Microsoft Edge WebView2 Runtime atualizado, abra `src-tauri\target\release\casa-da-platina-studio.exe` com um duplo clique. O executável dispensa instalação do Studio. Os projetos ficam no destino escolhido e os dados locais em `%LOCALAPPDATA%\com.casadaplatina.studio`.
+
+Para compilar, use Node.js 24 ou posterior, pnpm 10, Rust estável com o alvo MSVC e Microsoft C++ Build Tools. [Pré-requisitos do Tauri](https://v2.tauri.app/start/prerequisites/)
 
 ```powershell
 pnpm install --frozen-lockfile
