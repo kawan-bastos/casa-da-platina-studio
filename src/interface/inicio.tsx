@@ -21,17 +21,8 @@ export function Inicio({ emDesktop, ocupado, criar, importar, abrir, dados, abri
   return (
     <div className="pagina-inicial">
       <section className="apresentacao" aria-labelledby="titulo-inicial">
-        <div className="apresentacao-texto">
-          <h1 id="titulo-inicial" tabIndex={-1}>Oficina de guias</h1>
-          <p>Prepare fichas oficiais para a Casa da Platina. Seus projetos e arquivos ficam no seu computador.</p>
-        </div>
-        <div className="ilustracao" aria-hidden="true">
-          <div className="folha folha-de-fundo" />
-          <div className="folha folha-de-frente">
-            <i className="folha-marca" /><i className="folha-linha longa" /><i className="folha-linha curta" />
-            <i className="folha-separador" /><i className="folha-item" /><i className="folha-item" /><i className="folha-item" />
-          </div>
-        </div>
+        <h1 id="titulo-inicial" tabIndex={-1}>Oficina de guias</h1>
+        <p>Prepare fichas oficiais para a Casa da Platina. Seus projetos e arquivos ficam no seu computador.</p>
       </section>
 
       {dados.recuperacoes.length > 0 && <section className="projetos-locais" aria-labelledby="titulo-recuperacao">
