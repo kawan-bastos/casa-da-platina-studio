@@ -68,6 +68,7 @@ function mesclar(linha: Linha, ajustes: AjustesRoteiro, etapa: boolean) {
   linha.proposta = proposta;
   linha.alterada = !anterior || !jsonEquivalente(anterior, proposta);
   if (anterior && !ajustes.atualizacoes) {
+    if (linha.alterada) linha.avisos.push('Há diferenças no arquivo. Inclua atualizações para revisá-las.');
     linha.proposta = anterior;
     linha.alterada = false;
     if (etapa) linha.selecionada = false;
@@ -99,6 +100,7 @@ function registros(entradas: ObjetoJson[], atuais: ObjetoJson[], publicados: Obj
       erros.push('Destino legado ausente ou incompatível. Escolha um registro sem ID.');
     }
     if (id && porId.has(id) && anterior !== porId.get(id)) erros.push('O ID já identifica outro registro.');
+    if (escolha === 'novo' && legado) erros.push('Um registro legado requer um destino sem ID.');
     if (!anterior && reservados.has(id)) erros.push('ID publicado ausente do rascunho. Recupere o original.');
     if (!anterior && !escolha && (legados || titulos.has(rotulo(entrada)))) {
       erros.push('Identidade ambígua. Confirme a inclusão ou escolha o registro existente.');
@@ -204,6 +206,10 @@ function prepararCapitulos(projeto: ProjetoDeGuia, lote: LoteRoteiro, ajustes: A
     const final = inserir(passos, etapas, ajustes.posicoes.get(chave) ?? passos.length, linha.erros);
     if (!final.length) linha.erros.push('Selecione pelo menos uma etapa para o capítulo.');
     if (etapas.some(e => e.selecionada && e.alterada)) linha.proposta = { ...proposta, passos: final };
+    if (anterior && anterior.expansao !== proposta.expansao && itens(ficha.conquistas).some(m =>
+      m.capitulo === anterior.id && m.expansao !== proposta.expansao)) {
+      linha.erros.push('A expansão proposta conflita com conquistas já vinculadas. Preserve a expansão atual.');
+    }
     return { ...linha, etapas };
   });
   const resultado = inserir(atuais, capitulos, ajustes.posicoes.get('capitulos') ?? atuais.length, erros);

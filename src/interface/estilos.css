@@ -342,9 +342,13 @@ label.check { display: flex; align-items: center; font-weight: 450; gap: 8px; }
   width: 16px; height: 16px; flex-shrink: 0; margin: 13px 0 0; accent-color: var(--ciano);
 }
 .registro-selecionavel .registro { min-width: 0; }
-dialog:has(.lote-conquistas) { width: min(880px, calc(100% - 38px)); max-height: 90vh; }
-.lote-conquistas { display: grid; gap: 12px; overflow-wrap: anywhere; }
-.lote-conquistas summary { cursor: pointer; color: var(--ciano); padding: 7px 0; }
+dialog:has(.lote-conquistas, .lote-roteiro) { width: min(880px, calc(100% - 38px)); max-height: 90vh; }
+.lote-conquistas, .lote-roteiro { display: grid; gap: 12px; overflow-wrap: anywhere; }
+.lote-conquistas summary, .lote-roteiro summary { cursor: pointer; color: var(--ciano); padding: 7px 0; }
+.lote-roteiro > * { min-width: 0; }
+.lote-roteiro .proposta-lote .proposta-lote { padding-left: 14px; }
+.lote-roteiro .comparacao-lote small { display: block; margin-top: 6px; }
+.lote-roteiro .linha-acao { flex-wrap: wrap; }
 .lote-conquistas > .botao:last-child { justify-self: end; }
 .campos-lote { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 10px 0; }
 .edicoes-lote { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px 16px; }
