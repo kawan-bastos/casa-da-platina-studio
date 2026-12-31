@@ -10,6 +10,7 @@ fn main() {
         "gravar_recuperacao",
         "gerenciar",
         "exportar_dados",
+        "exportar_conquistas",
         "exportar_contribuicao",
         "visualizar_guia",
         "fechar_studio",

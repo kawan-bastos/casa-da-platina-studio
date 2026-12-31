@@ -6,7 +6,7 @@
     "allow-ler-arquivo", "allow-selecionar-imagem", "allow-selecionar-projeto", "allow-salvar-projeto",
     "allow-copiar-imagem",
     "allow-gravar-recuperacao", "allow-gerenciar", "allow-exportar-dados",
-    "allow-exportar-contribuicao",
+    "allow-exportar-contribuicao", "allow-exportar-conquistas",
     "allow-visualizar-guia",
     "allow-fechar-studio", "core:event:allow-listen", "core:event:allow-unlisten"
   ]
