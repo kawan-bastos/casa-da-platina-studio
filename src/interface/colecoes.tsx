@@ -1,6 +1,6 @@
 import { caminhoDoPonto, mapaDe, pontosDe, tituloMapa } from '../editorial/mapas.ts';
 import { usarMidias } from './imagem.tsx';
-import { useMemo, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useMemo, useState, type FormEvent } from 'react';
 import { dependencias, duplicarConquista, fichaDe, graus, guardarRegistro, ids, itens, listarConquistas, moverConquista, nome, origem, plataformas, registros, removerRegistro, sugerirId, sincronizarPlataformas, texto, type Colecao, type Filtros } from '../editorial/editores.ts';
 import { mensagemDeErro } from '../editorial/sessao.ts';
 import type { ObjetoJson } from '../editorial/json.ts';
@@ -8,6 +8,7 @@ import type { ProjetoDeGuia } from '../editorial/projeto.ts';
 import { Dialogo } from './dialogo.tsx';
 import { Conquista, Edicao, Opcoes } from './propriedades.tsx';
 
+const LoteConquistas = lazy(() => import('./lote-conquistas.tsx'));
 const nomes = { edicoes: 'edição', expansoes: 'expansão', conquistas: 'conquista' };
 const rotulos = { edicoes: 'Rótulo', expansoes: 'Título', conquistas: 'Título' };
 const padrao = { steam: 'Steam · PC', xbox: 'Xbox', playstation: 'PlayStation · PS4' };
@@ -92,12 +93,14 @@ export function Colecoes({ projeto, tipo, alterar, alvo, posicao, selecionar, ab
 }) {
   const { ir } = usarMidias();
   const [filtros, setFiltros] = useState<Filtros>({});
-  const [dialogo, setDialogo] = useState<'novo' | 'id' | 'remover' | 'plataforma'>();
+  const [dialogo, setDialogo] = useState<'novo' | 'id' | 'remover' | 'plataforma' | 'importar' | 'exportar' | 'editar'>();
+  const [selecao, marcar] = useState(new Set<string>());
   const [plataforma, setPlataforma] = useState('');
   const [erro, setErro] = useState('');
   const dados = projeto.rascunho;
   const ficha = fichaDe(dados);
   const lista = registros(dados, tipo);
+  const expansoes = itens(ficha.expansoes);
   const bruto = ficha[tipo];
   const selecionado = posicao !== undefined && Array.isArray(bruto) ? bruto[posicao] : undefined;
   const item = lista.find(r => r === selecionado && r.id === alvo) ?? lista.find(r => r.id === alvo) ?? lista[0];
@@ -109,9 +112,16 @@ export function Colecoes({ projeto, tipo, alterar, alvo, posicao, selecionar, ab
   const locais = useMemo(() => new Set(projeto.biblioteca?.filter(m => 'dados' in m).map(m => m.referencia)), [projeto.biblioteca]);
   const linhas = useMemo(() => conquistas ? listarConquistas(ficha, filtros, locais) : [], [ficha, filtros, conquistas, locais]);
   const visiveis = conquistas ? linhas.map(l => l.meta) : lista;
+  const selecionadas = lista.filter(r => selecao.has(texto(r.id)));
   const podeMover = !Object.values(filtros).some(Boolean);
   const campo = edicoes ? 'rotulo' : 'titulo';
   const fechar = () => setDialogo(undefined);
+
+  function concluirLote(novo: ProjetoDeGuia) {
+    alterar(novo);
+    marcar(new Set());
+    fechar();
+  }
 
   function escolher(id: string) {
     setErro('');
@@ -143,20 +153,40 @@ export function Colecoes({ projeto, tipo, alterar, alvo, posicao, selecionar, ab
         <small>{visiveis.length} de {lista.length} {lista.length === 1 ? nomes[tipo] : tipo === 'edicoes' ? 'edições' : tipo === 'expansoes' ? 'expansões' : 'conquistas'}</small>
         <button className="botao principal" onClick={() => setDialogo('novo')}>Nova {nomes[tipo]}</button>
       </div>
+      {conquistas && <div className="acoes-lista">
+        <button className="botao" onClick={() => setDialogo('importar')}>Importar conquistas</button>
+        <button className="botao" disabled={!lista.length} onClick={() => setDialogo('exportar')}>Exportar conquistas</button>
+      </div>}
       {edicoes && <div className="bloco-campos">
         <p className="dica">Cada edição pertence a uma família. PS4 e PS5, por exemplo, compartilham PlayStation.</p>
         {dados.catalogo && <div className="linha-acao"><small>Catálogo · {ids(dados.catalogo.plataformas).join(', ') || 'Sem plataformas'}</small>
           <button className="botao" onClick={() => alterar(sincronizarPlataformas(projeto))}>Sincronizar</button></div>}
       </div>}
       {conquistas && lista.length > 0 && <FiltrosDaLista ficha={ficha} filtros={filtros} mudar={setFiltros} />}
+      {conquistas && lista.length > 0 && <div className="acoes-lista">
+        <button className="botao" disabled={!visiveis.length} onClick={() => marcar(new Set([...selecao, ...visiveis.map(r => texto(r.id))]))}>Selecionar visíveis</button>
+        {selecionadas.length > 0 && <>
+          <button className="botao" onClick={() => marcar(new Set())}>Limpar seleção</button>
+          <button className="botao" onClick={() => setDialogo('editar')}>Editar {selecionadas.length} selecionadas</button>
+        </>}
+      </div>}
       {!visiveis.length && <p className="dica">{lista.length ? 'Nenhum resultado. Ajuste a pesquisa ou os filtros.' :
         conquistas ? 'Cadastre a primeira conquista e defina em quais edições ela aparece.' :
         edicoes ? 'Adicione uma edição para cada versão do jogo que o guia cobre.' : 'Adicione uma expansão para separar suas conquistas das do jogo base.'}</p>}
       <div className="registros">
         {visiveis.map((r, i) => {
           const linha = linhas[i];
-          const expansao = registros(dados, 'expansoes').find(e => e.id === r.expansao);
-          return <button key={texto(r.id) + '-' + i} className="registro" aria-current={r === item} onClick={() => escolher(texto(r.id))}>
+          const expansao = expansoes.find(e => e.id === r.expansao);
+          const id = texto(r.id);
+          return <div key={id + '-' + i} className={conquistas ? 'registro-selecionavel' : undefined}>
+            {conquistas && <input type="checkbox" aria-label={'Selecionar ' + nome(r) + ' · ' + id} checked={selecao.has(id)}
+              onChange={e => {
+                const nova = new Set(selecao);
+                if (e.currentTarget.checked) nova.add(id);
+                else nova.delete(id);
+                marcar(nova);
+              }} />}
+            <button className="registro" aria-current={r === item} onClick={() => escolher(id)}>
             <span className="linha-registro">
               <strong>{nome(r)}</strong><small>{texto(r.id)}</small>
             </span>
@@ -166,7 +196,8 @@ export function Colecoes({ projeto, tipo, alterar, alvo, posicao, selecionar, ab
                 linha.aplicaveis.some(e => e.platina === r.id) ? 'Meta de platina' : '', !r.icone ? 'Sem ícone' : '', linha.problema, linha.steam ? 'Steam pendente' : ''].filter(Boolean).join(' · ')}</small>
               {!linha.problema && !linha.steam && <small className="preenchida">Campos preenchidos</small>}
             </> : <small>{edicoes ? plataformas[texto(r.plataforma) as keyof typeof plataformas] : dependencias(dados, tipo, texto(r.id)).length + ' vínculos'}</small>}
-          </button>;
+            </button>
+          </div>;
         })}
       </div>
     </section>
@@ -211,6 +242,9 @@ export function Colecoes({ projeto, tipo, alterar, alvo, posicao, selecionar, ab
       </div>
       {conquistas && <p className="dica">Subir e descer alteram a ordem exportada. Use a ordem do guia sem filtros para reorganizar.</p>}
     </section>}
+    {(dialogo === 'importar' || dialogo === 'exportar' || dialogo === 'editar') && <Suspense fallback={<Dialogo titulo="Carregando conquistas" fechar={fechar}><button className="botao" onClick={fechar}>Cancelar</button></Dialogo>}>
+      <LoteConquistas modo={dialogo} projeto={projeto} fechar={fechar} alterar={concluirLote} selecionadas={selecionadas} visiveis={visiveis} />
+    </Suspense>}
     {(dialogo === 'novo' || dialogo === 'id') && <Cadastro tipo={tipo} lista={lista} anterior={dialogo === 'id' ? item : undefined}
       fechar={fechar} concluir={campos => incluir(guardarRegistro(projeto, tipo, dialogo === 'id' ? item : undefined, campos), texto(campos.id))} />}
     {dialogo === 'plataforma' && <Dialogo titulo="Trocar plataforma?" fechar={fechar}>

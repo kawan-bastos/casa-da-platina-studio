@@ -81,7 +81,7 @@ function proposta(indice: number, anterior: ObjetoJson | undefined, campos: Camp
   const meta = alterarCampos(anterior ?? {}, campos);
   return {
     indice, anterior, campos, meta, steam, appIds: {}, erros, avisos: [],
-    alterada: !anterior || !jsonEquivalente(meta, anterior) || Object.keys(steam).length > 0,
+    alterada: !anterior || !jsonEquivalente(meta, anterior),
   };
 }
 
@@ -97,9 +97,11 @@ export function revisarLote(projeto: ProjetoDeGuia, lote: Lote, ajustes: Ajustes
   const ficha = fichaDe(projeto.rascunho);
   const metas = itens(ficha.conquistas);
   const existentes = porId(metas);
+  const titulos = new Set(metas.map(m => texto(m.titulo).trim().toLowerCase()));
   const edicoes = porId(itens(ficha.edicoes));
   const publicadas = porId(projeto.original ? registros(projeto.original, 'edicoes') : []);
-  const usadas = new Set<Json>([...existentes.keys(), ...lote.linhas.map(l => l.dados.id)]);
+  const idsPublicados = new Set(projeto.original ? registros(projeto.original, 'conquistas').map(m => m.id) : []);
+  const usadas = new Set<Json>([...existentes.keys(), ...idsPublicados, ...lote.linhas.map(l => l.dados.id)]);
   const idsVistos = new Map<string, Proposta>();
   const idsRecebidos = new Map<string, Proposta>();
   const chavesVistas = new Map<string, Proposta>();
@@ -117,7 +119,7 @@ export function revisarLote(projeto: ProjetoDeGuia, lote: Lote, ajustes: Ajustes
     const destino = ajustes.mapa.get(id) ?? id;
     const e = edicoes.get(destino);
     const appId = objetoOuVazio(e?.steam).appId;
-    if (!e || e.plataforma !== origem.plataforma && !ajustes.mapa.has(id)) {
+    if (!e || !ehIdentificador(e.id) || e.plataforma !== origem.plataforma && !ajustes.mapa.has(id)) {
       erros.push('Associe a edição ' + id + ' à plataforma adequada.');
     } else if (destinos.has(destino)) erros.push('Escolha destinos distintos para as edições · ' + destino);
     else if (origem.appId !== undefined && (e.plataforma !== 'steam' || appId !== undefined && appId !== origem.appId)) {
@@ -154,6 +156,7 @@ export function revisarLote(projeto: ProjetoDeGuia, lote: Lote, ajustes: Ajustes
     const anterior = existentes.get([...correspondencias][0]);
     const alvo = texto(anterior?.id) || texto(id) || gerarId(texto(dados.titulo), usadas);
     usadas.add(alvo);
+    if (!anterior && idsPublicados.has(alvo)) problemas.push('ID publicado ausente do rascunho. Recupere o registro original antes de atualizar.');
     if (anterior && id && id !== alvo && !ajustes.aceitarId.has(indice)) {
       problemas.push('A chave Steam pertence a ' + alvo + '. Confirme o ID do projeto ou corrija o arquivo.');
     }
@@ -164,6 +167,12 @@ export function revisarLote(projeto: ProjetoDeGuia, lote: Lote, ajustes: Ajustes
     repetir(idsVistos, alvo, linha, 'ID repetido no lote · ' + alvo);
     if (ehIdentificador(id)) repetir(idsRecebidos, id, linha, 'ID repetido no arquivo · ' + id);
     if (!id && !anterior) linha.avisos.push('ID sugerido pelo título · ' + alvo);
+    if (!anterior && titulos.has(texto(dados.titulo).trim().toLowerCase())) {
+      linha.avisos.push('Título já usado no projeto. Confira a identidade pelo ID e pelas chaves Steam.');
+    }
+    if (!anterior && dados.edicoes === undefined && !Object.hasOwn(ajustesLocais ?? {}, 'edicoes')) {
+      linha.avisos.push('Sem recorte de edições. A conquista valerá para todas, inclusive futuras.');
+    }
     for (const [destino, appId] of appIds) {
       const e = edicoes.get(destino)!;
       if (aplica(linha.meta, e)) linha.appIds[destino] = appId;
@@ -182,7 +191,7 @@ export function revisarLote(projeto: ProjetoDeGuia, lote: Lote, ajustes: Ajustes
       }
       if (chaves(e)[alvo] === chave) delete chavesNovas[destino];
     }
-    linha.alterada = !anterior || !jsonEquivalente(linha.meta, anterior) || Object.keys(chavesNovas).length > 0 || Object.keys(linha.appIds).length > 0;
+    linha.alterada ||= Object.keys(chavesNovas).length > 0 || Object.keys(linha.appIds).length > 0;
     conferirProposta(projeto, linha);
     return linha;
   });

@@ -27,22 +27,57 @@ async fn executar<T: Send + 'static>(
 }
 
 #[tauri::command]
-async fn ler_arquivo(janela: WebviewWindow) -> Result<Option<ArquivoLido>, String> {
+async fn ler_arquivo(janela: WebviewWindow, conquistas: Option<bool>) -> Result<Option<ArquivoLido>, String> {
     executar(move || {
-        let Some(selecionado) = janela
+        let dialogo = janela
             .dialog()
             .file()
             .set_parent(&janela)
-            .set_title("Selecionar arquivo JSON")
-            .add_filter("JSON", &["json"])
-            .blocking_pick_file()
-        else {
+            .add_filter("JSON", &["json"]);
+        let dialogo = if conquistas == Some(true) {
+            dialogo.set_title("Importar conquistas").add_filter("CSV", &["csv"])
+        } else {
+            dialogo.set_title("Selecionar arquivo JSON")
+        };
+        let Some(selecionado) = dialogo.blocking_pick_file() else {
             return Ok(None);
         };
         let caminho = selecionado
             .into_path()
             .map_err(|_| "Selecione um arquivo local.")?;
         arquivos::ler(&caminho, false).map(Some)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn exportar_conquistas(
+    janela: WebviewWindow,
+    texto: String,
+    csv: bool,
+) -> Result<Option<String>, String> {
+    executar(move || {
+        if texto.len() > 16 * 1024 * 1024 {
+            return Err("O arquivo ultrapassa 16 MiB. Exporte uma seleção menor.".into());
+        }
+        let extensao = if csv { "csv" } else { "json" };
+        let Some(selecionado) = janela
+            .dialog()
+            .file()
+            .set_parent(&janela)
+            .set_title("Exportar conquistas")
+            .set_file_name(format!("conquistas.{extensao}"))
+            .add_filter(if csv { "CSV" } else { "JSON" }, &[extensao])
+            .blocking_save_file()
+        else {
+            return Ok(None);
+        };
+        let caminho = selecionado.into_path().map_err(|_| "Selecione um caminho local.")?;
+        if !caminho.extension().is_some_and(|e| e.eq_ignore_ascii_case(extensao)) {
+            return Err(format!("Use a extensão .{extensao}."));
+        }
+        arquivos::gravar_atomico(&caminho, &[texto.as_bytes()], || Ok(false))?;
+        Ok(Some(caminho.to_string_lossy().into_owned()))
     })
     .await
 }
@@ -318,6 +353,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             ler_arquivo,
+            exportar_conquistas,
             midias::selecionar_imagem,
             midias::copiar_imagem,
             selecionar_projeto,

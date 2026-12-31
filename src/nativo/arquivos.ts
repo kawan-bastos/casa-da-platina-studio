@@ -20,8 +20,12 @@ export function copiarImagem(nome: string, dados: string) {
   return invoke<boolean>('copiar_imagem', { nome, dados });
 }
 
-export function selecionarArquivo() {
-  return invoke<ArquivoLido | null>('ler_arquivo');
+export function selecionarArquivo(conquistas = false) {
+  return invoke<ArquivoLido | null>('ler_arquivo', { conquistas });
+}
+
+export function exportarConquistas(texto: string, csv: boolean) {
+  return invoke<string | null>('exportar_conquistas', { texto, csv });
 }
 
 export function selecionarProjeto(sessao: string) {
