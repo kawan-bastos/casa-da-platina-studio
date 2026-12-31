@@ -4,6 +4,10 @@ import { fichaDe, ids, itens, nome, objetoOuVazio, texto } from './editores.ts';
 import { camposCapitulo, camposEtapa, camposFonte, camposFoto, camposVideo, escreverIntercambio, problemasDoRegistro } from './intercambio-roteiro.ts';
 import { objeto, type ObjetoJson } from './json.ts';
 import { mapaDe } from './mapas.ts';
+import { avancada, idMapa } from './mapas.ts';
+import { baseRaster } from './lote-marcadores.ts';
+import { dentro } from './cartografia.ts';
+import { referenciaImagem, type BaseRaster } from './intercambio-marcadores.ts';
 import { identificarGuia, type ProjetoDeGuia } from './projeto.ts';
 import { enderecoDeFonte } from './referencias.ts';
 import { capitulosDe, chave, passosDe } from './roteiro.ts';
@@ -102,7 +106,20 @@ export function exportarRoteiro(projeto: ProjetoDeGuia, selecao?: Set<number>) {
   return { conteudo, avisos };
 }
 
-export function contextoEditorial(projeto: ProjetoDeGuia) {
+function referenciaPublica(base?: BaseRaster) {
+  if (base && referenciaImagem(base.imagem) && !/[?#]/.test(base.imagem)) return base;
+}
+
+function contextoPonto(p: ObjetoJson) {
+  return {
+    ...inventario(p, ['identificador', 'titulo', 'camada', 'capitulo', 'passo', 'expansao', 'destinosNoMapa', 'conquistas', 'itens']),
+    ...(objeto(p.guia) && { guia: inventario(p.guia, ['capitulo', 'passo', 'listas', 'itens']) }),
+    passosRelacionados: itens(p.passosRelacionados).map(v => inventario(v, ['capitulo', 'passo'])),
+    ...inventario(objetoOuVazio(p.spoiler), ['revelar_na_etapa']),
+  };
+}
+
+export function contextoEditorial(projeto: ProjetoDeGuia, bases?: Map<string, BaseRaster>) {
   const ficha = fichaDe(projeto.rascunho);
   const edicoes = itens(ficha.edicoes).map(e => inventario(e, ['id', 'rotulo', 'plataforma', 'platina']));
   const expansoes = itens(ficha.expansoes).map(e => inventario(e, ['id', 'titulo']));
@@ -116,15 +133,37 @@ export function contextoEditorial(projeto: ProjetoDeGuia) {
     ...inventario(l, ['id', 'titulo', 'edicoes', 'colecionaveis']),
     itens: itens(l.itens).map(i => inventario(i, ['id', 'texto'])),
   }));
-  const regioes = itens(mapaDe(projeto).regioes).map(r => ({
-    ...inventario(r, ['identificador', 'titulo']),
-    marcadores: itens(r.marcadores).map(p => ({
-      ...inventario(p, ['identificador', 'titulo', 'capitulo', 'passo', 'expansao', 'destinosNoMapa', 'conquistas', 'itens']),
-      ...(objeto(p.guia) && { guia: inventario(p.guia, ['capitulo', 'passo', 'listas', 'itens']) }),
-      passosRelacionados: itens(p.passosRelacionados).map(v => inventario(v, ['capitulo', 'passo'])),
-      ...inventario(objetoOuVazio(p.spoiler), ['revelar_na_etapa']),
-    })),
-  }));
-  return escreverIntercambio({ formato: 'contexto-editorial', versao: 1, jogo: jogo(projeto),
-    edicoes, expansoes, conquistas, capitulos, listas, regioes });
+  const mapa = mapaDe(projeto);
+  const camadas = itens(mapa.camadas).map(c => inventario(c, ['identificador', 'titulo']));
+  const regioes = itens(mapa.regioes).map(r => {
+    const base = referenciaPublica(bases?.get(idMapa(r)) ?? baseRaster(r));
+    return {
+      ...inventario(r, ['identificador', 'titulo']),
+      tipo: avancada(r) ? 'blocos' : 'raster',
+      ...(base && { base }),
+      marcadores: itens(r.marcadores).map(p => ({
+        ...contextoPonto(p), estado: avancada(r) ? 'blocos' : 'confirmado',
+        ...(base && dentro(base, p.x, p.y) && { posicao: { x: p.x, y: p.y } }),
+      })),
+    };
+  });
+  const pendentes = (projeto.cartografia?.pendentes ?? []).map(r => {
+    const base = referenciaPublica(r.base);
+    return {
+      ...contextoPonto(r.ponto), regiao: r.regiao, estado: r.estado, fora: !!r.fora,
+      ...(base && { base }),
+      ...(base && r.posicao && dentro(base, r.posicao.x, r.posicao.y) && { posicao: r.posicao }),
+    };
+  });
+  const dados = { formato: 'contexto-editorial', versao: 2, jogo: jogo(projeto),
+    edicoes, expansoes, conquistas, capitulos, listas, camadas, regioes, pendentes,
+    ...(ehIdentificador(mapa.identificador) && { mapa: mapa.identificador }) };
+  const privado = /(?:[a-z]:[\\/]|\\\\|\/(?:home|Users|var|tmp|mnt)\/|file:|data:|https?:\/\/|[\w.+-]+@[\w.-]+\.[a-z]+|(?:senha|token|password|api[_-]?key)\s*[:=]|[A-Za-z0-9+/]{128,})/i;
+  function limpar(valor: unknown): unknown {
+    if (typeof valor === 'string' && privado.test(valor) && !referenciaImagem(valor)) return '[omitido]';
+    if (Array.isArray(valor)) return valor.map(limpar);
+    if (objeto(valor)) return Object.fromEntries(Object.entries(valor).map(([chave, v]) => [chave, limpar(v)]));
+    return valor;
+  }
+  return escreverIntercambio(limpar(dados) as ObjetoJson);
 }

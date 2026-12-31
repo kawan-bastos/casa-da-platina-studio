@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { nome } from '../editorial/editores.ts';
 import { contextoEditorial, exportarRoteiro } from '../editorial/exportar-roteiro.ts';
+import { identificarBases } from '../editorial/lote-marcadores.ts';
 import type { ProjetoDeGuia } from '../editorial/projeto.ts';
 import { capitulosDe, chave, passosDe } from '../editorial/roteiro.ts';
 import { ExportarJson } from './exportar-json.tsx';
@@ -30,7 +31,7 @@ export default function ExportarRoteiro({ projeto, selecao, contexto, fechar }: 
         <small>Inclui as fontes do grupo Roteiro. Fotos locais preparadas usam o endereço de publicação. Fotos locais pendentes ficam de fora.</small>
       </>}
       <ExportarJson tipo={contexto ? 'contexto' : 'roteiro'} fechar={fechar}
-        gerar={() => contexto ? { conteudo: contextoEditorial(projeto), avisos: [] } :
+        gerar={async () => contexto ? { conteudo: contextoEditorial(projeto, await identificarBases(projeto)), avisos: [] } :
           exportarRoteiro(projeto, escopo === 'todo' ? undefined : selecao)} />
     </div>
   </Dialogo>;

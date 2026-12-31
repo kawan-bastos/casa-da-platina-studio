@@ -4,7 +4,7 @@ import { emDesktop, salvarIntercambio } from '../nativo/arquivos.ts';
 
 export function ExportarJson({ tipo, gerar, fechar }: {
   tipo: Parameters<typeof salvarIntercambio>[1];
-  gerar: () => { conteudo: string; avisos: string[] };
+  gerar: () => { conteudo: string; avisos: string[] } | Promise<{ conteudo: string; avisos: string[] }>;
   fechar: () => void;
 }) {
   const [ocupado, ocupar] = useState(false);
@@ -17,7 +17,7 @@ export function ExportarJson({ tipo, gerar, fechar }: {
     avisar('');
     listar([]);
     try {
-      const resultado = gerar();
+      const resultado = await gerar();
       listar(resultado.avisos);
       if (copiar) {
         await navigator.clipboard.writeText(resultado.conteudo);

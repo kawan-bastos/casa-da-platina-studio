@@ -3,6 +3,7 @@ import { atualizarFila, avaliarMarcador, confirmarMarcador, identificarBases, in
 import type { BaseRaster, RegistroMarcador } from '../editorial/intercambio-marcadores.ts';
 import { FilaMarcadores, PainelPendente } from './fila-marcadores.tsx';
 import { ImportarMarcadores } from './importar-marcadores.tsx';
+import { ExportarMarcadores } from './exportar-marcadores.tsx';
 import { alterarCampos, alterarRevisaoDoMapa, itens, objetoOuVazio, texto, type Campos } from '../editorial/editores.ts';
 import { incluirUrl } from '../editorial/biblioteca.ts';
 import { avancada, alterarMapa, criarMapa, definirImagem, dependencias, editarEstrutura, guardarPonto, idMapa,
@@ -175,7 +176,7 @@ export function Mapas({ caminho }: { caminho?: string }) {
   const { mapa, camadas, regioes, pontos } = indice;
   const ctx = useMemo(() => indexarMarcadores(projeto, indice), [projeto, indice]);
   const [bases, identificar] = useState<{ mapa: ObjetoJson; midias: ProjetoDeGuia['biblioteca']; dados: Map<string, BaseRaster> }>();
-  const [dialogo, abrirDialogo] = useState<'importar'>();
+  const [dialogo, abrirDialogo] = useState<'importar' | 'exportar'>();
   useEffect(() => {
     let ativo = true;
     identificarBases(projeto).then(dados => {
@@ -367,6 +368,7 @@ export function Mapas({ caminho }: { caminho?: string }) {
     if (!criacao && !dialogo && e.key === 'Escape') { e.stopPropagation(); cancelar(); }
   }}>
     {dialogo === 'importar' && identificadas && <ImportarMarcadores ctx={ctx} bases={identificadas} fechar={() => abrirDialogo(undefined)} />}
+    {dialogo === 'exportar' && identificadas && <ExportarMarcadores ctx={ctx} bases={identificadas} fechar={() => abrirDialogo(undefined)} />}
     {criacao && <Dialogo titulo={criacao === 'regioes' ? 'Nova região' : 'Nova camada'} fechar={() => criar(undefined)}>
       <form className="formulario-dialogo" onSubmit={e => {
         e.preventDefault();
@@ -383,6 +385,7 @@ export function Mapas({ caminho }: { caminho?: string }) {
       <button aria-pressed={lista} onClick={() => exibirLista(!lista)}>Explorar</button>
       <button disabled={bloqueado} onClick={() => selecionar('mapa')}>Mapa · {tituloMapa(mapa)}</button>
       <button disabled={bloqueado || !identificadas} onClick={() => abrirDialogo('importar')}>Importar marcadores</button>
+      <button disabled={bloqueado || !identificadas} onClick={() => abrirDialogo('exportar')}>Exportar marcadores</button>
       <button disabled={bloqueado || !identificadas} aria-pressed={fila && lista} onClick={() => {
         exibirFila(!fila || !lista);
         exibirLista(true);

@@ -28,7 +28,7 @@ export function exportarConquistas(texto: string, csv: boolean) {
   return invoke<string | null>('exportar_conquistas', { texto, csv });
 }
 
-export function salvarIntercambio(texto: string, tipo: 'roteiro' | 'contexto' | 'checklist') {
+export function salvarIntercambio(texto: string, tipo: 'roteiro' | 'contexto' | 'checklist' | 'marcadores') {
   return invoke<string | null>('exportar_conquistas', { texto, csv: false, tipo });
 }
 
