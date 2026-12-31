@@ -38,6 +38,23 @@ export function lerJson(texto: string): Json {
   }
 }
 
+// JSON.parse conserva apenas a última propriedade. Confira as chaves do texto já validado.
+export function lerSemRepeticoes(conteudo: string) {
+  const valor = lerJson(conteudo);
+  const pilha: Set<string>[] = [];
+  for (const token of conteudo.matchAll(/"(?:[^"\\]|\\.)*"|[{}]/g)) {
+    if (token[0] === '{') pilha.push(new Set());
+    else if (token[0] === '}') pilha.pop();
+    else if (/^\s*:/.test(conteudo.slice(token.index + token[0].length))) {
+      const chave = JSON.parse(token[0]) as string;
+      const vistas = pilha.at(-1)!;
+      if (vistas.has(chave)) throw new Error('Propriedade JSON repetida · ' + chave);
+      vistas.add(chave);
+    }
+  }
+  return valor;
+}
+
 export function objeto(valor: unknown): valor is ObjetoJson {
   return valor !== null && typeof valor === 'object' && !Array.isArray(valor) && !motor.isRawJSON?.(valor);
 }

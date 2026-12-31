@@ -1,7 +1,7 @@
 import { ehMidiaDeGuiaOficial } from '../midias-dos-guias-oficiais.ts';
 import { ehChaveDaConquistaSteam, ehIdentificador, ehTexto } from '../validacao-do-guia-online.ts';
 import { aplica, chaves, fichaDe, graus, itens, objetoOuVazio, plataformas, texto } from './editores.ts';
-import { escreverJson, lerJson, objeto, type Json, type ObjetoJson } from './json.ts';
+import { escreverJson, lerSemRepeticoes, objeto, type Json, type ObjetoJson } from './json.ts';
 import { identificarGuia, type ProjetoDeGuia } from './projeto.ts';
 import { enderecoDeFonte } from './referencias.ts';
 
@@ -30,23 +30,6 @@ function conferir(valor: Json, permitidos: string[], contexto: string) {
 
 function lista(valor: Json, contexto: string) {
   exigir(Array.isArray(valor), contexto + ' deve ser uma lista.');
-  return valor;
-}
-
-// JSON.parse conserva apenas a última propriedade. Confira as chaves do texto já validado.
-function lerSemRepeticoes(conteudo: string) {
-  const valor = lerJson(conteudo);
-  const pilha: Set<string>[] = [];
-  for (const token of conteudo.matchAll(/"(?:[^"\\]|\\.)*"|[{}]/g)) {
-    if (token[0] === '{') pilha.push(new Set());
-    else if (token[0] === '}') pilha.pop();
-    else if (/^\s*:/.test(conteudo.slice(token.index + token[0].length))) {
-      const chave = JSON.parse(token[0]) as string;
-      const vistas = pilha.at(-1)!;
-      exigir(!vistas.has(chave), 'Propriedade JSON repetida · ' + chave);
-      vistas.add(chave);
-    }
-  }
   return valor;
 }
 

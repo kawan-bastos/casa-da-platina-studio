@@ -13,13 +13,17 @@ export function chave(item: ObjetoJson) {
   return chaves.get(item)!;
 }
 
+export function manterChave(anterior: ObjetoJson, novo: ObjetoJson) {
+  chaves.set(novo, chave(anterior));
+  return novo;
+}
+
 export function substituir(lista: Json[], anterior: ObjetoJson, novo?: ObjetoJson) {
   const i = lista.indexOf(anterior);
   if (i < 0) throw new Error('Selecione o registro atual.');
   const copia = lista.slice();
   if (novo) {
-    chaves.set(novo, chave(anterior));
-    copia[i] = novo;
+    copia[i] = manterChave(anterior, novo);
   } else copia.splice(i, 1);
   return copia;
 }

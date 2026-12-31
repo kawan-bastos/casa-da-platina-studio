@@ -85,7 +85,7 @@ function atualizarCapitulos(p: ProjetoDeGuia, lista: Json[]) {
   return alterarGeral(p, 'ficha', { capitulos: lista });
 }
 
-function conferirAncoras(p: ProjetoDeGuia) {
+export function conferirAncoras(p: ProjetoDeGuia) {
   const { catalogo, guia, mapa } = p.rascunho;
   const resultado = validarPublicacaoDeGuia(catalogo, guia, mapa);
   if (!resultado.valido && resultado.problema.codigo === 'id_duplicado' && resultado.problema.caminho.startsWith('/ficha/capitulos/')) {
