@@ -81,7 +81,7 @@ function estruturar(registros: ObjetoJson[], anteriores: ObjetoJson[], campo: 't
     const alterada = !anterior || !jsonEquivalente(anterior[campo], proposta[campo]);
     if (campo === 'texto' && anterior && alterada && !ajustes.confirmados.has(chave)) {
       erros.push('Confirme que o texto descreve o mesmo objetivo.');
-    } else if (semelhantes.length && alterada && !ajustes.confirmados.has(chave)) {
+    } else if (semelhantes.length && alterada && (!anterior || ajustes.atualizacoes) && !ajustes.confirmados.has(chave)) {
       erros.push('Texto semelhante. Confira a identidade ou ignore o registro.');
     }
     return { chave, entrada, anterior, proposta, selecionada, alterada, erros, semelhantes,
@@ -146,13 +146,10 @@ function revisarListas(p: ProjetoDeGuia, indice: IndiceChecklist, lote: LoteChec
     linha.diferencas = camposLista.filter(c => !anterior || !jsonEquivalente(base[c], proposta[c]));
     linha.alterada = linha.diferencas.length > 0;
     if (anterior && !ajustes.atualizacoes) {
-      erros.splice(0, erros.length, ...erros.filter(e => e.startsWith('ID repetido')));
       linha.proposta = anterior;
+      linha.alterada = false;
     } else {
       linha.proposta = proposta;
-      if (proposta.edicoes !== undefined && (!ids(proposta.edicoes).length || ids(proposta.edicoes).some(id => !edicoes.has(id)))) {
-        erros.push('Edições ausentes ou incompatíveis. Corrija a cobertura.');
-      }
       if (linha.alterada) {
         try {
           linha.proposta = prepararLista(p, indice, base, campos);
@@ -163,9 +160,10 @@ function revisarListas(p: ProjetoDeGuia, indice: IndiceChecklist, lote: LoteChec
         } catch (erro) { erros.push(mensagemDeErro(erro)); }
       }
     }
-    if (anterior && !ajustes.atualizacoes) linha.alterada = false;
-    if (linha.proposta.edicoes !== undefined && !ids(linha.proposta.edicoes).length && !erros.length) {
-      erros.push('Revise as edições existentes.');
+    const aplicaveis = linha.proposta.edicoes;
+    if (aplicaveis !== undefined && (!Array.isArray(aplicaveis) || !aplicaveis.length ||
+      new Set(aplicaveis).size !== aplicaveis.length || aplicaveis.some(id => !edicoes.has(texto(id))))) {
+      erros.push('Edições ausentes ou incompatíveis. Corrija a cobertura.');
     }
     const itensAlterados = filhos.some(v => v.selecionada && v.alterada);
     if (itensAlterados) {
@@ -221,11 +219,16 @@ function revisarVinculos(p: ProjetoDeGuia, lote: LoteChecklist, listas: Lista[],
       erros.push('Corrija as referências existentes no destino.');
     }
     const novos: string[] = [];
+    let relevante = false;
+    const selecionados = campo === 'itens' ? objetivos : grupos;
+    const presentes = campo === 'itens' ? idsItens : idsListas;
     for (const ref of ids(dados[campo])) {
-      const l = (campo === 'itens' ? objetivos : grupos).get(ref);
-      if (!(campo === 'itens' ? idsItens : idsListas).has(ref)) erros.push('Referência fora do lote · ' + ref);
-      if (!l || atuais.includes(ref)) continue;
-      novos.push(ref);
+      const l = selecionados.get(ref);
+      if (!presentes.has(ref)) erros.push('Referência fora do lote · ' + ref);
+      else if (!l) continue;
+      relevante = true;
+      if (!l) continue;
+      if (!atuais.includes(ref)) novos.push(ref);
       if (tipo === 'conquistas' && anterior) {
         const ausentes = edicoesAusentes(edicoes, l.proposta, anterior);
         if (ausentes.length) erros.push(ref + ' · Faltam edições em ' + ausentes.map(nome).join(', '));
@@ -236,7 +239,7 @@ function revisarVinculos(p: ProjetoDeGuia, lote: LoteChecklist, listas: Lista[],
       (!ids(anterior.edicoes).length || ids(anterior.edicoes).some(id => !edicoes.some(e => e.id === id)))) {
       erros.push('Revise as edições da conquista.');
     }
-    const selecionada = ajustes.atualizacoes && !ajustes.ignorados.has(chave);
+    const selecionada = relevante && ajustes.atualizacoes && !ajustes.ignorados.has(chave);
     const linha = { tipo, dados, chave, campo, anterior, pai, novos, erros, selecionada };
     const destino = [tipo, dados.capitulo, id].join('/');
     const anteriorLote = repetidos.get(destino);

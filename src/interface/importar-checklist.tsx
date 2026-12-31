@@ -28,11 +28,11 @@ function Selecao({ linha, ajustes, mudar, bloqueada }: Revisao & { linha: Linha 
 
 function Posicao({ registros, id, ajustes, mudar }: Revisao & { registros: ObjetoJson[]; id: string }) {
   if (!registros.length) return null;
-  return <label>Inserir novos {id === 'listas' ? 'checklists' : 'itens'}
+  return <label>{id === 'listas' ? 'Inserir novas listas' : 'Inserir novos itens'}
     <select value={ajustes.posicoes.get(id) ?? registros.length} onChange={e =>
       mudar({ posicoes: new Map(ajustes.posicoes).set(id, Number(e.currentTarget.value)) })}>
       <option value={registros.length}>Ao final</option>
-      {registros.map((r, i) => <option key={i} value={i}>Antes de {i + 1}. {nome(r)} · {texto(r.id)}</option>)}
+      {registros.map((r, i) => <option key={i} value={i}>Antes de {i + 1}. {texto(r.texto) || nome(r)} · {texto(r.id)}</option>)}
     </select>
   </label>;
 }
@@ -94,7 +94,9 @@ function Registro({ linha, ajustes, mudar, bloqueada, edicoes }: Revisao & {
             ? 'A definir' : valor(c, proposta[c])}</span>
         </div>)}
       </div>
-      {edicoes && (!anterior || ajustes.atualizacoes) && <Cobertura {...{ linha, edicoes, ajustes, mudar }} />}
+      {edicoes && (anterior && !ajustes.atualizacoes ?
+        <small>Manter cobertura atual · {valor('edicoes', anterior.edicoes)}</small> :
+        <Cobertura {...{ linha, edicoes, ajustes, mudar }} />)}
       {semelhantes.length > 0 && <small>Mesmo título ou texto · {semelhantes.join(', ')}</small>}
       {(semelhantes.length > 0 || anterior && !edicoes) && diferencas.length > 0 && <label className="check">
         <input type="checkbox" checked={ajustes.confirmados.has(chave)} onChange={e =>
@@ -109,7 +111,7 @@ function Referencia({ linha, ajustes, mudar }: Revisao & { linha: Associacao }) 
   const { tipo, chave, dados, anterior, pai, campo, erros, novos } = linha;
   const campos = destinos[tipo].slice(0, -1);
   return <div className="proposta-lote">
-    <Selecao {...{ linha, ajustes, mudar }} bloqueada={!ajustes.atualizacoes} />
+    <Selecao {...{ linha, ajustes, mudar }} bloqueada={!ajustes.atualizacoes || !novos.length && !erros.length} />
     <details>
       <summary>{tipo} · {pai && nome(pai) + ' / '}{anterior && nome(anterior)} · {campos.map(c => texto(dados[c])).join(' / ')}
         {' · '}{novos.length} acréscimos{erros.length > 0 && <span className="texto-erro"> · Revisar</span>}
@@ -152,10 +154,11 @@ function Revisar({ projeto, alterar, fechar, lote, voltar }: Props & { lote: Lot
   const novos = listas.reduce((total, l) => total + l.itens.filter(v => !v.anterior).length, 0);
   const atualizacoes = linhas.filter(l => l.anterior && l.diferencas.length).length;
   const pendencias = [...linhas, ...vinculos].filter(l => l.erros.length).length;
-  const visiveis = listas.filter(l => [l, ...l.itens].some(v =>
+  const corresponde = (v: Linha) =>
     normalizar([v.entrada.id, v.entrada.titulo, v.entrada.texto].join(' ')).includes(termo) &&
     (filtro === 'todos' || filtro === 'novos' && !v.anterior || filtro === 'erros' && v.erros.length ||
-      filtro === 'alterados' && v.anterior && v.diferencas.length)));
+      filtro === 'alterados' && v.anterior && v.diferencas.length);
+  const visiveis = listas.filter(l => corresponde(l) || l.itens.some(corresponde));
   function aplicar() {
     try {
       alterar(aplicarChecklist(revisao));
@@ -213,7 +216,7 @@ function Revisar({ projeto, alterar, fechar, lote, voltar }: Props & { lote: Lot
           {abertas.has(l.chave) && <>
             <Registro linha={l} edicoes={itens(ficha.edicoes)} {...props} />
             {l.itens.some(v => !v.anterior) && <Posicao registros={itens(l.anterior?.itens)} id={l.chave} {...props} />}
-            <Pagina lista={l.itens} render={v => <Registro key={v.chave} linha={v} {...props}
+            <Pagina lista={corresponde(l) ? l.itens : l.itens.filter(corresponde)} render={v => <Registro key={v.chave} linha={v} {...props}
               bloqueada={!l.selecionada || !!v.anterior && !ajustes.atualizacoes} />} />
           </>}
         </details>} />
@@ -242,7 +245,7 @@ function Revisar({ projeto, alterar, fechar, lote, voltar }: Props & { lote: Lot
   </div>;
 }
 
-export function ImportarChecklist(props: Props) {
+export default function ImportarChecklist(props: Props) {
   return <ImportarJson tipo="checklist" ler={lerChecklist} fechar={props.fechar}
     revisarLote={(lote, voltar) => <Revisar {...props} lote={lote} voltar={voltar} />} />;
 }

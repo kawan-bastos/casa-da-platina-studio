@@ -6,7 +6,7 @@ import { Dialogo } from './dialogo.tsx';
 import { ExportarJson } from './exportar-json.tsx';
 import { Opcoes } from './propriedades.tsx';
 
-export function ExportarChecklist({ projeto, selecao, fechar }: {
+export default function ExportarChecklist({ projeto, selecao, fechar }: {
   projeto: ProjetoDeGuia; selecao: Set<number>; fechar: () => void;
 }) {
   const ficha = fichaDe(projeto.rascunho);

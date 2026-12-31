@@ -1,6 +1,6 @@
 import { caminhoDoPonto } from '../editorial/mapas.ts';
 import { usarMidias } from './imagem.tsx';
-import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { lazy, memo, Suspense, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ehTexto } from '../validacao-do-guia-online.ts';
 import {
   adicionarItens, alterarItem, alterarLista, criarLista, indexarChecklist, indexarReferencias, marcarColecionaveis, preverItens,
@@ -15,8 +15,9 @@ import { mensagemDeErro } from '../editorial/sessao.ts';
 import { Dialogo, usarConfirmacao } from './dialogo.tsx';
 import { BotoesDeOrdem, Ordenacao } from './ordenacao.tsx';
 import { Opcoes } from './propriedades.tsx';
-import { ImportarChecklist } from './importar-checklist.tsx';
-import { ExportarChecklist } from './exportar-checklist.tsx';
+
+const ImportarChecklist = lazy(() => import('./importar-checklist.tsx'));
+const ExportarChecklist = lazy(() => import('./exportar-checklist.tsx'));
 
 export type SelecaoChecklist = { lista: number; item?: number };
 type Acao = 'lista' | 'item' | 'lote' | 'duplicar' | 'remover' | 'mover';
@@ -428,7 +429,11 @@ export function Checklist({ projeto, alterar, selecao, selecionar, abrir, roteir
       </section>
     </>}
     {acao && <Cadastro {...{ acao, lista, item, indice, confirmar }} fechar={() => dialogo(undefined)} />}
-    {lote === 'importar' && <ImportarChecklist projeto={projeto} alterar={alterar} fechar={() => abrirLote(undefined)} />}
-    {lote === 'exportar' && <ExportarChecklist projeto={projeto} selecao={marcados} fechar={() => abrirLote(undefined)} />}
+    {lote && <Suspense fallback={<Dialogo titulo="Carregando checklist" fechar={() => abrirLote(undefined)}>
+      <button className="botao" onClick={() => abrirLote(undefined)}>Cancelar</button>
+    </Dialogo>}>
+      {lote === 'importar' ? <ImportarChecklist projeto={projeto} alterar={alterar} fechar={() => abrirLote(undefined)} /> :
+        <ExportarChecklist projeto={projeto} selecao={marcados} fechar={() => abrirLote(undefined)} />}
+    </Suspense>}
   </div>;
 }
