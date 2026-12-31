@@ -4,6 +4,10 @@ Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa 
 
 ## Versão 0.14.0-beta.1 · Beta interna
 
+Em **Mapas**, use **Importar marcadores** para revisar um JSON por arquivo ou colagem. Confira as imagens, as associações e os vínculos. **Marcadores pendentes** reúne objetivos sem coordenadas, propostas e referências a resolver. Selecione um objetivo, clique na imagem e confirme. **Exportar marcadores** salva ou copia a seleção editorial por região, camada e estado.
+
+Consulte o [manual de intercâmbio](docs/importacao-de-marcadores.md), o [schema](docs/contratos/marcadores-importacao.schema.json), os [exemplos](docs/exemplos/marcadores-importacao.json), o [posicionamento assistido](docs/posicionamento-assistido.md) e as [instruções para Casa da Platina — Mapas](docs/producao-de-mapas-com-ia.md).
+
 Em **Checklist**, importe um JSON por arquivo ou colagem. Revise listas, itens, edições, ordem, fontes e vínculos antes de confirmar. Uma ação de desfazer recupera o projeto anterior. Marque listas ou itens para exportar a seleção ou altere a indicação de colecionáveis em várias listas. **Exportar checklist** salva ou copia o JSON por escopo, edição e expansão.
 
 Consulte o [manual de checklists](docs/importacao-de-checklists.md), o [schema](docs/contratos/checklists-importacao.schema.json), os exemplos [completo](docs/exemplos/checklists-importacao.json) e [parcial](docs/exemplos/checklists-importacao-parcial.json) e as [instruções de produção com IA](docs/producao-de-checklists-com-ia.md).

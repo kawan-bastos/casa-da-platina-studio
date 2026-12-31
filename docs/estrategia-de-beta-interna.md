@@ -2,6 +2,8 @@
 
 ## Decisão de lançamento
 
+Para a autoria de mapas, exporte o [contexto editorial](contexto-editorial.md), siga as [instruções de pesquisa](producao-de-mapas-com-ia.md) e revise o [intercâmbio de marcadores](importacao-de-marcadores.md) por região. Guarde os relatórios de pesquisa e confirme cada proposta visual. A fila acompanha o projeto 1. Para retomar uma sessão, abra o projeto salvo ou a recuperação. A contribuição exige resolver ou excluir explicitamente cada pendência.
+
 Para produzir os checklists de Sekiro, exporte o [contexto editorial](contexto-editorial.md) atualizado e siga as [instruções de produção com IA](producao-de-checklists-com-ia.md). Revise o [lote de checklists](importacao-de-checklists.md) por edição. Guarde o relatório de pesquisa com os JSONs e retome os vínculos pendentes quando o roteiro e os marcadores estiverem disponíveis.
 
 Na autoria de Sekiro, depois de importar as [conquistas](importacao-de-conquistas.md), exporte o [contexto editorial](contexto-editorial.md). Use o inventário para [produzir o roteiro](producao-de-roteiros-com-ia.md) e revise o [lote de capítulos e etapas](importacao-de-roteiros.md) no Studio. Guarde os JSONs e o relatório de pesquisa. Confira os vínculos e as mídias na validação antes de preparar a contribuição.

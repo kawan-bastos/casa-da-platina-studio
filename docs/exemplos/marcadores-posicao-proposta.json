@@ -1,0 +1,50 @@
+{
+  "formato": "marcadores",
+  "versao": 1,
+  "jogo": {
+    "id": "farol-de-inverno",
+    "titulo": "O Farol de Inverno"
+  },
+  "mapa": "farol-de-inverno",
+  "camadas": [
+    {
+      "identificador": "objetivos",
+      "titulo": "Objetivos"
+    }
+  ],
+  "marcadores": [
+    {
+      "regiao": "costa",
+      "ponto": {
+        "identificador": "guarita",
+        "titulo": "Guarita",
+        "texto": "Consulte o vigia antes de sair do porto.",
+        "camada": "objetivos",
+        "conquistas": [],
+        "itens": [],
+        "spoiler": {
+          "revelar_na_etapa": "porto",
+          "texto": "O vigia conhece a passagem secreta."
+        },
+        "capitulo": "porto"
+      },
+      "estado": "proposta",
+      "base": {
+        "regiao": "costa",
+        "imagem": "https://kawan-bastos.github.io/casa-da-platina/midias/farol-de-inverno/costa.png",
+        "unidade": "px",
+        "largura": 1200,
+        "altura": 800
+      },
+      "posicao": {
+        "x": 723.5,
+        "y": 538
+      },
+      "pesquisa": {
+        "evidencias": "Estimativa visual a partir da imagem anotada.",
+        "fonteMapa": "https://example.org/farol/rascunho",
+        "observacoes": "Confira a entrada e a posição da guarita."
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "formato": "marcadores",
+  "versao": 1,
+  "jogo": {
+    "id": "farol-de-inverno",
+    "titulo": "O Farol de Inverno"
+  },
+  "mapa": "farol-de-inverno",
+  "camadas": [
+    {
+      "identificador": "objetivos",
+      "titulo": "Objetivos"
+    }
+  ],
+  "marcadores": [
+    {
+      "regiao": "costa",
+      "ponto": {
+        "identificador": "armazem",
+        "titulo": "Armazém",
+        "texto": "Recolha a lanterna de óleo no armazém do cais.",
+        "camada": "objetivos",
+        "conquistas": [],
+        "itens": [
+          "lanterna-de-oleo"
+        ],
+        "spoiler": null,
+        "capitulo": "porto",
+        "passo": "lanterna",
+        "destinosNoMapa": [
+          "cais"
+        ]
+      },
+      "estado": "verificada",
+      "base": {
+        "regiao": "costa",
+        "imagem": "https://kawan-bastos.github.io/casa-da-platina/midias/farol-de-inverno/costa.png",
+        "unidade": "px",
+        "largura": 1200,
+        "altura": 800
+      },
+      "posicao": {
+        "x": 240,
+        "y": 365.5
+      },
+      "pesquisa": {
+        "fonteCoordenadas": "https://example.org/farol/cartografia",
+        "fonteImagem": "https://example.org/farol/costa",
+        "licenca": "Exemplo fictício para uso editorial.",
+        "evidencias": "Tabela de pontos da imagem original de 1200 × 800 px."
+      }
+    },
+    {
+      "regiao": "costa",
+      "ponto": {
+        "identificador": "cais",
+        "titulo": "Cais norte",
+        "texto": "Acenda a lanterna no cais.",
+        "camada": "objetivos",
+        "conquistas": [
+          "primeira-luz"
+        ],
+        "itens": [],
+        "spoiler": null,
+        "capitulo": "porto",
+        "passo": "acender"
+      },
+      "estado": "sem-posicao",
+      "pesquisa": {
+        "localizacao": "Siga pelo passadiço de madeira até a extremidade norte do cais.",
+        "fonteLocalizacao": "https://example.org/farol/cais",
+        "observacoes": "Compare o passadiço com a imagem da região antes de posicionar."
+      }
+    },
+    {
+      "regiao": "costa",
+      "ponto": {
+        "identificador": "guarita",
+        "titulo": "Guarita",
+        "texto": "Consulte o vigia antes de sair do porto.",
+        "camada": "objetivos",
+        "conquistas": [],
+        "itens": [],
+        "spoiler": {
+          "revelar_na_etapa": "porto",
+          "texto": "O vigia conhece a passagem secreta."
+        },
+        "capitulo": "porto"
+      },
+      "estado": "proposta",
+      "base": {
+        "regiao": "costa",
+        "imagem": "https://kawan-bastos.github.io/casa-da-platina/midias/farol-de-inverno/costa.png",
+        "unidade": "px",
+        "largura": 1200,
+        "altura": 800
+      },
+      "posicao": {
+        "x": 723.5,
+        "y": 538
+      },
+      "pesquisa": {
+        "evidencias": "Estimativa visual a partir da imagem anotada.",
+        "fonteMapa": "https://example.org/farol/rascunho",
+        "observacoes": "Confira a entrada e a posição da guarita."
+      }
+    }
+  ]
+}

@@ -1,4 +1,6 @@
-# Editor de mapas · Studio 0.9.0
+# Editor de mapas
+
+Na beta 0.15, **Importar marcadores** e **Exportar marcadores** usam o [intercâmbio editorial](importacao-de-marcadores.md). **Marcadores pendentes** alterna a lista de exploração com a fila. O [posicionamento assistido](posicionamento-assistido.md) usa a mesma câmera e a mesma posição provisória. O gerador de IDs considera também a fila. As dependências de uma pendência protegem regiões, camadas e destinos.
 
 O projeto usa o formato 1 e o contrato `b6020645d944047829c8f04c8f45bf6b5e5da891`. Consulte a [matriz da RC1](matriz-de-aceitacao.md) para verificar a cobertura e os limites.
 

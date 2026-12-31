@@ -1,6 +1,6 @@
 {
   "formato": "contexto-editorial",
-  "versao": 1,
+  "versao": 2,
   "jogo": {
     "id": "farol-de-inverno",
     "titulo": "O Farol de Inverno"
@@ -96,14 +96,39 @@
       ]
     }
   ],
+  "mapa": "farol-de-inverno",
+  "camadas": [{ "identificador": "objetivos", "titulo": "Objetivos" }],
+  "pendentes": [
+    {
+      "regiao": "costa",
+      "identificador": "cais",
+      "titulo": "Cais norte",
+      "camada": "objetivos",
+      "estado": "sem-posicao",
+      "fora": false,
+      "conquistas": ["primeira-luz"],
+      "passosRelacionados": []
+    }
+  ],
   "regioes": [
     {
       "identificador": "costa",
       "titulo": "Costa",
+      "tipo": "raster",
+      "base": {
+        "regiao": "costa",
+        "imagem": "https://kawan-bastos.github.io/casa-da-platina/midias/farol-de-inverno/costa.png",
+        "unidade": "px",
+        "largura": 1200,
+        "altura": 800
+      },
       "marcadores": [
         {
           "identificador": "armazem",
           "titulo": "Armazém",
+          "camada": "objetivos",
+          "estado": "confirmado",
+          "posicao": { "x": 240, "y": 365.5 },
           "capitulo": "porto",
           "passo": "lanterna",
           "itens": ["lanterna-de-oleo"],

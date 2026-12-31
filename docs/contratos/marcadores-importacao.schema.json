@@ -1,0 +1,411 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Casa da Platina Studio · Marcadores 1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "formato": {
+      "const": "marcadores"
+    },
+    "versao": {
+      "const": 1
+    },
+    "jogo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "titulo": {
+          "$ref": "#/$defs/texto"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "mapa": {
+      "$ref": "#/$defs/id"
+    },
+    "camadas": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/camada"
+      },
+      "uniqueItems": true
+    },
+    "marcadores": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/marcador"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "formato",
+    "versao",
+    "jogo",
+    "mapa",
+    "marcadores"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "texto": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "imagem": {
+      "type": "string",
+      "pattern": "^(?:studio:[0-9a-f]{32}|https://(?:kawan-bastos\\.github\\.io/casa-da-platina/midias/|shared\\.fastly\\.steamstatic\\.com/(?:store_item_assets/steam/apps|community_assets/images/apps)/[0-9]+/|m\\.exophase\\.com/(?:steam|psn)/awards/)[^?#]+\\.(?:[aA][vV][iI][fF]|[wW][eE][bB][pP]|[jJ][pP][eE]?[gG]|[pP][nN][gG])(?:[?#].*)?)$",
+      "description": "O Studio verifica a URL e o domínio pelo contrato de mídias."
+    },
+    "fonte": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://[^/@\\s]+\\.[^/@\\s]+"
+    },
+    "posicao": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ]
+    },
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "regiao": {
+          "$ref": "#/$defs/id"
+        },
+        "imagem": {
+          "$ref": "#/$defs/imagem"
+        },
+        "unidade": {
+          "const": "px"
+        },
+        "largura": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "altura": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "regiao",
+        "imagem",
+        "unidade",
+        "largura",
+        "altura"
+      ]
+    },
+    "camada": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "identificador": {
+          "$ref": "#/$defs/id"
+        },
+        "titulo": {
+          "$ref": "#/$defs/texto"
+        },
+        "icone": {
+          "$ref": "#/$defs/imagem"
+        }
+      },
+      "required": [
+        "identificador",
+        "titulo"
+      ]
+    },
+    "ponto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "identificador": {
+          "$ref": "#/$defs/id"
+        },
+        "titulo": {
+          "$ref": "#/$defs/texto"
+        },
+        "texto": {
+          "$ref": "#/$defs/texto"
+        },
+        "camada": {
+          "$ref": "#/$defs/id"
+        },
+        "termos_busca": {
+          "type": "string"
+        },
+        "icone": {
+          "$ref": "#/$defs/imagem"
+        },
+        "zoomDeAparicao": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "conquistas": {
+          "$ref": "#/$defs/ids"
+        },
+        "itens": {
+          "$ref": "#/$defs/ids"
+        },
+        "capitulo": {
+          "$ref": "#/$defs/id"
+        },
+        "passo": {
+          "$ref": "#/$defs/id"
+        },
+        "passosRelacionados": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "capitulo": {
+                "$ref": "#/$defs/id"
+              },
+              "passo": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "required": [
+              "capitulo",
+              "passo"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "destinosNoMapa": {
+          "$ref": "#/$defs/ids"
+        },
+        "spoiler": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "revelar_na_etapa": {
+                  "$ref": "#/$defs/id"
+                },
+                "texto": {
+                  "$ref": "#/$defs/texto"
+                }
+              },
+              "required": [
+                "revelar_na_etapa",
+                "texto"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "identificador",
+        "titulo",
+        "texto",
+        "camada",
+        "conquistas",
+        "itens",
+        "spoiler"
+      ],
+      "dependentRequired": {
+        "passo": [
+          "capitulo"
+        ],
+        "passosRelacionados": [
+          "capitulo"
+        ]
+      }
+    },
+    "pesquisa": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "localizacao": {
+          "$ref": "#/$defs/texto"
+        },
+        "fonteLocalizacao": {
+          "$ref": "#/$defs/fonte"
+        },
+        "fonteCoordenadas": {
+          "$ref": "#/$defs/fonte"
+        },
+        "fonteMapa": {
+          "$ref": "#/$defs/fonte"
+        },
+        "fonteImagem": {
+          "$ref": "#/$defs/fonte"
+        },
+        "evidencias": {
+          "$ref": "#/$defs/texto"
+        },
+        "observacoes": {
+          "$ref": "#/$defs/texto"
+        },
+        "licenca": {
+          "$ref": "#/$defs/texto"
+        },
+        "autorizacao": {
+          "$ref": "#/$defs/texto"
+        },
+        "imagens": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/imagem"
+          }
+        },
+        "videos": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://(?:(?:www\\.|m\\.)?youtube\\.com/(?:watch\\?|(?:embed|shorts|live)/)|youtu\\.be/)"
+          }
+        }
+      }
+    },
+    "marcador": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "regiao": {
+          "$ref": "#/$defs/id"
+        },
+        "ponto": {
+          "$ref": "#/$defs/ponto"
+        },
+        "estado": {
+          "enum": [
+            "sem-posicao",
+            "proposta",
+            "verificada",
+            "confirmado",
+            "blocos"
+          ]
+        },
+        "posicao": {
+          "$ref": "#/$defs/posicao"
+        },
+        "base": {
+          "$ref": "#/$defs/base"
+        },
+        "pesquisa": {
+          "$ref": "#/$defs/pesquisa"
+        }
+      },
+      "required": [
+        "regiao",
+        "ponto",
+        "estado"
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "estado": {
+              "const": "sem-posicao"
+            }
+          },
+          "not": {
+            "required": [
+              "posicao"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "estado": {
+              "const": "blocos"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "posicao"
+                ]
+              },
+              {
+                "required": [
+                  "base"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "estado": {
+              "const": "proposta"
+            }
+          },
+          "required": [
+            "posicao"
+          ]
+        },
+        {
+          "properties": {
+            "estado": {
+              "const": "confirmado"
+            }
+          },
+          "required": [
+            "posicao",
+            "base"
+          ]
+        },
+        {
+          "properties": {
+            "estado": {
+              "const": "verificada"
+            },
+            "pesquisa": {
+              "required": [
+                "fonteCoordenadas"
+              ]
+            }
+          },
+          "required": [
+            "posicao",
+            "base",
+            "pesquisa"
+          ]
+        }
+      ]
+    }
+  }
+}

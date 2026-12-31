@@ -1,8 +1,12 @@
-# Validação e publicação no Studio 0.7.0
+# Validação e publicação no Studio
 
 O projeto usa o formato 1 e o contrato `b6020645d944047829c8f04c8f45bf6b5e5da891`. Consulte a [matriz da RC1](matriz-de-aceitacao.md) para verificar a cobertura e os limites.
 
 ## Conferir o guia
+
+Após [importar marcadores](importacao-de-marcadores.md), abra os diagnósticos de **Marcadores pendentes**. A fila ativa impede a contribuição. Resolva posições, imagens, associações e vínculos em **Mapas** ou use **Deixar fora da publicação** em cada registro. A escolha gera um aviso e aparece no relatório. A contribuição usa a versão já confirmada de um ponto com atualização pendente. A pesquisa e as propostas ficam no projeto.
+
+Confira os créditos das imagens, as licenças e a autorização das fontes. A confirmação de um ponto altera o mapa. Se já publicado, incremente a revisão do mapa manualmente. O limite de 4 MiB considera o pacote oficial, incluindo o envelope.
 
 Após [importar checklists](importacao-de-checklists.md), confira a cobertura das listas, os objetivos vinculados e os créditos. Compare os IDs e as listas de origem com a referência publicada. Uma nova associação em um marcador altera o mapa. Confira a revisão correspondente e os limites oficiais de 1 MiB para o guia e 4 MiB para o mapa antes de preparar a contribuição.
 

@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.15.0-beta.1 · Beta interna
+
+- [Intercâmbio de marcadores](importacao-de-marcadores.md) em JSON versão 1 por arquivo ou colagem. Revisão de identidades, camadas, vínculos, fontes e correspondência da imagem base. Exportação por seleção, região, camada e estado.
+- [Fila editorial e posicionamento assistido](posicionamento-assistido.md) com propostas visuais, evidências e confirmação por ponto. A extensão opcional do projeto 1 reserva IDs e acompanha o histórico e a recuperação.
+- Validação e publicação sinalizam pendências e registram exclusões explícitas. O contrato oficial de mapa continua no formato 2.
+- [Contexto editorial 2](contexto-editorial.md) com imagens, dimensões, posições e pendências. [Instruções de produção cartográfica](producao-de-mapas-com-ia.md) para o projeto Casa da Platina — Mapas.
+
 ## 0.14.0-beta.1 · Beta interna
 
 - [Importação de checklists](importacao-de-checklists.md) em JSON por arquivo ou colagem. A revisão compara valores, sinaliza conflitos e permite ajustar cobertura, posição, fontes e destinos.

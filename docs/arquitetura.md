@@ -4,6 +4,12 @@ O Studio é um aplicativo desktop independente. React, TypeScript e CSS compõem
 
 ## Diretórios
 
+O [intercâmbio de marcadores](importacao-de-marcadores.md) usa `intercambio-marcadores.ts` para leitura estrita, `lote-marcadores.ts` para indexação, revisão e aplicação e `exportar-marcadores.ts` para a seleção editorial. O editor compartilha a câmera e os seletores de vínculos. A revisão pagina os registros e a imagem usa a amostra existente. O SHA-256 local é calculado sob demanda e mantido em memória por objeto de mídia.
+
+A extensão opcional `cartografia` na raiz do projeto 1 contém `pendentes` e `pesquisas`. Cada pendência preserva o registro de intercâmbio e o sinalizador privado `fora`. A pesquisa confirmada usa o identificador do ponto. A ausência da extensão representa uma fila vazia. A abertura valida o formato e a unicidade dos IDs da fila. A sessão recebe uma única cópia após a confirmação e invalida as declarações editoriais. A serialização integral inclui a extensão nos arquivos, na recuperação e no histórico.
+
+O mapa oficial continua em `rascunho.mapa`. A prévia, a projeção de mídias e a contribuição usam essa fonte. A validação consulta também a fila, sem incorporar pesquisa ou propostas ao conteúdo oficial. O [contexto editorial 2](contexto-editorial.md) oferece um inventário distinto.
+
 | Caminho | Responsabilidade |
 | --- | --- |
 | `src/interface/` | Início, navegação, editores, seleção de catálogo, leitura de arquivos preservados e diagnósticos. |

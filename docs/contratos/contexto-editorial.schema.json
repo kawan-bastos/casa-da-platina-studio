@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Casa da Platina Studio · Contexto editorial 1",
+  "title": "Casa da Platina Studio · Contexto editorial 2",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -8,7 +8,7 @@
       "const": "contexto-editorial"
     },
     "versao": {
-      "const": 1
+      "const": 2
     },
     "jogo": {
       "$ref": "#/$defs/jogo"
@@ -213,6 +213,9 @@
         ]
       }
     },
+    "mapa": { "$ref": "#/$defs/id" },
+    "camadas": { "type": "array", "items": { "$ref": "#/$defs/identidadeMapa" } },
+    "pendentes": { "type": "array", "items": { "$ref": "#/$defs/pendente" } },
     "regioes": {
       "type": "array",
       "items": {
@@ -225,6 +228,8 @@
           "titulo": {
             "$ref": "#/$defs/texto"
           },
+          "tipo": { "enum": ["raster", "blocos"] },
+          "base": { "$ref": "#/$defs/base" },
           "marcadores": {
             "type": "array",
             "items": {
@@ -237,6 +242,9 @@
                 "titulo": {
                   "$ref": "#/$defs/texto"
                 },
+                "estado": { "enum": ["confirmado", "blocos"] },
+                "camada": { "$ref": "#/$defs/id" },
+                "posicao": { "$ref": "#/$defs/posicao" },
                 "capitulo": {
                   "$ref": "#/$defs/id"
                 },
@@ -291,13 +299,13 @@
                 }
               },
               "required": [
-                "passosRelacionados"
+                "estado", "passosRelacionados"
               ]
             }
           }
         },
         "required": [
-          "marcadores"
+          "tipo", "marcadores"
         ]
       }
     }
@@ -311,9 +319,50 @@
     "conquistas",
     "capitulos",
     "listas",
-    "regioes"
+    "camadas", "regioes", "pendentes"
   ],
   "$defs": {
+    "identidadeMapa": {
+      "type": "object", "additionalProperties": false,
+      "properties": { "identificador": { "$ref": "#/$defs/id" }, "titulo": { "$ref": "#/$defs/texto" } }
+    },
+    "posicao": {
+      "type": "object", "additionalProperties": false, "required": ["x", "y"],
+      "properties": { "x": { "type": "number", "minimum": 0 }, "y": { "type": "number", "minimum": 0 } }
+    },
+    "base": {
+      "type": "object", "additionalProperties": false,
+      "required": ["regiao", "imagem", "unidade", "largura", "altura"],
+      "properties": {
+        "regiao": { "$ref": "#/$defs/id" },
+        "imagem": { "type": "string", "pattern": "^(?:studio:[0-9a-f]{32}|https://[^?#]+)$" },
+        "unidade": { "const": "px" },
+        "largura": { "type": "integer", "minimum": 1 },
+        "altura": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "pendente": {
+      "type": "object", "additionalProperties": false,
+      "required": ["identificador", "titulo", "camada", "estado", "regiao", "fora", "passosRelacionados"],
+      "properties": {
+        "regiao": { "$ref": "#/$defs/id" },
+        "identificador": { "$ref": "#/$defs/id" },
+        "titulo": { "$ref": "#/$defs/texto" },
+        "camada": { "$ref": "#/$defs/id" },
+        "estado": { "enum": ["sem-posicao", "proposta", "verificada"] },
+        "fora": { "type": "boolean" },
+        "posicao": { "$ref": "#/$defs/posicao" },
+        "base": { "$ref": "#/$defs/base" },
+        "capitulo": { "$ref": "#/$defs/id" },
+        "passo": { "$ref": "#/$defs/id" },
+        "passosRelacionados": { "$ref": "#/properties/regioes/items/properties/marcadores/items/properties/passosRelacionados" },
+        "revelar_na_etapa": { "$ref": "#/$defs/id" },
+        "conquistas": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "itens": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "destinosNoMapa": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+      }
+    },
     "id": {
       "type": "string",
       "maxLength": 100,
@@ -324,7 +373,7 @@
       "items": {
         "$ref": "#/$defs/id"
       },
-      "minItems": 1,
+      "minItems": 0,
       "uniqueItems": true
     },
     "texto": {

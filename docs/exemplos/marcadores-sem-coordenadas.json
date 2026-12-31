@@ -1,0 +1,39 @@
+{
+  "formato": "marcadores",
+  "versao": 1,
+  "jogo": {
+    "id": "farol-de-inverno",
+    "titulo": "O Farol de Inverno"
+  },
+  "mapa": "farol-de-inverno",
+  "camadas": [
+    {
+      "identificador": "objetivos",
+      "titulo": "Objetivos"
+    }
+  ],
+  "marcadores": [
+    {
+      "regiao": "costa",
+      "ponto": {
+        "identificador": "cais",
+        "titulo": "Cais norte",
+        "texto": "Acenda a lanterna no cais.",
+        "camada": "objetivos",
+        "conquistas": [
+          "primeira-luz"
+        ],
+        "itens": [],
+        "spoiler": null,
+        "capitulo": "porto",
+        "passo": "acender"
+      },
+      "estado": "sem-posicao",
+      "pesquisa": {
+        "localizacao": "Siga pelo passadiço de madeira até a extremidade norte do cais.",
+        "fonteLocalizacao": "https://example.org/farol/cais",
+        "observacoes": "Compare o passadiço com a imagem da região antes de posicionar."
+      }
+    }
+  ]
+}
