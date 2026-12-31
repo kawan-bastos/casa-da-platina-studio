@@ -250,7 +250,7 @@ dependencies = [
 
 [[package]]
 name = "casa-da-platina-studio"
-version = "0.11.1-beta.1"
+version = "0.12.0-beta.1"
 dependencies = [
  "base64 0.23.1",
  "serde",
