@@ -7,27 +7,13 @@ import { mapaDe } from '../editorial/mapas.ts';
 import type { ProjetoDeGuia } from '../editorial/projeto.ts';
 import { capitulosDe, normalizar } from '../editorial/roteiro.ts';
 import { mensagemDeErro } from '../editorial/sessao.ts';
-import { emDesktop, selecionarArquivo } from '../nativo/arquivos.ts';
-import { Dialogo } from './dialogo.tsx';
+import { ImportarJson, Pagina } from './intercambio.tsx';
 
 type Props = { projeto: ProjetoDeGuia; alterar: (p: ProjetoDeGuia) => void; fechar: () => void };
 type Revisao = {
   ajustes: AjustesRoteiro;
   mudar: (ajustes: Partial<AjustesRoteiro>) => void;
 };
-
-function Pagina<T>({ lista, render }: { lista: T[]; render: (item: T) => ReactNode }) {
-  const [pagina, paginar] = useState(0);
-  const inicio = Math.min(pagina, Math.max(0, Math.ceil(lista.length / 40) - 1)) * 40;
-  return <>
-    {lista.slice(inicio, inicio + 40).map(render)}
-    {lista.length > 40 && <div className="linha-acao">
-      <small>{inicio + 1}–{Math.min(inicio + 40, lista.length)} de {lista.length}</small>
-      <button className="botao" disabled={!inicio} onClick={() => paginar(inicio / 40 - 1)}>Anteriores</button>
-      <button className="botao" disabled={inicio + 40 >= lista.length} onClick={() => paginar(inicio / 40 + 1)}>Próximas</button>
-    </div>}
-  </>;
-}
 
 function Posicao({ lista, id, ajustes, mudar }: Revisao & { lista: ObjetoJson[]; id: string }) {
   if (!lista.length) return null;
@@ -265,34 +251,6 @@ function Revisar({ projeto, alterar, fechar, lote, voltar }: Props & { lote: Lot
 }
 
 export default function ImportarRoteiro(props: Props) {
-  const [conteudo, definir] = useState('');
-  const [lote, revisar] = useState<LoteRoteiro>();
-  const [ocupado, ocupar] = useState(false);
-  const [erro, avisar] = useState('');
-  function analisar(json: string) {
-    avisar('');
-    definir(json);
-    try { revisar(lerRoteiro(json)); }
-    catch (erro) { avisar(mensagemDeErro(erro)); }
-  }
-  async function abrir() {
-    ocupar(true);
-    try {
-      const arquivo = await selecionarArquivo();
-      if (arquivo) analisar(arquivo.texto);
-    } catch (erro) { avisar(mensagemDeErro(erro)); }
-    finally { ocupar(false); }
-  }
-  return <Dialogo titulo="Importar roteiro" fechar={props.fechar}>
-    {lote ? <Revisar {...props} lote={lote} voltar={() => revisar(undefined)} /> :
-      <div className="formulario-dialogo">
-        <button className="botao" disabled={!emDesktop || ocupado} onClick={abrir}>Selecionar arquivo JSON</button>
-        <label>Ou cole o JSON do roteiro
-          <textarea rows={10} disabled={ocupado} value={conteudo} onChange={e => definir(e.currentTarget.value)} />
-        </label>
-        {erro && <p className="texto-erro" role="alert">{erro}</p>}
-        <button className="botao principal" disabled={ocupado || !conteudo.trim()} onClick={() => analisar(conteudo)}>Analisar JSON</button>
-      </div>}
-    <div className="acoes-dialogo"><button className="botao" onClick={props.fechar}>Fechar</button></div>
-  </Dialogo>;
+  return <ImportarJson tipo="roteiro" ler={lerRoteiro} fechar={props.fechar}
+    revisarLote={(lote, voltar) => <Revisar {...props} lote={lote} voltar={voltar} />} />;
 }

@@ -25,6 +25,7 @@ export type Linha = {
   entrada: ObjetoJson;
   anterior?: ObjetoJson;
   proposta: ObjetoJson;
+  diferencas: string[];
   selecionada: boolean;
   alterada: boolean;
   erros: string[];
@@ -78,15 +79,13 @@ function estruturar(registros: ObjetoJson[], anteriores: ObjetoJson[], campo: 't
       .slice(0, 6).filter(v => v.id !== id).map(v => texto(v.id));
     const erros: string[] = [];
     const alterada = !anterior || !jsonEquivalente(anterior[campo], proposta[campo]);
-    if (anterior && !ajustes.atualizacoes) {
-      return { chave, entrada, anterior, proposta, selecionada, alterada: false, erros, semelhantes, posicao, foraDeOrdem };
-    }
     if (campo === 'texto' && anterior && alterada && !ajustes.confirmados.has(chave)) {
       erros.push('Confirme que o texto descreve o mesmo objetivo.');
     } else if (semelhantes.length && alterada && !ajustes.confirmados.has(chave)) {
       erros.push('Texto semelhante. Confira a identidade ou ignore o registro.');
     }
-    return { chave, entrada, anterior, proposta, selecionada, alterada, erros, semelhantes, posicao, foraDeOrdem };
+    return { chave, entrada, anterior, proposta, selecionada, alterada, erros, semelhantes,
+      diferencas: alterada ? [campo] : [], posicao, foraDeOrdem };
   });
   for (const linha of linhas) {
     if (repetidos.has(texto(linha.entrada.id))) linha.erros.push('ID repetido na seleção. Mantenha apenas uma ocorrência.');
@@ -138,14 +137,16 @@ function revisarListas(p: ProjetoDeGuia, indice: IndiceChecklist, lote: LoteChec
       ...(typeof entrada.colecionaveis === 'boolean' && { colecionaveis: entrada.colecionaveis }),
       ...(cobertura !== undefined && { edicoes: cobertura === 'todas' ? undefined : ids(cobertura) }),
     };
-    const base = anterior ?? { id: entrada.id };
+    const base: ObjetoJson = anterior ?? { id: entrada.id };
     if (!anterior && !ehTexto(entrada.titulo)) erros.push('Informe o título da nova lista no JSON.');
     if (!anterior && cobertura === undefined) erros.push('Escolha a cobertura da nova lista.');
     if (!anterior && !filhos.some(v => v.selecionada)) erros.push('Selecione pelo menos um item para criar a lista.');
-    const proposta = { ...base, ...campos };
+    const proposta: ObjetoJson = { ...base, ...campos };
     if (cobertura === 'todas') delete proposta.edicoes;
-    linha.alterada = !anterior || camposLista.some(c => !jsonEquivalente(base[c], proposta[c]));
+    linha.diferencas = camposLista.filter(c => !anterior || !jsonEquivalente(base[c], proposta[c]));
+    linha.alterada = linha.diferencas.length > 0;
     if (anterior && !ajustes.atualizacoes) {
+      erros.splice(0, erros.length, ...erros.filter(e => e.startsWith('ID repetido')));
       linha.proposta = anterior;
     } else {
       linha.proposta = proposta;
@@ -154,7 +155,7 @@ function revisarListas(p: ProjetoDeGuia, indice: IndiceChecklist, lote: LoteChec
       }
       if (linha.alterada) {
         try {
-          prepararLista(p, indice, base, campos);
+          linha.proposta = prepararLista(p, indice, base, campos);
           if (anterior && indice.referencias(anterior).some(r => r.tipo !== 'Conquista') &&
             indice.edicoes.some(e => aplica(anterior, e) && !aplica(proposta, e))) {
             erros.push('A redução de cobertura afeta roteiro ou mapa. Revise no editor individual.');
@@ -163,6 +164,9 @@ function revisarListas(p: ProjetoDeGuia, indice: IndiceChecklist, lote: LoteChec
       }
     }
     if (anterior && !ajustes.atualizacoes) linha.alterada = false;
+    if (linha.proposta.edicoes !== undefined && !ids(linha.proposta.edicoes).length && !erros.length) {
+      erros.push('Revise as edições existentes.');
+    }
     const itensAlterados = filhos.some(v => v.selecionada && v.alterada);
     if (itensAlterados) {
       linha.proposta = { ...linha.proposta, itens: mesclar(itens(anterior?.itens), filhos, ajustes.posicoes.get(chave)) };
