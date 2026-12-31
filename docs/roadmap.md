@@ -16,6 +16,7 @@
 | **0.10.0-beta.1** | Uso exclusivo pelo mantenedor na produção de guias. [Estratégia e execução](estrategia-de-beta-interna.md) |
 | **0.11.0-beta.1** | [Visualização editorial na Casa da Platina](previa.md) e [edição de parágrafos sobre a platina](editores.md#sobre-a-platina-e-informações-do-jogo). |
 | **0.11.1-beta.1** | Ampliação provisória dos [limites da visualização editorial](previa.md#rascunhos-e-limites) para a autoria de Sekiro. |
+| **0.12.0-beta.1** | [Intercâmbio de conquistas](importacao-de-conquistas.md) em JSON e CSV, comparação por campo, seleção múltipla e edição em massa. |
 
 ## Limites da 0.7.0
 

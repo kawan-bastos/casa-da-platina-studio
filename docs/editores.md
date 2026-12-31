@@ -36,6 +36,14 @@ Os seletores mostram capítulos, passos identificados do capítulo escolhido e l
 
 Na 0.5.0, use **Abrir lista** para editar uma lista vinculada. O [editor de checklists](checklist.md) também permite associar e desvincular conquistas. Ao criar uma edição, confira a cobertura das listas das conquistas aplicáveis a todas as edições.
 
+### Seleção múltipla e edição em massa
+
+Marque as caixas ao lado das conquistas ou use **Selecionar visíveis** para acrescentar o resultado da pesquisa e dos filtros à seleção. Alterar os filtros preserva a seleção anterior. **Limpar seleção** desmarca todos os registros. Clique no título para continuar a edição individual.
+
+Abra **Editar selecionadas** e defina os campos que deseja mudar. Para restringir plataformas, escolha as edições de cada família. A opção **Todas, inclusive futuras** remove a restrição. Escolha a expansão ou o jogo base, o estado oculto, o grau e o Gamerscore conforme as edições aplicáveis. Um campo em **Manter** conserva o valor individual. O campo de Gamerscore vazio também conserva o valor.
+
+Confira os registros afetados e as diferenças antes de aplicar. Resolva incompatibilidades de cobertura, chaves, platina e listas antes de confirmar. IDs e chaves individuais ficam nos editores próprios. Consulte [importação e exportação em massa](importacao-de-conquistas.md).
+
 ## Identidade, histórico e validação
 
 O Studio sugere IDs com até 100 caracteres, letras minúsculas, números e hífens entre segmentos. Para colisões na seção, acrescenta um sufixo numérico. O título pode mudar sem alterar o ID. O painel indica **Novo**, **Importado** ou **Modificado** por comparação com a referência original. Trate o original importado como publicado. O Studio protege seus IDs, plataformas das edições, metas de platina, AppIDs, chaves Steam e cobertura publicada.

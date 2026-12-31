@@ -44,9 +44,13 @@ Os objetos importados preservam campos desconhecidos, valores nulos, ausências,
 
 ## Intercâmbio e limites
 
+O módulo `editorial/intercambio-conquistas.ts` converte JSON e CSV para a mesma estrutura temporária. O leitor confere propriedades, tipos e referências. `editorial/lote-conquistas.ts` resolve os alvos por ID e chave Steam, simula as alterações com `guardarRegistro` e usa a biblioteca para conferir as URLs. O resultado confirmado agrega as chaves por edição e preserva os objetos brutos. As fontes entram no grupo Conquistas da ficha.
+
+O editor em `interface/colecoes.tsx` mantém a seleção por ID. Os diálogos de `interface/lote-conquistas.tsx` são carregados sob demanda. Os ajustes de revisão ficam em memória. A confirmação envia um único projeto ao fluxo normal da sessão. O IPC usa leitura UTF-8 limitada e gravação atômica em destino novo. Consulte o [intercâmbio de conquistas](importacao-de-conquistas.md).
+
 O fluxo de exportação cria uma pasta própria para cada tentativa e remove os arquivos parciais se detectar uma falha durante a escrita. Cada arquivo exportado é aberto em modo de criação exclusiva. O código nativo verifica nomes e extensão antes de montar os caminhos de saída.
 
-Cada origem JSON tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.11.1-beta.1 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
+Cada origem JSON ou CSV de conquistas tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.12.0-beta.1 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
 
 ## Visualização editorial
 

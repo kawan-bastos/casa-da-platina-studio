@@ -1,0 +1,5 @@
+formato,versao,jogo,tituloJogo,edicoesProjeto,fontes,id,titulo,descricao,grau,gamerscore,oculta,icone,expansao,edicoes,steam
+"conquistas","1","farol-do-vento","Farol do Vento","[{""id"":""steam"",""plataforma"":""steam"",""appId"":1234567890},{""id"":""steam-classica"",""plataforma"":""steam"",""appId"":1234567891},{""id"":""xbox"",""plataforma"":""xbox""},{""id"":""ps5"",""plataforma"":""playstation""}]","[{""titulo"":""Lista de conquistas do Farol do Vento"",""endereco"":""https://example.org/farol-do-vento/conquistas"",""provedor"":""Estúdio fictício""}]","primeira-luz","Primeira luz","Acenda o farol, depois toque o sino.","Bronze","15","false","https://shared.fastly.steamstatic.com/community_assets/images/apps/1234567890/primeira-luz.jpg","null",,"{""steam"":""FirstLight"",""steam-classica"":""ACH_FIRST_LIGHT""}"
+,,,,,,"guardiao","Guardião do litoral","Obtenha todos os troféus do jogo base.","Platina",,"false",,"null","ps5",
+,,,,,,"eco-do-mar","O “eco” do mar","Encontre a gruta.
+Ouça a mensagem ""Volte ao cais"".",,"25","true",,"ilhas-do-norte","steam|xbox","{""steam"":""North_Echo-01""}"

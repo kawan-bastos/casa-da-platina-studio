@@ -2,7 +2,11 @@
 
 Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa da Platina](https://github.com/kawan-bastos/casa-da-platina). O Studio é independente, gratuito, offline e licenciado sob a [GNU GPLv3](LICENSE).
 
-## Versão 0.11.1-beta.1 · Beta interna
+## Versão 0.12.0-beta.1 · Beta interna
+
+Em **Conquistas**, use **Importar conquistas** para abrir um arquivo JSON ou CSV ou colar JSON. Confira as edições, as chaves Steam e as diferenças antes de confirmar. Selecione várias conquistas para editar a cobertura, a expansão, a visibilidade, o grau e o Gamerscore. **Exportar conquistas** salva o conjunto escolhido ou copia o JSON. Cada lote confirmado ocupa uma ação de desfazer.
+
+Consulte o [guia de intercâmbio](docs/importacao-de-conquistas.md), o [contrato JSON](docs/contratos/conquistas-importacao.schema.json), os exemplos [JSON](docs/exemplos/conquistas-importacao.json) e [CSV](docs/exemplos/conquistas-importacao.csv) e as [instruções de produção com IA](docs/producao-de-conquistas-com-ia.md).
 
 O mantenedor usa o Studio para produzir guias reais e orientar as próximas correções. A avaliação para distribuição pública começa quando a Casa da Platina atingir a versão 1.0.0. Consulte a [estratégia da beta, execução e backups](docs/estrategia-de-beta-interna.md) e o [histórico de alterações](docs/changelog.md).
 

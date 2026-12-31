@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.12.0-beta.1 · Beta interna
+
+- **Importar conquistas** lê JSON, inclusive por colagem, e CSV UTF-8. A revisão mostra distribuição, pendências, conflitos de identidade e diferenças entre registros.
+- A correspondência por edição permite corrigir a cobertura e associar expansões. O Studio conserva os IDs, vínculos e chaves publicados e registra ícones por URL. A inclusão das fontes é opcional.
+- **Exportar conquistas** oferece JSON, CSV e cópia do JSON por seleção, filtros, edição, expansão ou projeto inteiro.
+- A seleção múltipla permite editar edições, expansão, visibilidade, grau e Gamerscore. Cada lote confirmado entra no histórico da sessão como uma única alteração.
+- Publicados o [contrato de intercâmbio 1](importacao-de-conquistas.md), o [schema](contratos/conquistas-importacao.schema.json), os exemplos e as [orientações para produção com IA](producao-de-conquistas-com-ia.md). O projeto continua no formato 1.
+
 ## 0.11.1-beta.1 · Beta interna
 
 - Ampliados provisoriamente os limites da [visualização editorial](previa.md) após o conjunto de PNGs do guia de Sekiro atingir o teto anterior. A preparação admite 16 MiB por PNG e 64 MiB no conjunto. O pedido UTF-8 com Base64 admite 96 MiB.

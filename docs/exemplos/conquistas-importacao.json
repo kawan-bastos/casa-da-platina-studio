@@ -1,0 +1,77 @@
+{
+  "formato": "conquistas",
+  "versao": 1,
+  "jogo": {
+    "id": "farol-do-vento",
+    "titulo": "Farol do Vento"
+  },
+  "edicoes": [
+    {
+      "id": "steam",
+      "plataforma": "steam",
+      "appId": 1234567890
+    },
+    {
+      "id": "steam-classica",
+      "plataforma": "steam",
+      "appId": 1234567891
+    },
+    {
+      "id": "xbox",
+      "plataforma": "xbox"
+    },
+    {
+      "id": "ps5",
+      "plataforma": "playstation"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Lista de conquistas do Farol do Vento",
+      "endereco": "https://example.org/farol-do-vento/conquistas",
+      "provedor": "Estúdio fictício"
+    }
+  ],
+  "conquistas": [
+    {
+      "id": "primeira-luz",
+      "titulo": "Primeira luz",
+      "descricao": "Acenda o farol, depois toque o sino.",
+      "grau": "Bronze",
+      "gamerscore": 15,
+      "oculta": false,
+      "icone": "https://shared.fastly.steamstatic.com/community_assets/images/apps/1234567890/primeira-luz.jpg",
+      "expansao": null,
+      "steam": {
+        "steam": "FirstLight",
+        "steam-classica": "ACH_FIRST_LIGHT"
+      }
+    },
+    {
+      "id": "guardiao",
+      "titulo": "Guardião do litoral",
+      "descricao": "Obtenha todos os troféus do jogo base.",
+      "grau": "Platina",
+      "oculta": false,
+      "expansao": null,
+      "edicoes": [
+        "ps5"
+      ]
+    },
+    {
+      "id": "eco-do-mar",
+      "titulo": "O “eco” do mar",
+      "descricao": "Encontre a gruta.\nOuça a mensagem \"Volte ao cais\".",
+      "gamerscore": 25,
+      "oculta": true,
+      "expansao": "ilhas-do-norte",
+      "edicoes": [
+        "steam",
+        "xbox"
+      ],
+      "steam": {
+        "steam": "North_Echo-01"
+      }
+    }
+  ]
+}

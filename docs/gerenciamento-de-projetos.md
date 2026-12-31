@@ -2,6 +2,8 @@
 
 ## Salvamento
 
+A revisão de um [lote de conquistas](importacao-de-conquistas.md) fica em memória. Ao confirmar, o Studio monta o novo rascunho, verifica o limite de tamanho e entrega o projeto completo à sessão. A importação inclui as referências de mídia, chaves e fontes escolhidas na mesma ação de desfazer. A edição em massa segue a mesma regra. O salvamento automático, a recuperação e a proteção contra alteração externa usam o fluxo normal do projeto.
+
 O Studio tenta gravar 1,5 segundo após a última edição. Se a digitação continuar, faz uma tentativa após até 8 segundos desde a primeira edição pendente. A fila executa uma gravação de cada vez e captura a revisão quando a operação começa. Edições feitas durante a gravação são incluídas na próxima tentativa. O rodapé indica o progresso e a tela do projeto mostra falhas e a ação **Tentar novamente**.
 
 Para um projeto com destino, o salvamento automático grava primeiro a cópia de recuperação, atualiza o arquivo escolhido e remove a cópia de recuperação após a confirmação da escrita. Projetos novos, importados ou recuperados gravam no armazenamento de recuperação até **Salvar projeto** ou **Salvar como** definir um destino. **Salvar como** passa a usar o arquivo escolhido nas gravações seguintes. Se uma gravação automática falhar, a mesma revisão espera uma tentativa manual ou uma nova edição.

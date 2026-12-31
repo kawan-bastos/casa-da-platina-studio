@@ -18,6 +18,10 @@ A exportação de cópias é permissiva para permitir que o autor recupere os da
 
 Desde a 0.4.0, use [Antes de começar e Roteiro](roteiro.md) para escrever a preparação e as etapas. O painel distingue campos pendentes de valores inválidos pelo primeiro diagnóstico disponível. A revisão pública é editada manualmente.
 
+## Intercâmbio de conquistas
+
+O [contrato editorial de conquistas](importacao-de-conquistas.md) tem versão própria. A importação distribui os dados pelos campos existentes de conquistas, edições Steam, fontes e biblioteca. A validação oficial continua exigindo descrição, capítulo, cobertura de edições e correspondências Steam completas para publicação. O intercâmbio permite rascunhos com pendências. Consulte o [schema](contratos/conquistas-importacao.schema.json) para a estrutura do arquivo.
+
 ## Conferência editorial e publicação
 
 A partir da 0.6.0, [Mídias e Fontes e créditos](midias.md) permitem completar a galeria e registrar as conferências. O Studio projeta apenas as referências locais dos campos oficiais de mídia para as cópias de revisão. As imagens com destino preparado exigem entrega separada. As demais referências locais ficam vazias nas cópias JSON e geram um aviso antes da exportação.

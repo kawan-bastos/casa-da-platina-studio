@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Casa da Platina Studio · Intercâmbio de conquistas 1",
+  "description": "A revisão no Studio verifica identidade, referências entre registros, cobertura, endereços e compatibilidade com o projeto.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formato",
+    "versao",
+    "jogo",
+    "conquistas"
+  ],
+  "properties": {
+    "formato": {
+      "const": "conquistas"
+    },
+    "versao": {
+      "const": 1
+    },
+    "jogo": {
+      "$ref": "#/$defs/jogo"
+    },
+    "edicoes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edicao"
+      }
+    },
+    "fontes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fonte"
+      }
+    },
+    "conquistas": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/conquista"
+      },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "texto": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "jogo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "titulo": {
+          "$ref": "#/$defs/texto"
+        }
+      }
+    },
+    "edicao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "plataforma"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "plataforma": {
+          "enum": [
+            "steam",
+            "xbox",
+            "playstation"
+          ]
+        },
+        "appId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967295
+        }
+      },
+      "if": {
+        "required": [
+          "appId"
+        ]
+      },
+      "then": {
+        "properties": {
+          "plataforma": {
+            "const": "steam"
+          }
+        }
+      }
+    },
+    "fonte": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "titulo",
+        "endereco"
+      ],
+      "properties": {
+        "titulo": {
+          "$ref": "#/$defs/texto"
+        },
+        "endereco": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^[Hh][Tt][Tt][Pp][Ss]://",
+          "description": "Domínio com ponto, sem credenciais, porta não padrão ou host numérico. O Studio confere o endereço com URL."
+        },
+        "provedor": {
+          "$ref": "#/$defs/texto"
+        }
+      }
+    },
+    "conquista": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "titulo"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "titulo": {
+          "$ref": "#/$defs/texto"
+        },
+        "descricao": {
+          "$ref": "#/$defs/texto"
+        },
+        "grau": {
+          "enum": [
+            "Bronze",
+            "Prata",
+            "Ouro",
+            "Platina"
+          ]
+        },
+        "gamerscore": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "oculta": {
+          "type": "boolean"
+        },
+        "icone": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://(?:kawan-bastos\\.github\\.io/casa-da-platina/midias/|shared\\.fastly\\.steamstatic\\.com/(?:store_item_assets/steam/apps|community_assets/images/apps)/[0-9]+/|m\\.exophase\\.com/(?:steam|psn)/awards/)[^?#]*\\.(?:[aA][vV][iI][fF]|[wW][eE][bB][pP]|[jJ][pP][eE]?[gG]|[pP][nN][gG])(?:[?#].*)?$",
+          "description": "O Studio também verifica o endereço normalizado e os destinos locais."
+        },
+        "expansao": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "edicoes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "steam": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          }
+        }
+      }
+    }
+  }
+}
