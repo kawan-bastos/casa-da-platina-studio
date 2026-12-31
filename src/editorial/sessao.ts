@@ -97,7 +97,8 @@ export class SessaoDeProjeto {
     // As declarações correspondem ao conteúdo que o autor conferiu. Desfazer recupera ambas as partes.
     if (projeto.tipo === 'guia' && anterior.tipo === 'guia' && projeto.revisaoEditorial
       && projeto.revisaoEditorial === anterior.revisaoEditorial
-      && (projeto.rascunho !== anterior.rascunho || projeto.biblioteca !== anterior.biblioteca)) {
+      && (projeto.rascunho !== anterior.rascunho || projeto.biblioteca !== anterior.biblioteca
+        || projeto.cartografia !== anterior.cartografia)) {
       projeto = { ...projeto, revisaoEditorial: undefined };
     }
     this.anteriores.push(this.estado.projeto);

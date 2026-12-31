@@ -52,6 +52,9 @@ function registros(mapa: ObjetoJson, grupo: Grupo) {
 
 function novoId(p: ProjetoDeGuia, grupo: Grupo, titulo: string) {
   const usados = new Set<Json>();
+  if (grupo === 'marcadores') {
+    for (const r of p.cartografia?.pendentes ?? []) usados.add(r.ponto.identificador);
+  }
   for (const mapa of [mapaDe(p), objetoOuVazio(p.original?.mapa?.mapa)]) {
     for (const r of registros(mapa, grupo)) usados.add(r.identificador);
   }
@@ -68,6 +71,12 @@ export function dependencias(p: ProjetoDeGuia, grupo: Grupo, r: ObjetoJson) {
   const refs = grupo === 'regioes' ? itens(r.marcadores) : pontosDe(mapa).filter(pt =>
     grupo === 'camadas' ? pt.camada === id : ids(pt.destinosNoMapa).includes(id));
   const motivos = refs.map(tituloMapa);
+  for (const r of p.cartografia?.pendentes ?? []) {
+    if (grupo === 'regioes' ? r.regiao === id : grupo === 'camadas' ? r.ponto.camada === id :
+      idMapa(r.ponto) === id || ids(r.ponto.destinosNoMapa).includes(id)) {
+      motivos.push('Fila · ' + tituloMapa(r.ponto));
+    }
+  }
   if (importado(p, grupo, r)) motivos.unshift('Identidade importada');
   if (grupo === 'regioes' && (avancada(r) || !Array.isArray(r.marcadores) || refs.length !== r.marcadores.length)) {
     motivos.unshift('Terreno avançado ou marcadores inválidos');
@@ -146,7 +155,12 @@ export function guardarPonto(p: ProjetoDeGuia, regiao: ObjetoJson, anterior: Obj
     ponto = { ...ponto, identificador: anterior ? anterior.identificador : novoId(p, 'marcadores', tituloMapa(ponto)) };
   }
   const marcadores = anterior ? substituir(bruto, anterior, ponto) : ponto ? [...bruto, ponto] : bruto;
-  return editarEstrutura(p, 'regioes', regiao, { marcadores });
+  const novo = editarEstrutura(p, 'regioes', regiao, { marcadores });
+  if (!ponto && anterior && p.cartografia) {
+    const pesquisas = p.cartografia.pesquisas.filter(r => r.identificador !== idMapa(anterior));
+    return { ...novo, cartografia: { ...p.cartografia, pesquisas } };
+  }
+  return novo;
 }
 
 export function indexarMapa(p: ProjetoDeGuia) {
@@ -177,14 +191,14 @@ export function indexarMapa(p: ProjetoDeGuia) {
       entradas.set(destino, refs);
     }
   }
-  function analisar(regiao: ObjetoJson, ponto: ObjetoJson, anterior = ponto) {
+  function analisar(regiao: ObjetoJson, ponto: ObjetoJson, anterior: ObjetoJson | null = ponto) {
     const tamanho = tamanhoRegiao(regiao);
     const problemas: string[] = [];
     const termos = [tituloMapa(regiao), idMapa(regiao), idMapa(ponto), texto(ponto.titulo), texto(ponto.texto), texto(ponto.termos_busca)];
     const camada = porCamada.get(texto(ponto.camada));
     if (camada) termos.push(tituloMapa(camada), idMapa(camada));
     else problemas.push('Camada inválida');
-    if (porPonto.get(idMapa(ponto)) !== anterior) problemas.push('ID inválido ou repetido');
+    if (porPonto.get(idMapa(ponto)) !== (anterior ?? undefined)) problemas.push('ID inválido ou repetido');
     if (!ehTexto(ponto.titulo) || !ehTexto(ponto.texto)) problemas.push('Título ou descrição pendente');
     if (!avancada(regiao) && (!tamanho || !dentro(tamanho, ponto.x, ponto.y))) problemas.push('Coordenadas inválidas');
     let vinculado = !!ponto.capitulo || !!entradas.get(idMapa(ponto))?.length;
@@ -200,7 +214,7 @@ export function indexarMapa(p: ProjetoDeGuia) {
       for (const id of ids(valores)) {
         vinculado = true;
         const alvo = indice.get(id);
-        if (!alvo || alvo === anterior) problemas.push('Referência inválida · ' + id);
+        if (!alvo || alvo === anterior || campo === 'destinosNoMapa' && id === idMapa(ponto)) problemas.push('Referência inválida · ' + id);
         else {
           termos.push(id, tituloMapa(alvo), texto(alvo.texto));
           const lista = listaDoItem.get(alvo);

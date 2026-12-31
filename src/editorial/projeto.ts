@@ -1,4 +1,5 @@
 import { ehIdentificador } from '../validacao-do-guia-online.ts';
+import { cartografiaValida, type CartografiaEditorial } from './intercambio-marcadores.ts';
 import { revisaoEditorialValida, type Conferencia } from './conferencia.ts';
 import { bibliotecaValida, type RegistroDeMidia } from './biblioteca.ts';
 import { escreverJson, lerJson, objeto, type Json, type ObjetoJson } from './json.ts';
@@ -19,6 +20,7 @@ export type ProjetoDeGuia = CabecalhoDoProjeto & {
   tipo: 'guia';
   rascunho: DadosDoGuia;
   biblioteca?: RegistroDeMidia[];
+  cartografia?: CartografiaEditorial;
   revisaoEditorial?: Conferencia[];
   urlsConfirmadas?: string[];
   conferencia?: { instrucoes?: string; midias?: string; autorizacao?: string };
@@ -108,6 +110,7 @@ export function abrirProjeto(texto: string): Projeto {
   if (typeof valor.revisaoContrato === 'string' && /^[0-9a-f]{40}$/.test(valor.revisaoContrato)) {
     if (valor.tipo === 'guia' && dadosDoGuia(valor.rascunho)
       && conferenciaValida(valor.conferencia)
+      && cartografiaValida(valor.cartografia)
       && revisaoEditorialValida(valor.revisaoEditorial)
       && (valor.urlsConfirmadas === undefined || Array.isArray(valor.urlsConfirmadas)
         && valor.urlsConfirmadas.every(url => typeof url === 'string'))
