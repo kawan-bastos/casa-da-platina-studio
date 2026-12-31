@@ -13,6 +13,8 @@ import { conferirEnvelopes, fonteEditorial } from './intercambio.ts';
 import { jsonEquivalente, type Json } from './json.ts';
 import { editorDoCaminho, valorNoCaminho } from './navegacao.ts';
 import { revisaoDoContrato, type DadosDoGuia, type ProjetoDeGuia } from './projeto.ts';
+import { avaliarMarcador, indexarMarcadores } from './lote-marcadores.ts';
+import { idMapa } from './mapas.ts';
 
 export type Diagnostico = {
   nivel: 'Erro' | 'Aviso' | 'Informação';
@@ -167,6 +169,18 @@ export function diagnosticarProjeto(projeto: ProjetoDeGuia, indice = indexarMidi
   }
   for (const erro of revisao) diagnosticos.push({ nivel: 'Erro', origem: 'Revisão', ...erro });
   diagnosticos.push(...midias.diagnosticos);
+  if (projeto.cartografia?.pendentes.length) {
+    const ctx = indexarMarcadores(projeto);
+    for (const [i, r] of projeto.cartografia.pendentes.entries()) {
+      const { problemas, conflitos } = avaliarMarcador(ctx, r);
+      const motivos = [...conflitos, ...problemas];
+      if (!motivos.length) motivos.push('Confirme a posição e os vínculos.');
+      diagnosticos.push({
+        nivel: r.fora ? 'Aviso' : 'Erro', origem: 'Marcadores pendentes', caminho: '/mapa/pendentes/' + i,
+        mensagem: idMapa(r.ponto) + ' · ' + (r.fora ? 'Fora da publicação. ' : '') + motivos.join(' · '),
+      });
+    }
+  }
   const ficha = fichaDe(dados);
   const revisado = projeto.revisaoEditorial?.length === criterios.length;
   if (!revisado) diagnosticos.push({ nivel: 'Aviso', origem: 'Revisão editorial', mensagem: 'Há conferências humanas pendentes em Publicação.' });

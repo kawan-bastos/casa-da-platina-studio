@@ -1,13 +1,16 @@
 import { ehMidiaDeGuiaOficial } from '../midias-dos-guias-oficiais.ts';
 import { arquivoDaImagem, type ImagemLocal } from './biblioteca.ts';
 import { dentro } from './cartografia.ts';
-import { ids, indexarIds, itens, objetoOuVazio, texto } from './editores.ts';
+import { limiteDePixels } from './dimensoes-imagem.ts';
+import { manterChave } from './preparacao.ts';
+import { aplica, fichaDe, ids, indexarIds, itens, objetoOuVazio, texto } from './editores.ts';
 import { camposPonto, conferirPonto, type BaseRaster, type LoteMarcadores, type RegistroMarcador } from './intercambio-marcadores.ts';
 import { type Json, type ObjetoJson } from './json.ts';
 import { avancada, alterarMapa, idMapa, indexarMapa, mapaDe, pontosDe, tamanhoRegiao, type IndiceMapa } from './mapas.ts';
 import { identificarGuia, type ProjetoDeGuia } from './projeto.ts';
 
 const hashes = new WeakMap<ImagemLocal, Promise<string>>();
+const calculados = new WeakMap<ImagemLocal, string>();
 async function hash(local: ImagemLocal) {
   const bytes = await arquivoDaImagem(local).arrayBuffer();
   const digest = await crypto.subtle.digest('SHA-256', bytes);
@@ -17,7 +20,9 @@ async function hash(local: ImagemLocal) {
 export function baseRaster(regiao: ObjetoJson): BaseRaster | undefined {
   const tamanho = tamanhoRegiao(regiao);
   const imagem = texto(regiao.imagem);
-  if (tamanho && imagem && !avancada(regiao)) return { ...tamanho, imagem, regiao: idMapa(regiao), unidade: 'px' };
+  if (tamanho && imagem && !avancada(regiao) && tamanho.largura * tamanho.altura <= limiteDePixels) {
+    return { ...tamanho, imagem, regiao: idMapa(regiao), unidade: 'px' };
+  }
 }
 
 export async function identificarBases(p: ProjetoDeGuia) {
@@ -31,6 +36,7 @@ export async function identificarBases(p: ProjetoDeGuia) {
       const calculo = hashes.get(local) ?? hash(local);
       hashes.set(local, calculo);
       base.sha256 = await calculo;
+      calculados.set(local, base.sha256);
     }
     bases.set(base.regiao, base);
   }
@@ -45,14 +51,17 @@ export function correspondeBase(origem?: BaseRaster, atual?: BaseRaster) {
 
 export function indexarMarcadores(p: ProjetoDeGuia, indice = indexarMapa(p)) {
   const regioes = indexarIds(indice.regioes, idMapa);
-  const locais = new Set(p.biblioteca?.filter(m => 'dados' in m).map(m => m.referencia));
+  const locais = new Map(p.biblioteca?.flatMap(m => 'dados' in m ? [[m.referencia, m] as const] : []));
   const originais = objetoOuVazio(p.original?.mapa?.mapa);
   const reservados = new Set(pontosDe(originais).map(idMapa));
+  const camadasOriginais = new Set(itens(originais.camadas).map(idMapa));
   const anteriores = new Map(indice.pontos.map(({ ponto, regiao }) => [idMapa(ponto), regiao]));
   const pendentes = new Map(p.cartografia?.pendentes.map(r => [idMapa(r.ponto), r]));
   const pesquisas = new Map(p.cartografia?.pesquisas.map(r => [r.identificador, r.pesquisa]));
   const midia = (ref: Json) => ehMidiaDeGuiaOficial(ref) || locais.has(texto(ref));
-  return { p, indice, regioes, reservados, anteriores, pendentes, pesquisas, midia };
+  const edicoes = itens(fichaDe(p.rascunho).edicoes);
+  const listaDoItem = new Map(indice.objetivos.map(({ lista, item }) => [item, lista]));
+  return { p, indice, regioes, reservados, anteriores, pendentes, pesquisas, midia, edicoes, listaDoItem, locais, camadasOriginais };
 }
 
 export type IndiceMarcadores = ReturnType<typeof indexarMarcadores>;
@@ -98,6 +107,8 @@ export function avaliarMarcador(ctx: IndiceMarcadores, r: RegistroMarcador, base
   const anterior = indice.porPonto.get(id);
   const regiao = regioes.get(r.regiao);
   const base = bases?.get(r.regiao) ?? (regiao && baseRaster(regiao));
+  const local = base && ctx.locais.get(base.imagem);
+  if (base && local && !bases) base.sha256 = calculados.get(local);
   const problemas: string[] = [];
   const conflitos: string[] = [];
   if (anteriores.has(id) && !anterior || !anterior && reservados.has(id)) conflitos.push('ID reservado ou ambíguo.');
@@ -114,9 +125,16 @@ export function avaliarMarcador(ctx: IndiceMarcadores, r: RegistroMarcador, base
   else if (!corresponde) problemas.push('Correspondência da imagem base pendente.');
   const analise = indice.analisar(regiao ?? {}, { ...r.ponto, ...r.posicao }, anterior ?? null);
   const referencias = analise.problemas.filter(m => m !== 'Coordenadas inválidas' && m !== 'ID inválido ou repetido');
+  const vinculados = [
+    ...ids(r.ponto.conquistas).map(id => indice.porMeta.get(id)),
+    ...ids(r.ponto.itens).map(id => ctx.listaDoItem.get(indice.porItem.get(id)!)),
+  ].filter((v): v is ObjetoJson => !!v && v.edicoes !== undefined);
+  if (ctx.edicoes.length && vinculados.length && !ctx.edicoes.some(e => vinculados.every(v => aplica(v, e)))) {
+    referencias.push('Conquistas e itens sem edição comum.');
+  }
   problemas.push(...referencias);
   if (r.estado === 'proposta') problemas.push('Aguardando revisão visual.');
-  const posicao = corresponde && !invalida ? r.posicao : undefined;
+  const posicao = corresponde && !invalida && !!base && midia(base.imagem) ? r.posicao : undefined;
   return { anterior, regiao, base, corresponde, invalida, problemas, conflitos, referencias, posicao, termos: analise.termos };
 }
 
@@ -139,6 +157,7 @@ export function revisarMarcadores(ctx: IndiceMarcadores, lote: LoteMarcadores, b
       || r.marcadores.length !== itens(r.marcadores).length)) erros.push('Corrija as coleções e identidades do mapa.');
   const novas = lote.camadas.filter(c => criar.has(idMapa(c)) && !indice.porCamada.has(idMapa(c)));
   const camadaNova = new Set(novas.map(idMapa));
+  if (novas.some(c => ctx.camadasOriginais.has(idMapa(c)))) erros.push('A identidade da camada está reservada na fonte original.');
   if (novas.some(c => c.icone && !ctx.midia(c.icone))) erros.push('Confira os ícones das novas camadas.');
   const contagem = new Map<string, number>();
   const linhas = lote.marcadores.map((entrada, i) => {
@@ -150,7 +169,7 @@ export function revisarMarcadores(ctx: IndiceMarcadores, lote: LoteMarcadores, b
     const selecionada = (!atualizacao || atualizar) && !ajuste?.ignorar;
     const regiao = ajuste?.regiao ?? entrada.regiao;
     const camada = ajuste?.camada ?? entrada.ponto.camada;
-    let ponto = { ...entrada.ponto, camada };
+    let ponto: ObjetoJson = { ...entrada.ponto, camada };
     const conflitos: string[] = [];
     try {
       ponto = camposOficiais(mesclar(anterior, mesclar(pendente?.ponto, ponto)));
@@ -210,9 +229,9 @@ function aplicar(p: ProjetoDeGuia, registros: RegistroMarcador[], confirmados: S
     const marcadores = itens(r.marcadores).map(pt => {
       const atualizado = pontos.get(idMapa(pt));
       pontos.delete(idMapa(pt));
-      return atualizado ?? pt;
+      return atualizado ? manterChave(pt, atualizado) : pt;
     });
-    return { ...r, marcadores: [...marcadores, ...pontos.values()] };
+    return manterChave(r, { ...r, marcadores: [...marcadores, ...pontos.values()] });
   });
   return alterarMapa(novo, { regioes, camadas: [...itens(mapa.camadas), ...novas] });
 }

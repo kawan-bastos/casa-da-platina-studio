@@ -127,6 +127,7 @@ export function cartografiaValida(valor: Json | undefined) {
   if (valor === undefined) return true;
   if (!objeto(valor) || !Array.isArray(valor.pendentes) || !Array.isArray(valor.pesquisas)) return false;
   try {
+    conferirObjeto(valor, ['pendentes', 'pesquisas'], 'Cartografia editorial');
     const pendentes = valor.pendentes.map(r => conferirRegistro(r, 'Fila', true).ponto.identificador);
     const pesquisas = lista(valor.pesquisas, ['identificador', 'pesquisa'], 'Pesquisa');
     for (const r of pesquisas) conferirPesquisa(r.pesquisa, 'Pesquisa');

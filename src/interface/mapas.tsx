@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { atualizarFila, avaliarMarcador, confirmarMarcador, identificarBases, indexarMarcadores } from '../editorial/lote-marcadores.ts';
 import type { BaseRaster, RegistroMarcador } from '../editorial/intercambio-marcadores.ts';
 import { FilaMarcadores, PainelPendente } from './fila-marcadores.tsx';
@@ -207,12 +207,19 @@ export function Mapas({ caminho }: { caminho?: string }) {
   const [operacao, ferramenta] = useState<{ modo: Modo; base: ProjetoDeGuia }>();
   const modo = operacao?.base === projeto ? operacao.modo : 'navegar';
   const [rascunho, editar] = useState<Rascunho>();
-  const [fila, exibirFila] = useState(false);
+  const [fila, exibirFila] = useState(partes[2] === 'pendentes');
   const [proximo, sugerir] = useState<string>();
   const [imagemConfirmada, conferirImagem] = useState('');
   const [erro, avisar] = useState('');
   const [lista, exibirLista] = useState(true);
   const [propriedades, exibirPropriedades] = useState(true);
+  const abrirDiagnostico = useRef(partes[2] === 'pendentes');
+  useEffect(() => {
+    if (!abrirDiagnostico.current || !identificadas) return;
+    abrirDiagnostico.current = false;
+    const registro = projeto.cartografia?.pendentes[Number(partes[3])];
+    if (registro) escolherPendente(registro);
+  }, [identificadas, projeto, caminho]);
   const pendente = rascunho?.base === projeto ? rascunho.pendente : undefined;
   const regiao = pendente ? ctx.regioes.get(pendente.regiao) : regioes.find(r => chave(r) === reg) ?? regioes[0];
   const camada = camadas.find(c => chave(c) === cam) ?? camadas[0];

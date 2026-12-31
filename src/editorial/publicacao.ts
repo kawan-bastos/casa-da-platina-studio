@@ -52,6 +52,7 @@ function relatorio(projeto: ProjetoDeGuia, resultado: DiagnosticoDoProjeto, data
     '- Conquistas · ' + itens(ficha.conquistas).length,
     '- Capítulos · ' + capitulos.length + ' · Etapas · ' + capitulos.reduce((n, c) => n + itens(c.passos).length, 0),
     '- Listas · ' + listas.length + ' · Itens · ' + listas.reduce((n, l) => n + itens(l.itens).length, 0),
+    ...(projeto.cartografia?.pendentes.length ? ['- Marcadores pendentes deixados fora pelo autor · ' + projeto.cartografia.pendentes.length] : []),
     '',
     '## Validação e compatibilidade',
     '',
