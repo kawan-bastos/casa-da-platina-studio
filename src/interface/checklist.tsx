@@ -3,7 +3,7 @@ import { usarMidias } from './imagem.tsx';
 import { memo, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ehTexto } from '../validacao-do-guia-online.ts';
 import {
-  adicionarItens, alterarItem, alterarLista, criarLista, indexarChecklist, indexarReferencias, preverItens,
+  adicionarItens, alterarItem, alterarLista, criarLista, indexarChecklist, indexarReferencias, marcarColecionaveis, preverItens,
   removerChecklist, reordenarChecklist, transferirItem, vincularLista,
   type IndiceChecklist, type Referencia,
 } from '../editorial/checklist.ts';
@@ -15,6 +15,8 @@ import { mensagemDeErro } from '../editorial/sessao.ts';
 import { Dialogo, usarConfirmacao } from './dialogo.tsx';
 import { BotoesDeOrdem, Ordenacao } from './ordenacao.tsx';
 import { Opcoes } from './propriedades.tsx';
+import { ImportarChecklist } from './importar-checklist.tsx';
+import { ExportarChecklist } from './exportar-checklist.tsx';
 
 export type SelecaoChecklist = { lista: number; item?: number };
 type Acao = 'lista' | 'item' | 'lote' | 'duplicar' | 'remover' | 'mover';
@@ -47,7 +49,9 @@ const Resumo = memo(function Resumo({ registro, central, problema, total, edicoe
   </>;
 });
 
-function Navegacao({ indice, lista, item, filtros, filtrar, selecionar, criar, mover, central }: {
+function Navegacao({ indice, lista, item, filtros, filtrar, selecionar, criar, mover, central, marcados, marcar }: {
+  marcados: Set<number>;
+  marcar: (registros: ObjetoJson[], ativo: boolean) => void;
   indice: IndiceChecklist;
   lista?: ObjetoJson;
   item?: ObjetoJson;
@@ -110,6 +114,11 @@ function Navegacao({ indice, lista, item, filtros, filtrar, selecionar, criar, m
       <option value="referencias">Com referências</option>
       <option value="pendencias">Com pendências</option>
     </select>
+    {linhas.length > 0 && <label className="check">
+      <input type="checkbox" checked={linhas.every(({ r }) => marcados.has(chave(r)))}
+        onChange={e => marcar(linhas.map(l => l.r), e.currentTarget.checked)} />
+      Selecionar {central ? 'itens' : 'listas'} visíveis
+    </label>}
     {filtrando ? <div className="linha-acao">
       <small>{atual && !visivel ? 'Seleção fora do filtro.' : 'Ordem do guia'}</small>
       <button className="botao" onClick={() => filtrar({})}>Limpar filtros</button>
@@ -117,9 +126,13 @@ function Navegacao({ indice, lista, item, filtros, filtrar, selecionar, criar, m
     {!linhas.length && <p className="dica">{filtrando ? 'Nenhum resultado.' : central ? 'Adicione o primeiro item.' : 'Crie uma lista para começar.'}</p>}
     <div className="registros">
       <Ordenacao {...ordem} total={filtrando ? 0 : ordem.total}>{linha => linhas.map(({ r, posicao, problema, total }) =>
-        linha(posicao, <button className="registro" data-checklist={chave(r)} aria-current={atual === r} onClick={() => selecionar(r)}>
-          <Resumo registro={r} {...{ central, problema, total }} edicoes={central ? undefined : edicoes} />
-        </button>, chave(r)))}</Ordenacao>
+        linha(posicao, <div className="registro-selecionavel">
+          <input type="checkbox" aria-label={'Selecionar ' + (central ? texto(r.texto) : nome(r))}
+            checked={marcados.has(chave(r))} onChange={e => marcar([r], e.currentTarget.checked)} />
+          <button className="registro" data-checklist={chave(r)} aria-current={atual === r} onClick={() => selecionar(r)}>
+            <Resumo registro={r} {...{ central, problema, total }} edicoes={central ? undefined : edicoes} />
+          </button>
+        </div>, chave(r)))}</Ordenacao>
     </div>
   </section>;
 }
@@ -303,6 +316,19 @@ export function Checklist({ projeto, alterar, selecao, selecionar, abrir, roteir
   const [filtros, filtrar] = useState<Filtros>({});
   const [filtrosItens, filtrarItens] = useState<Filtros>({});
   const [operacao, dialogo] = useState<{ acao: Acao; projeto: ProjetoDeGuia }>();
+  const [lote, abrirLote] = useState<'importar' | 'exportar'>();
+  const [selecaoLote, selecionarLote] = useState(new Set<number>());
+  const marcados = useMemo(() => new Set(listas.flatMap(l => [l, ...itens(l.itens)]).map(chave)
+    .filter(id => selecaoLote.has(id))), [listas, selecaoLote]);
+  const totalListas = listas.filter(l => marcados.has(chave(l))).length;
+  function marcar(registros: ObjetoJson[], ativo: boolean) {
+    const novo = new Set(marcados);
+    for (const r of registros) {
+      if (ativo) novo.add(chave(r));
+      else novo.delete(chave(r));
+    }
+    selecionarLote(novo);
+  }
   const [erro, avisar] = useState('');
   const lista = (selecao?.item && listas.find(l => itens(l.itens).some(v => chave(v) === selecao.item))) ||
     listas.find(l => chave(l) === selecao?.lista) || listas[0];
@@ -351,9 +377,23 @@ export function Checklist({ projeto, alterar, selecao, selecionar, abrir, roteir
   }
 
   return <div className="grade-checklist">
-    <Navegacao {...{ indice, lista, filtros, filtrar, mover }} central={false} selecionar={l => escolher(l)} criar={abrirDialogo} />
+    <div className="acoes-lista">
+      <button className="botao" onClick={() => abrirLote('importar')}>Importar checklist</button>
+      <button className="botao" disabled={!listas.length} onClick={() => abrirLote('exportar')}>Exportar checklist</button>
+      {marcados.size > 0 && <>
+        <small>{totalListas} listas · {marcados.size - totalListas} itens selecionados</small>
+        <button className="botao" onClick={() => abrirLote('exportar')}>Exportar seleção</button>
+        {totalListas > 0 && <>
+          <button className="botao" onClick={() => executar(() => marcarColecionaveis(projeto, marcados, true))}>Marcar listas como colecionáveis</button>
+          <button className="botao" onClick={() => executar(() => marcarColecionaveis(projeto, marcados, false))}>Retirar marca de colecionáveis</button>
+        </>}
+        <button className="botao" onClick={() => selecionarLote(new Set())}>Limpar seleção</button>
+      </>}
+    </div>
+    {erro && <p className="texto-erro" role="alert">{erro}</p>}
+    <Navegacao {...{ indice, lista, filtros, filtrar, mover, marcados, marcar }} central={false} selecionar={l => escolher(l)} criar={abrirDialogo} />
     {lista && <>
-      <Navegacao {...{ indice, lista, item }} key={chave(lista)} central filtros={filtrosItens} filtrar={filtrarItens}
+      <Navegacao {...{ indice, lista, item, marcados, marcar }} key={chave(lista)} central filtros={filtrosItens} filtrar={filtrarItens}
         mover={(de, para) => mover(de, para, lista)} selecionar={v => escolher(lista, v)} criar={abrirDialogo} />
       <section className="propriedades campos-editor" key={chave(item ?? lista)}>
         <div className="cabecalho-lista">
@@ -363,7 +403,6 @@ export function Checklist({ projeto, alterar, selecao, selecionar, abrir, roteir
         <small data-campo="id">ID · {texto((item ?? lista).id)} {protegido && '· Importado'}</small>
         {protegido && <p className="dica">Preserve o objetivo publicado. Duplique para criar outro objetivo.</p>}
         {problema && <small className="texto-erro">{problema}</small>}
-        {erro && <p className="texto-erro" role="alert">{erro}</p>}
         {item ? <>
           <small>{nome(lista)} · {cobertura(lista, indice.edicoes)}</small>
           <label data-campo="texto">Texto<textarea rows={5} value={texto(item.texto)} aria-invalid={!ehTexto(item.texto)}
@@ -389,5 +428,7 @@ export function Checklist({ projeto, alterar, selecao, selecionar, abrir, roteir
       </section>
     </>}
     {acao && <Cadastro {...{ acao, lista, item, indice, confirmar }} fechar={() => dialogo(undefined)} />}
+    {lote === 'importar' && <ImportarChecklist projeto={projeto} alterar={alterar} fechar={() => abrirLote(undefined)} />}
+    {lote === 'exportar' && <ExportarChecklist projeto={projeto} selecao={marcados} fechar={() => abrirLote(undefined)} />}
   </div>;
 }

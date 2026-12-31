@@ -475,12 +475,15 @@ dialog:has(.lote-conquistas, .lote-roteiro) { width: min(880px, calc(100% - 38px
   align-items: start;
 }
 .grade-checklist .lista-editor { gap: 9px; }
+.grade-checklist > .acoes-lista, .grade-checklist > .texto-erro { grid-column: 1/-1; }
+.grade-checklist .registro-selecionavel { flex: 1; min-width: 0; }
+.grade-checklist .registro-selecionavel > input { cursor: pointer; }
+.grade-checklist .lista-editor .registros { max-height: max(200px, calc(100vh - 510px)); }
 .grade-checklist .cabecalho-lista { flex-wrap: wrap; gap: 6px; }
 .grade-checklist h3 { margin: 0; }
 .grade-checklist .registro { min-width: 0; padding: 9px 10px; overflow-wrap: anywhere; }
 .grade-checklist .registro strong { font-weight: 550; }
 .grade-checklist .registro small:empty { display: none; }
-.grade-checklist .registros { max-height: max(200px, calc(100vh - 430px)); }
 .grade-checklist .propriedades { overflow-wrap: anywhere; }
 .grade-checklist .vinculos small { display: block; }
 .grade-checklist .check { align-items: start; }
@@ -493,7 +496,7 @@ dialog:has(.cadastro-checklist) { width: min(620px, calc(100% - 38px)); }
 @media (max-width: 1180px) {
   .grade-checklist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grade-checklist .propriedades { grid-column: 1/-1; }
-  .grade-checklist .registros { max-height: 30vh; }
+  .grade-checklist .lista-editor .registros { max-height: 30vh; }
 }
 @media (max-width: 680px) {
   .grade-checklist { grid-template-columns: minmax(0, 1fr); }

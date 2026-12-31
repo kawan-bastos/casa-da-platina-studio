@@ -64,6 +64,7 @@ async fn exportar_conquistas(
         let (titulo, nome) = match tipo.as_deref() {
             None => ("Exportar conquistas", "conquistas"),
             Some("roteiro") if !csv => ("Exportar roteiro", "roteiro"),
+            Some("checklist") if !csv => ("Exportar checklist", "checklist"),
             Some("contexto") if !csv => ("Exportar contexto editorial", "contexto-editorial"),
             _ => return Err("Formato de exportação inválido.".into()),
         };

@@ -106,7 +106,7 @@ export function indexarChecklist(p: ProjetoDeGuia, refs?: ReturnType<typeof inde
   }
 
   return {
-    listas, edicoes, publicadas, publicados, referencias, problemaLista, problemaItem, bloqueio,
+    listas, edicoes, publicadas, publicados, referencias, refsListas, problemaLista, problemaItem, bloqueio,
     idsListas: new Set([...indiceListas.porId.keys(), ...publicadas.keys(), ...refsListas.keys()]),
     idsItens: new Set([...indiceItens.porId.keys(), ...publicados.keys(), ...refsItens.keys()]),
   };
