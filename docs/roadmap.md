@@ -17,6 +17,7 @@
 | **0.11.0-beta.1** | [Visualização editorial na Casa da Platina](previa.md) e [edição de parágrafos sobre a platina](editores.md#sobre-a-platina-e-informações-do-jogo). |
 | **0.11.1-beta.1** | Ampliação provisória dos [limites da visualização editorial](previa.md#rascunhos-e-limites) para a autoria de Sekiro. |
 | **0.12.0-beta.1** | [Intercâmbio de conquistas](importacao-de-conquistas.md) em JSON e CSV, comparação por campo, seleção múltipla e edição em massa. |
+| **0.13.0-beta.1** | [Intercâmbio de roteiros](importacao-de-roteiros.md), revisão de vínculos, seleção múltipla e [contexto editorial](contexto-editorial.md). |
 
 ## Limites da 0.7.0
 

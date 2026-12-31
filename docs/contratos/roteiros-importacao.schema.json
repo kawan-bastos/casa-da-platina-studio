@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Casa da Platina Studio · Roteiro 1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "formato": {
+      "const": "roteiro"
+    },
+    "versao": {
+      "const": 1
+    },
+    "jogo": {
+      "$ref": "#/$defs/jogo"
+    },
+    "capitulos": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/capitulo"
+      },
+      "minItems": 1
+    },
+    "conquistas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "capitulo": {
+            "$ref": "#/$defs/id"
+          },
+          "passos": {
+            "$ref": "#/$defs/ids"
+          }
+        },
+        "required": [
+          "id",
+          "capitulo"
+        ]
+      }
+    },
+    "marcadores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "identificador": {
+            "$ref": "#/$defs/id"
+          },
+          "regiao": {
+            "$ref": "#/$defs/id"
+          },
+          "capitulo": {
+            "$ref": "#/$defs/id"
+          },
+          "passo": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "required": [
+          "identificador",
+          "regiao",
+          "capitulo"
+        ]
+      }
+    },
+    "fontes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "titulo": {
+            "$ref": "#/$defs/texto"
+          },
+          "endereco": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://[^/\\s:@]+\\.[^/\\s:@]+(?:[/?#].*)?$"
+          },
+          "provedor": {
+            "$ref": "#/$defs/texto"
+          }
+        },
+        "required": [
+          "titulo",
+          "endereco"
+        ]
+      }
+    }
+  },
+  "required": [
+    "formato",
+    "versao",
+    "jogo",
+    "capitulos"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "texto": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "jogo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "titulo": {
+          "$ref": "#/$defs/texto"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "segundo": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "capitulo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "legado": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "titulo": {
+          "$ref": "#/$defs/texto"
+        },
+        "local": {
+          "$ref": "#/$defs/texto"
+        },
+        "expansao": {
+          "$ref": "#/$defs/id"
+        },
+        "listas": {
+          "$ref": "#/$defs/ids"
+        },
+        "aviso": {
+          "$ref": "#/$defs/texto"
+        },
+        "passos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/etapa"
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "required": [
+            "legado"
+          ]
+        }
+      ]
+    },
+    "etapa": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "legado": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "titulo": {
+          "$ref": "#/$defs/texto"
+        },
+        "onde": {
+          "$ref": "#/$defs/texto"
+        },
+        "itens": {
+          "$ref": "#/$defs/ids"
+        },
+        "instrucoes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/texto"
+          },
+          "minItems": 1
+        },
+        "conferir": {
+          "$ref": "#/$defs/texto"
+        },
+        "aviso": {
+          "$ref": "#/$defs/texto"
+        },
+        "foto": {
+          "$ref": "#/$defs/foto"
+        },
+        "video": {
+          "$ref": "#/$defs/video"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "required": [
+            "legado"
+          ]
+        }
+      ]
+    },
+    "foto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "imagem": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://(?:kawan-bastos\\.github\\.io/casa-da-platina/midias/|shared\\.fastly\\.steamstatic\\.com/(?:store_item_assets/steam/apps|community_assets/images/apps)/[0-9]+/|m\\.exophase\\.com/(?:steam|psn)/awards/)[^?#]+\\.(?:[aA][vV][iI][fF]|[wW][eE][bB][pP]|[jJ][pP][eE]?[gG]|[pP][nN][gG])(?:[?#].*)?$"
+        },
+        "descricao": {
+          "$ref": "#/$defs/texto"
+        }
+      },
+      "required": [
+        "imagem",
+        "descricao"
+      ]
+    },
+    "video": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "video": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{11}$"
+        },
+        "titulo": {
+          "$ref": "#/$defs/texto"
+        },
+        "canal": {
+          "$ref": "#/$defs/texto"
+        },
+        "inicio": {
+          "$ref": "#/$defs/segundo"
+        },
+        "fim": {
+          "$ref": "#/$defs/segundo"
+        },
+        "resumo": {
+          "$ref": "#/$defs/texto"
+        }
+      },
+      "required": [
+        "video",
+        "titulo",
+        "canal",
+        "inicio"
+      ],
+      "$comment": "O Studio exige fim posterior ao início."
+    }
+  },
+  "$comment": "Os campos editoriais podem ser omitidos em atualizações. O Studio verifica os campos obrigatórios após a mesclagem, identidades, vínculos, tempos e política de URLs."
+}

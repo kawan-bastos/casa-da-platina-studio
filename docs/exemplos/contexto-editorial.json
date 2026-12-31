@@ -1,0 +1,90 @@
+{
+  "formato": "contexto-editorial",
+  "versao": 1,
+  "jogo": {
+    "id": "farol-de-inverno",
+    "titulo": "O Farol de Inverno"
+  },
+  "edicoes": [
+    {
+      "id": "pc",
+      "plataforma": "steam",
+      "rotulo": "PC"
+    }
+  ],
+  "expansoes": [
+    {
+      "id": "nevoeiro",
+      "titulo": "Ilha do Nevoeiro"
+    }
+  ],
+  "conquistas": [
+    {
+      "id": "primeira-luz",
+      "titulo": "Primeira luz",
+      "descricao": "Acenda a lanterna no cais.",
+      "oculta": false,
+      "edicoes": [
+        "pc"
+      ],
+      "listas": [
+        "equipamento"
+      ]
+    },
+    {
+      "id": "sinal",
+      "titulo": "Sinal na névoa",
+      "descricao": "Acione a sirene da ilha.",
+      "oculta": true,
+      "expansao": "nevoeiro"
+    }
+  ],
+  "capitulos": [
+    {
+      "id": "porto",
+      "titulo": "O porto",
+      "local": "Cais norte",
+      "listas": [
+        "equipamento"
+      ],
+      "passos": [
+        {
+          "id": "lanterna",
+          "titulo": "Recolher a lanterna",
+          "onde": "Armazém do cais",
+          "itens": [
+            "lanterna-de-oleo"
+          ]
+        }
+      ]
+    }
+  ],
+  "listas": [
+    {
+      "id": "equipamento",
+      "titulo": "Equipamento",
+      "edicoes": [
+        "pc"
+      ],
+      "itens": [
+        {
+          "id": "lanterna-de-oleo",
+          "texto": "Lanterna de óleo"
+        }
+      ]
+    }
+  ],
+  "regioes": [
+    {
+      "identificador": "costa",
+      "titulo": "Costa",
+      "marcadores": [
+        {
+          "identificador": "armazem",
+          "titulo": "Armazém",
+          "passosRelacionados": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,332 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Casa da Platina Studio · Contexto editorial 1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "formato": {
+      "const": "contexto-editorial"
+    },
+    "versao": {
+      "const": 1
+    },
+    "jogo": {
+      "$ref": "#/$defs/jogo"
+    },
+    "edicoes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "rotulo": {
+            "$ref": "#/$defs/texto"
+          },
+          "plataforma": {
+            "enum": [
+              "steam",
+              "xbox",
+              "playstation"
+            ]
+          },
+          "platina": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "expansoes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "titulo": {
+            "$ref": "#/$defs/texto"
+          }
+        }
+      }
+    },
+    "conquistas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "titulo": {
+            "$ref": "#/$defs/texto"
+          },
+          "descricao": {
+            "$ref": "#/$defs/texto"
+          },
+          "oculta": {
+            "type": "boolean"
+          },
+          "edicoes": {
+            "$ref": "#/$defs/ids"
+          },
+          "expansao": {
+            "$ref": "#/$defs/id"
+          },
+          "capitulo": {
+            "$ref": "#/$defs/id"
+          },
+          "passos": {
+            "$ref": "#/$defs/ids"
+          },
+          "listas": {
+            "$ref": "#/$defs/ids"
+          },
+          "grau": {
+            "$ref": "#/$defs/texto"
+          },
+          "gamerscore": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "capitulos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "legado": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "titulo": {
+            "$ref": "#/$defs/texto"
+          },
+          "local": {
+            "$ref": "#/$defs/texto"
+          },
+          "expansao": {
+            "$ref": "#/$defs/id"
+          },
+          "listas": {
+            "$ref": "#/$defs/ids"
+          },
+          "passos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "legado": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "titulo": {
+                  "$ref": "#/$defs/texto"
+                },
+                "onde": {
+                  "$ref": "#/$defs/texto"
+                },
+                "itens": {
+                  "$ref": "#/$defs/ids"
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "id"
+                  ]
+                },
+                {
+                  "required": [
+                    "legado"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "id"
+            ]
+          },
+          {
+            "required": [
+              "legado"
+            ]
+          }
+        ]
+      }
+    },
+    "listas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "titulo": {
+            "$ref": "#/$defs/texto"
+          },
+          "edicoes": {
+            "$ref": "#/$defs/ids"
+          },
+          "colecionaveis": {
+            "type": "boolean"
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "texto": {
+                  "$ref": "#/$defs/texto"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "itens"
+        ]
+      }
+    },
+    "regioes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "identificador": {
+            "$ref": "#/$defs/id"
+          },
+          "titulo": {
+            "$ref": "#/$defs/texto"
+          },
+          "marcadores": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "identificador": {
+                  "$ref": "#/$defs/id"
+                },
+                "titulo": {
+                  "$ref": "#/$defs/texto"
+                },
+                "capitulo": {
+                  "$ref": "#/$defs/id"
+                },
+                "passo": {
+                  "$ref": "#/$defs/id"
+                },
+                "expansao": {
+                  "$ref": "#/$defs/texto"
+                },
+                "destinosNoMapa": {
+                  "$ref": "#/$defs/ids"
+                },
+                "passosRelacionados": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "capitulo": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "passo": {
+                        "$ref": "#/$defs/id"
+                      }
+                    },
+                    "required": [
+                      "capitulo",
+                      "passo"
+                    ]
+                  }
+                },
+                "revelar_na_etapa": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "passosRelacionados"
+              ]
+            }
+          }
+        },
+        "required": [
+          "marcadores"
+        ]
+      }
+    }
+  },
+  "required": [
+    "formato",
+    "versao",
+    "jogo",
+    "edicoes",
+    "expansoes",
+    "conquistas",
+    "capitulos",
+    "listas",
+    "regioes"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "texto": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "jogo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "titulo": {
+          "$ref": "#/$defs/texto"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  }
+}

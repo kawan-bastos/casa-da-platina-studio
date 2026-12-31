@@ -10,6 +10,8 @@ Cada bloco tem título e pelo menos um parágrafo. Selecione um bloco na lista p
 
 ## Roteiro
 
+Na 0.13.0-beta.1, marque capítulos e etapas nas listas. **Preencher avisos** atua apenas nos registros marcados sem aviso. **Exportar roteiro** inclui todas as etapas de um capítulo marcado ou as etapas avulsas com seu capítulo. **Limpar seleção** encerra a seleção múltipla. Use [Importar roteiro](importacao-de-roteiros.md) para revisar um lote e [Exportar contexto editorial](contexto-editorial.md) para obter o inventário do projeto.
+
 As listas de capítulos e etapas ficam ao lado do formulário em janelas largas. Em janelas estreitas, aparecem acima dele. Escolha um capítulo para editar título, local, expansão, aviso e listas. **Nova etapa** acrescenta um passo ao fim do capítulo. Use **Editar capítulo** para voltar às propriedades do capítulo.
 
 Cada etapa tem título, localização, instruções ordenadas e uma conferência. Escreva uma ação por instrução e descreva na conferência o que o jogador deve observar. Os avisos de capítulo e etapa são opcionais. O formato usa texto simples.

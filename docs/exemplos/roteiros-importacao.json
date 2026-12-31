@@ -1,0 +1,93 @@
+{
+  "formato": "roteiro",
+  "versao": 1,
+  "jogo": {
+    "id": "farol-de-inverno",
+    "titulo": "O Farol de Inverno"
+  },
+  "capitulos": [
+    {
+      "id": "porto",
+      "titulo": "O porto",
+      "local": "Cais norte",
+      "listas": [
+        "equipamento"
+      ],
+      "passos": [
+        {
+          "id": "lanterna",
+          "titulo": "Recolher a lanterna",
+          "onde": "Armazém do cais",
+          "itens": [
+            "lanterna-de-oleo"
+          ],
+          "aviso": "Pegue a lanterna antes de embarcar.",
+          "instrucoes": [
+            "Entre no armazém pela porta azul.",
+            "Recolha a lanterna na prateleira ao lado da janela."
+          ],
+          "conferir": "O inventário mostra a lanterna de óleo."
+        },
+        {
+          "id": "acender",
+          "titulo": "Acender a lanterna",
+          "onde": "Cais norte",
+          "instrucoes": [
+            "Abra o inventário junto ao poste do cais.",
+            "Escolha a lanterna e use Acender."
+          ],
+          "conferir": "A chama ilumina a placa do cais."
+        }
+      ]
+    },
+    {
+      "id": "ilha",
+      "titulo": "A sirene",
+      "local": "Ilha do Nevoeiro",
+      "expansao": "nevoeiro",
+      "passos": [
+        {
+          "id": "sirene",
+          "titulo": "Acionar o sinal",
+          "onde": "Torre da ilha",
+          "instrucoes": [
+            "Suba a escada externa até a plataforma.",
+            "Puxe a alavanca amarela junto ao sino."
+          ],
+          "conferir": "A sirene toca e a luz vermelha acende."
+        }
+      ]
+    }
+  ],
+  "conquistas": [
+    {
+      "id": "primeira-luz",
+      "capitulo": "porto",
+      "passos": [
+        "acender"
+      ]
+    },
+    {
+      "id": "sinal",
+      "capitulo": "ilha",
+      "passos": [
+        "sirene"
+      ]
+    }
+  ],
+  "marcadores": [
+    {
+      "identificador": "armazem",
+      "regiao": "costa",
+      "capitulo": "porto",
+      "passo": "lanterna"
+    }
+  ],
+  "fontes": [
+    {
+      "titulo": "Manual do jogo fictício",
+      "endereco": "https://example.org/farol/manual",
+      "provedor": "Editora fictícia"
+    }
+  ]
+}

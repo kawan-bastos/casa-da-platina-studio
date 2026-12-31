@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.13.0-beta.1 · Beta interna
+
+- [Roteiro](importacao-de-roteiros.md) em JSON versão 1 por arquivo ou colagem. Revisão de diferenças, correspondências, posições, referências, fontes e mídias.
+- Inserção de capítulos e etapas, atualizações parciais e vínculos nas conquistas e no mapa em uma ação reversível.
+- Seleção múltipla, preenchimento de avisos e exportação total ou parcial para arquivo ou área de transferência.
+- [Contexto editorial](contexto-editorial.md) para produção externa e [orientações de pesquisa e redação](producao-de-roteiros-com-ia.md). Projeto interno na versão 1.
+
 ## 0.12.0-beta.1 · Beta interna
 
 - **Importar conquistas** lê JSON, inclusive por colagem, e CSV UTF-8. A revisão mostra distribuição, pendências, conflitos de identidade e diferenças entre registros.

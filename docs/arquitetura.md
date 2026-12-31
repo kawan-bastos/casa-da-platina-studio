@@ -50,7 +50,13 @@ O editor em `interface/colecoes.tsx` mantém a seleção por ID. Os diálogos de
 
 O fluxo de exportação cria uma pasta própria para cada tentativa e remove os arquivos parciais se detectar uma falha durante a escrita. Cada arquivo exportado é aberto em modo de criação exclusiva. O código nativo verifica nomes e extensão antes de montar os caminhos de saída.
 
-Cada origem JSON ou CSV de conquistas tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.12.0-beta.1 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
+Cada origem JSON ou CSV de conquistas tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.13.0-beta.1 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
+
+## Intercâmbio de roteiros
+
+`intercambio-roteiro.ts` verifica a estrutura e usa o leitor JSON com detecção de chaves repetidas. `lote-roteiro.ts` resolve IDs por escopo e monta uma proposta em memória sobre os objetos originais. A inserção em bloco conserva a ordem dos registros anteriores e as chaves de seleção. A conferência de âncoras, a biblioteca, o editor de conquistas e as operações de mapa seguem as regras dos editores individuais.
+
+O diálogo recalcula a proposta diante da seleção e impede a confirmação se a base mudou. A confirmação revalida o lote e entrega um único projeto à sessão. O histórico, a recuperação e os snapshots usam o formato 1. `exportar-roteiro.ts` projeta campos explícitos para o roteiro e o inventário. O diálogo nativo de exportação compartilha os limites e a gravação atômica de conquistas. Consulte o [contrato](importacao-de-roteiros.md).
 
 ## Visualização editorial
 

@@ -4,6 +4,8 @@ O projeto usa o formato 1 e o contrato `b6020645d944047829c8f04c8f45bf6b5e5da891
 
 ## Conferir o guia
 
+Após [importar o roteiro](importacao-de-roteiros.md), confira as conquistas, as etapas de destino, os marcadores, as fontes e a disponibilidade das imagens. Se a ficha ou o mapa publicado mudou, incremente manualmente a revisão correspondente. O JSON de autoria contém um recorte editorial. Use **Publicação** para preparar a contribuição completa.
+
 Abra **Validação** pela navegação lateral ou pelo estado no cabeçalho dos editores. Filtre por erro, aviso ou informação. Os grupos correspondem aos editores disponíveis. Use **Detalhes** para consultar o caminho e o código do contrato. Cada chamada oficial informa seu primeiro problema. A correção de um registro pode revelar outra pendência.
 
 | Estado | Significado |

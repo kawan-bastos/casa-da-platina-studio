@@ -2,7 +2,11 @@
 
 Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa da Platina](https://github.com/kawan-bastos/casa-da-platina). O Studio é independente, gratuito, offline e licenciado sob a [GNU GPLv3](LICENSE).
 
-## Versão 0.12.0-beta.1 · Beta interna
+## Versão 0.13.0-beta.1 · Beta interna
+
+Em **Roteiro**, use **Exportar contexto editorial** para compartilhar os IDs do projeto com uma ferramenta de pesquisa. **Importar roteiro** abre um arquivo JSON ou analisa o texto colado. Confira as diferenças, a ordem e os vínculos antes de confirmar. **Exportar roteiro** salva o roteiro inteiro ou a seleção e permite copiar o JSON. A seleção também permite preencher avisos em massa.
+
+Consulte o [manual de intercâmbio](docs/importacao-de-roteiros.md), o [schema](docs/contratos/roteiros-importacao.schema.json), os [exemplos](docs/exemplos/roteiros-importacao.json), o [contexto editorial](docs/contexto-editorial.md) e as [instruções de produção com IA](docs/producao-de-roteiros-com-ia.md).
 
 Em **Conquistas**, use **Importar conquistas** para abrir um arquivo JSON ou CSV ou colar JSON. Confira as edições, as chaves Steam e as diferenças antes de confirmar. Selecione várias conquistas para editar a cobertura, a expansão, a visibilidade, o grau e o Gamerscore. **Exportar conquistas** salva o conjunto escolhido ou copia o JSON. Cada lote confirmado ocupa uma ação de desfazer.
 
