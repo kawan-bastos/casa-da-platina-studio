@@ -3,7 +3,7 @@ import { arquivoDaImagem, type ImagemLocal } from './biblioteca.ts';
 import { dentro } from './cartografia.ts';
 import { ids, indexarIds, itens, objetoOuVazio, texto } from './editores.ts';
 import { camposPonto, conferirPonto, type BaseRaster, type LoteMarcadores, type RegistroMarcador } from './intercambio-marcadores.ts';
-import { jsonEquivalente, type Json, type ObjetoJson } from './json.ts';
+import { type Json, type ObjetoJson } from './json.ts';
 import { avancada, alterarMapa, idMapa, indexarMapa, mapaDe, pontosDe, tamanhoRegiao, type IndiceMapa } from './mapas.ts';
 import { identificarGuia, type ProjetoDeGuia } from './projeto.ts';
 
@@ -204,6 +204,9 @@ function aplicar(p: ProjetoDeGuia, registros: RegistroMarcador[], confirmados: S
   const regioes = itens(mapa.regioes).map(r => {
     const pontos = porRegiao.get(idMapa(r));
     if (!pontos) return r;
+    if (!Array.isArray(r.marcadores) || itens(r.marcadores).length !== r.marcadores.length) {
+      throw new Error('Corrija a coleção de marcadores da região.');
+    }
     const marcadores = itens(r.marcadores).map(pt => {
       const atualizado = pontos.get(idMapa(pt));
       pontos.delete(idMapa(pt));
@@ -226,6 +229,9 @@ export function confirmarMarcador(ctx: IndiceMarcadores, r: RegistroMarcador, ba
   const pendente = ctx.pendentes.get(id);
   if (!pendente) throw new Error('O registro saiu da fila. Revise o projeto.');
   const base = bases.get(r.regiao);
+  if (!correspondeBase(r.base, base) || !r.posicao) {
+    throw new Error('Posicione o marcador sobre a imagem atual.');
+  }
   const ponto = camposOficiais(mesclar(ctx.indice.porPonto.get(id), r.ponto));
   conferirPonto(ponto, id);
   const registro = { ...r, ponto, base, estado: 'confirmado' as const };

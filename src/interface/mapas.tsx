@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { identificarBases, indexarMarcadores } from '../editorial/lote-marcadores.ts';
-import type { BaseRaster } from '../editorial/intercambio-marcadores.ts';
+import { atualizarFila, avaliarMarcador, confirmarMarcador, identificarBases, indexarMarcadores } from '../editorial/lote-marcadores.ts';
+import type { BaseRaster, RegistroMarcador } from '../editorial/intercambio-marcadores.ts';
+import { FilaMarcadores, PainelPendente } from './fila-marcadores.tsx';
 import { ImportarMarcadores } from './importar-marcadores.tsx';
 import { alterarCampos, alterarRevisaoDoMapa, itens, objetoOuVazio, texto, type Campos } from '../editorial/editores.ts';
 import { incluirUrl } from '../editorial/biblioteca.ts';
@@ -19,8 +20,8 @@ import { VinculosMapa } from './vinculos-mapa.tsx';
 import './mapas.css';
 
 type Grupo = 'camadas' | 'regioes';
-type Modo = 'navegar' | 'novo' | 'mover' | 'duplicar';
-type Rascunho = { base: ProjetoDeGuia; ponto: ObjetoJson; anterior?: ObjetoJson };
+type Modo = 'navegar' | 'novo' | 'mover' | 'duplicar' | 'pendente';
+type Rascunho = { base: ProjetoDeGuia; ponto: ObjetoJson; anterior?: ObjetoJson; pendente?: RegistroMarcador & { fora?: boolean } };
 
 function ImagemDaRegiao({ regiao, definir }: {
   regiao: ObjetoJson; definir: (p: ProjetoDeGuia, ref: string, tamanho?: Tamanho) => Promise<ProjetoDeGuia>;
@@ -205,16 +206,22 @@ export function Mapas({ caminho }: { caminho?: string }) {
   const [operacao, ferramenta] = useState<{ modo: Modo; base: ProjetoDeGuia }>();
   const modo = operacao?.base === projeto ? operacao.modo : 'navegar';
   const [rascunho, editar] = useState<Rascunho>();
+  const [fila, exibirFila] = useState(false);
+  const [proximo, sugerir] = useState<string>();
+  const [imagemConfirmada, conferirImagem] = useState('');
   const [erro, avisar] = useState('');
   const [lista, exibirLista] = useState(true);
   const [propriedades, exibirPropriedades] = useState(true);
-  const regiao = regioes.find(r => chave(r) === reg) ?? regioes[0];
+  const pendente = rascunho?.base === projeto ? rascunho.pendente : undefined;
+  const regiao = pendente ? ctx.regioes.get(pendente.regiao) : regioes.find(r => chave(r) === reg) ?? regioes[0];
   const camada = camadas.find(c => chave(c) === cam) ?? camadas[0];
   const selecionado = regiao && itens(regiao.marcadores).find(v => chave(v) === pt);
   const atual = rascunho?.base === projeto ? rascunho : selecionado && { base: projeto, ponto: selecionado, anterior: selecionado };
   const tamanho = useMemo(() => regiao && tamanhoRegiao(regiao), [regiao]);
   const imagem = texto(regiao?.imagem);
   const local = midias.find(m => m.referencia === imagem)?.local;
+  const chaveImagem = regiao ? chave(regiao) + imagem : '';
+  const conferir = useCallback((igual: boolean) => conferirImagem(igual ? chaveImagem : ''), [chaveImagem]);
   const resultados = useMemo(() => {
     const termo = normalizar(busca.trim());
     return pontos.filter(v => {
@@ -239,6 +246,36 @@ export function Mapas({ caminho }: { caminho?: string }) {
     editar(undefined);
     ferramenta(undefined);
     avisar('');
+  }
+
+  function escolherPendente(r: RegistroMarcador & { fora?: boolean }) {
+    if (!identificadas) return;
+    const analise = avaliarMarcador(ctx, r, identificadas);
+    cancelar();
+    sugerir(undefined);
+    escolherPonto(undefined);
+    abrir('ponto');
+    exibirPropriedades(true);
+    if (analise.regiao) escolherRegiao(chave(analise.regiao));
+    editar({ base: projeto, ponto: { ...r.ponto, ...analise.posicao }, pendente: r });
+  }
+
+  function concluirPendente(fora?: boolean) {
+    if (!pendente || !identificadas || !rascunho || rascunho.base !== projeto) return;
+    try {
+      const novo = fora === undefined ? confirmarMarcador(ctx, { ...pendente, posicao: provisoria }, identificadas)
+        : atualizarFila(projeto, pendente, fora);
+      const id = idMapa(pendente.ponto);
+      const ids = [...ctx.pendentes.keys()];
+      const seguinte = ids.slice(ids.indexOf(id) + 1).find(v => !ctx.pendentes.get(v)?.fora);
+      sugerir(seguinte);
+      if (fora === undefined) {
+        const atualizada = indexarMapa(novo).porPonto.get(id)!;
+        escolherPonto(chave(atualizada));
+      }
+      cancelar();
+      alterar(novo);
+    } catch (falha) { avisar(mensagemDeErro(falha)); }
   }
 
   async function selecionar(destino: typeof painel, r?: ObjetoJson, ponto?: ObjetoJson) {
@@ -291,6 +328,14 @@ export function Mapas({ caminho }: { caminho?: string }) {
   }
 
   function posicionar(posicao: Posicao) {
+    if (pendente && modo === 'pendente' && identificadas) {
+      const base = identificadas.get(pendente.regiao);
+      editar({ base: projeto, ponto: { ...pendente.ponto, ...posicao },
+        pendente: { ...pendente, base, posicao, estado: 'proposta' } });
+      ferramenta(undefined);
+      avisar('');
+      return;
+    }
     if (!regiao || !camada && modo !== 'mover') return;
     const anterior = modo === 'mover' ? selecionado : undefined;
     const ponto = anterior ? { ...anterior, ...posicao } : novoPonto(idMapa(camada!), posicao, modo === 'duplicar' ? selecionado : undefined);
@@ -319,7 +364,7 @@ export function Mapas({ caminho }: { caminho?: string }) {
   const termoEstrutura = normalizar(buscaEstrutura);
   const corresponde = (r: ObjetoJson) => !termoEstrutura || normalizar(tituloMapa(r) + ' ' + idMapa(r)).includes(termoEstrutura);
   return <div className="editor-mapa" onKeyDown={e => {
-    if (!criacao && e.key === 'Escape') { e.stopPropagation(); cancelar(); }
+    if (!criacao && !dialogo && e.key === 'Escape') { e.stopPropagation(); cancelar(); }
   }}>
     {dialogo === 'importar' && identificadas && <ImportarMarcadores ctx={ctx} bases={identificadas} fechar={() => abrirDialogo(undefined)} />}
     {criacao && <Dialogo titulo={criacao === 'regioes' ? 'Nova região' : 'Nova camada'} fechar={() => criar(undefined)}>
@@ -338,6 +383,12 @@ export function Mapas({ caminho }: { caminho?: string }) {
       <button aria-pressed={lista} onClick={() => exibirLista(!lista)}>Explorar</button>
       <button disabled={bloqueado} onClick={() => selecionar('mapa')}>Mapa · {tituloMapa(mapa)}</button>
       <button disabled={bloqueado || !identificadas} onClick={() => abrirDialogo('importar')}>Importar marcadores</button>
+      <button disabled={bloqueado || !identificadas} aria-pressed={fila && lista} onClick={() => {
+        exibirFila(!fila || !lista);
+        exibirLista(true);
+      }}>Marcadores pendentes ({ctx.pendentes.size})</button>
+      {!bloqueado && proximo && ctx.pendentes.has(proximo) &&
+        <button onClick={() => escolherPendente(ctx.pendentes.get(proximo)!)}>Próximo pendente</button>}
       <button disabled={bloqueado || !regiao || avancada(regiao) || !tamanho || !imagem || !camada || !indice.porCamada.has(idMapa(camada))}
         onClick={() => ferramenta({ modo: 'novo', base: projeto })}>Novo marcador</button>
       {bloqueado && <button onClick={cancelar}>Cancelar · Esc</button>}
@@ -347,6 +398,7 @@ export function Mapas({ caminho }: { caminho?: string }) {
       <p role="alert">Coleções inválidas. Confira a fonte importada e os diagnósticos.</p>}
     <div className="grade-mapa">
       {lista && <fieldset className="painel-mapa" disabled={bloqueado}>
+        {fila && identificadas ? <FilaMarcadores ctx={ctx} bases={identificadas} selecionar={escolherPendente} /> : <>
         <input type="search" aria-label="Buscar regiões e camadas" placeholder="Região ou camada" value={buscaEstrutura}
           onChange={e => buscarEstrutura(e.currentTarget.value)} />
         <details open><summary>Regiões ({regioes.length})</summary>
@@ -384,14 +436,16 @@ export function Mapas({ caminho }: { caminho?: string }) {
             onClick={() => localizar(ponto)}>{tituloMapa(ponto)}<small>{tituloMapa(r)} · {idMapa(ponto)}</small></button>)}
           {resultados.length > limite && <button onClick={() => mostrar(limite + 50)}>Mostrar mais</button>}
         </details>
+        </>}
       </fieldset>}
       <div className="centro-mapa">
-        <small role="status">{modo !== 'navegar' ? 'Clique na imagem para ' + (modo === 'mover' ? 'reposicionar ' + tituloMapa(selecionado!) : 'criar · ' + tituloMapa(camada!)) :
+        <small role="status">{modo === 'pendente' ? 'Clique na imagem para posicionar ' + tituloMapa(pendente!.ponto) :
+          modo !== 'navegar' ? 'Clique na imagem para ' + (modo === 'mover' ? 'reposicionar ' + tituloMapa(selecionado!) : 'criar · ' + tituloMapa(camada!)) :
           provisoria ? 'Posição provisória · X ' + provisoria.x + ' · Y ' + provisoria.y :
           regiao ? tituloMapa(regiao) + ' · ' + visiveis.total + ' pontos no filtro' : 'Adicione uma região e uma camada.'}</small>
         {!regiao ? <p>Crie uma região para escolher a imagem.</p> : avancada(regiao) ?
           <p>Terreno em blocos · Consulte os pontos e seus vínculos na lista.</p> :
-          <Cartografia key={chave(regiao) + imagem} imagem={imagem} local={local} tamanho={tamanho}
+          <Cartografia key={chaveImagem} imagem={imagem} local={local} tamanho={tamanho} conferirImagem={conferir}
             pontos={visiveis.amostra} selecionado={selecionado} provisoria={provisoria}
             selecionar={selecionarNaImagem} posicionando={modo === 'navegar' ? undefined : posicionar}
             medir={bloqueado || importado(projeto, 'regioes', regiao) ? undefined : medidas => executar(() => definir(projeto, imagem, medidas))} />}
@@ -401,7 +455,17 @@ export function Mapas({ caminho }: { caminho?: string }) {
       </div>
       {propriedades && <aside className="painel-mapa">
         {erro && <p role="alert" className="texto-erro">{erro}</p>}
-        {modo !== 'navegar' ? <p>Clique na imagem ou use Enter no painel para posicionar na mira. Arraste para navegar. Esc cancela.</p> :
+        {pendente && identificadas ? <PainelPendente key={idMapa(pendente.ponto)} ctx={ctx} bases={identificadas} registro={pendente} posicao={provisoria}
+          pronto={imagemConfirmada === chaveImagem} movendo={modo === 'pendente'} cancelar={cancelar}
+          posicionar={() => ferramenta({ modo: 'pendente', base: projeto })}
+          mudar={r => {
+            ferramenta(undefined);
+            const analise = avaliarMarcador(ctx, r, identificadas);
+            editar({ base: projeto, ponto: { ...r.ponto, ...analise.posicao }, pendente: r });
+            avisar('');
+          }}
+          guardar={concluirPendente} confirmar={() => concluirPendente()} /> :
+        modo !== 'navegar' ? <p>Clique na imagem ou use Enter no painel para posicionar na mira. Arraste para navegar. Esc cancela.</p> :
         painel === 'ponto' && atual && regiao ? <PropriedadesPonto key={selecionado ? chave(selecionado) : 'novo'}
           indice={indice} regiao={regiao} rascunho={atual} alterar={ponto => editar({ ...atual, ponto })}
           cancelar={cancelar} confirmar={confirmar} localizar={localizar} ferramenta={modo => ferramenta({ modo, base: projeto })} /> :

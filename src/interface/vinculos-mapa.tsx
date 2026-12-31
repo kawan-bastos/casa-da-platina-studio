@@ -6,7 +6,7 @@ import { chave, normalizar } from '../editorial/roteiro.ts';
 import type { Json, ObjetoJson } from '../editorial/json.ts';
 import { usarMidias } from './imagem.tsx';
 
-type Opcao = { id: string; rotulo: string; abrir: () => void };
+type Opcao = { id: string; rotulo: string; abrir?: () => void };
 
 function Vinculos({ titulo, opcoes, bruto, mudar, leitura }: {
   titulo: string;
@@ -27,7 +27,8 @@ function Vinculos({ titulo, opcoes, bruto, mudar, leitura }: {
       {valores.map((id, i) => {
         const opcao = opcoes.find(o => o.id === id);
         return <div key={i} className="linha-vinculo">
-          {opcao ? <button onClick={opcao.abrir}>{opcao.rotulo}</button> : <small className="texto-erro">Referência inválida · {id}</small>}
+          {opcao ? opcao.abrir ? <button onClick={opcao.abrir}>{opcao.rotulo}</button> : <small>{opcao.rotulo}</small>
+            : <small className="texto-erro">Referência inválida · {id}</small>}
           {!leitura && !invalido && <button aria-label={'Remover ' + id} onClick={() => mudar(valores.filter((_, n) => n !== i))}>Remover</button>}
         </div>;
       })}
@@ -59,7 +60,7 @@ export function VinculosMapa({ indice, ponto, mudar, localizar, leitura }: {
   leitura: boolean;
   ponto: ObjetoJson;
   mudar: (campos: Campos) => void;
-  localizar: (ponto: ObjetoJson) => void;
+  localizar?: (ponto: ObjetoJson) => void;
 }) {
   const { projeto, ir } = usarMidias();
   const pedirConfirmacao = usarConfirmacao();
@@ -82,15 +83,15 @@ export function VinculosMapa({ indice, ponto, mudar, localizar, leitura }: {
   };
   const metas = [...indice.porMeta].map(([id, meta]) => ({
     id, rotulo: nome(meta) + ' · ' + cobertura(meta),
-    abrir: () => ir('/ficha/conquistas/' + posicao(ficha.conquistas, meta)),
+    abrir: localizar && (() => ir('/ficha/conquistas/' + posicao(ficha.conquistas, meta))),
   }));
   const objetivos = indice.objetivos.filter(({ item }) => indice.porItem.get(texto(item.id)) === item).map(({ lista, item }) => ({
     id: texto(item.id), rotulo: (texto(item.texto) || nome(item)) + ' · ' + nome(lista) + ' · ' + cobertura(lista),
-    abrir: () => ir('/ficha/listas/' + posicao(ficha.listas, lista) + '/itens/' + posicao(lista.itens, item)),
+    abrir: localizar && (() => ir('/ficha/listas/' + posicao(ficha.listas, lista) + '/itens/' + posicao(lista.itens, item))),
   }));
   const destinos = indice.pontos.filter(v => v.ponto !== ponto && idMapa(v.ponto) !== idMapa(ponto)
     && indice.porPonto.get(idMapa(v.ponto)) === v.ponto).map(({ regiao, ponto: destino }) => ({
-    id: idMapa(destino), rotulo: tituloMapa(destino) + ' · ' + tituloMapa(regiao), abrir: () => localizar(destino),
+    id: idMapa(destino), rotulo: tituloMapa(destino) + ' · ' + tituloMapa(regiao), abrir: localizar && (() => localizar(destino)),
   }));
   return <>
     <Vinculos leitura={leitura} titulo="Conquistas" opcoes={metas} bruto={ponto.conquistas} mudar={conquistas => mudar({ conquistas })} />
@@ -105,14 +106,15 @@ export function VinculosMapa({ indice, ponto, mudar, localizar, leitura }: {
         }} /></fieldset>
         {capitulo && <>
           <fieldset disabled={leitura}><Seletor rotulo="Etapa principal" valor={texto(ponto.passo)} opcoes={passos ?? new Map()} mudar={id => mudar({ passo: id || undefined })} /></fieldset>
-          <button onClick={() => abrirRoteiro(texto(capitulo.id), texto(ponto.passo))}>Abrir no roteiro</button>
+          {localizar && <button onClick={() => abrirRoteiro(texto(capitulo.id), texto(ponto.passo))}>Abrir no roteiro</button>}
           {itens(capitulo.passos).some(v => !v.id) && <small>Para vincular uma etapa antiga, atribua um ID no roteiro.</small>}
         </>}
         {adicionais.map((ref, i) => {
           const c = indice.porCapitulo.get(texto(ref.capitulo));
           const etapa = c && indice.passos.get(c)?.get(texto(ref.passo));
           return <div className="linha-vinculo" key={chave(ref)}>
-            {c && etapa ? <button onClick={() => abrirRoteiro(texto(c.id), texto(etapa.id))}>{nome(c)} · {nome(etapa)}</button>
+            {c && etapa ? localizar ? <button onClick={() => abrirRoteiro(texto(c.id), texto(etapa.id))}>{nome(c)} · {nome(etapa)}</button>
+              : <small>{nome(c)} · {nome(etapa)}</small>
               : <small className="texto-erro">Etapa inválida · {texto(ref.capitulo)} / {texto(ref.passo)}</small>}
             {!leitura && !passosInvalidos && <button onClick={() => mudar({ passosRelacionados: adicionais.filter((_, n) => n !== i) })}>Remover</button>}
           </div>;
