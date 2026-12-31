@@ -120,6 +120,7 @@ export function contextoEditorial(projeto: ProjetoDeGuia) {
     ...inventario(r, ['identificador', 'titulo']),
     marcadores: itens(r.marcadores).map(p => ({
       ...inventario(p, ['identificador', 'titulo', 'capitulo', 'passo', 'expansao', 'destinosNoMapa', 'conquistas', 'itens']),
+      ...(objeto(p.guia) && { guia: inventario(p.guia, ['capitulo', 'passo', 'listas', 'itens']) }),
       passosRelacionados: itens(p.passosRelacionados).map(v => inventario(v, ['capitulo', 'passo'])),
       ...inventario(objetoOuVazio(p.spoiler), ['revelar_na_etapa']),
     })),

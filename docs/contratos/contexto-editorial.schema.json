@@ -249,14 +249,24 @@
                 "destinosNoMapa": {
                   "$ref": "#/$defs/ids"
                 },
-                  "conquistas": {
-                    "type": "array",
-                    "items": { "$ref": "#/$defs/id" }
-                  },
-                  "itens": {
-                    "type": "array",
-                    "items": { "$ref": "#/$defs/id" }
-                  },
+                "conquistas": {
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/id" }
+                },
+                "itens": {
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/id" }
+                },
+                "guia": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "capitulo": { "$ref": "#/$defs/id" },
+                    "passo": { "type": "integer", "minimum": 1 },
+                    "listas": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+                    "itens": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+                  }
+                },
                 "passosRelacionados": {
                   "type": "array",
                   "items": {

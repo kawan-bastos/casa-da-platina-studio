@@ -17,7 +17,7 @@ export default function ExportarRoteiro({ projeto, selecao, contexto, fechar }: 
 
   return <Dialogo titulo={titulo} fechar={fechar}>
     <div className="formulario-dialogo">
-      {contexto ? <p>Inventário de IDs, títulos, edições, conquistas e referências para produzir o roteiro. O arquivo inclui descrições de conquistas ocultas e pode conter spoilers.</p> : <>
+      {contexto ? <p>Inventário de edições, expansões, conquistas, roteiro, checklists e mapas. O arquivo inclui descrições de conquistas ocultas e pode conter spoilers.</p> : <>
         <label>Escopo<select value={escopo} onChange={e => escolher(e.currentTarget.value)}>
           <option value="todo">Roteiro completo · {capitulos.length} capítulos</option>
           <option value="selecao" disabled={!selecao.size}>Seleção · {selecao.size} registros</option>

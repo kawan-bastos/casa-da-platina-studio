@@ -23,6 +23,8 @@
       "id": "primeira-luz",
       "titulo": "Primeira luz",
       "descricao": "Acenda a lanterna no cais.",
+      "capitulo": "porto",
+      "passos": ["acender"],
       "oculta": false,
       "edicoes": [
         "pc"
@@ -36,6 +38,8 @@
       "titulo": "Sinal na névoa",
       "descricao": "Acione a sirene da ilha.",
       "oculta": true,
+      "capitulo": "ilha",
+      "passos": ["sirene"],
       "expansao": "nevoeiro"
     }
   ],
@@ -55,6 +59,24 @@
           "itens": [
             "lanterna-de-oleo"
           ]
+        },
+        {
+          "id": "acender",
+          "titulo": "Acender a lanterna",
+          "onde": "Cais norte"
+        }
+      ]
+    },
+    {
+      "id": "ilha",
+      "titulo": "A sirene",
+      "local": "Ilha do Nevoeiro",
+      "expansao": "nevoeiro",
+      "passos": [
+        {
+          "id": "sirene",
+          "titulo": "Acionar o sinal",
+          "onde": "Torre da ilha"
         }
       ]
     }
@@ -82,6 +104,9 @@
         {
           "identificador": "armazem",
           "titulo": "Armazém",
+          "capitulo": "porto",
+          "passo": "lanterna",
+          "itens": ["lanterna-de-oleo"],
           "passosRelacionados": []
         }
       ]
