@@ -50,7 +50,7 @@ O editor em `interface/colecoes.tsx` mantém a seleção por ID. Os diálogos de
 
 O fluxo de exportação cria uma pasta própria para cada tentativa e remove os arquivos parciais se detectar uma falha durante a escrita. Cada arquivo exportado é aberto em modo de criação exclusiva. O código nativo verifica nomes e extensão antes de montar os caminhos de saída.
 
-Cada origem JSON ou CSV de conquistas tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.13.0-beta.1 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
+Cada origem JSON ou CSV de conquistas tem limite de 16 MiB e cada projeto, 128 MiB. Os limites oficiais dos pacotes são avaliados separadamente pelo contrato. O Studio 0.14.0-beta.1 mantém o formato interno 1 da versão 0.1.0. A recuperação e o histórico guardam o JSON integral em registros separados. Consulte [salvamento e gerenciamento de projetos](gerenciamento-de-projetos.md).
 
 ## Intercâmbio de roteiros
 

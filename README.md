@@ -2,7 +2,7 @@
 
 Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa da Platina](https://github.com/kawan-bastos/casa-da-platina). O Studio é independente, gratuito, offline e licenciado sob a [GNU GPLv3](LICENSE).
 
-## Versão 0.13.0-beta.1 · Beta interna
+## Versão 0.14.0-beta.1 · Beta interna
 
 Em **Checklist**, importe um JSON por arquivo ou colagem. Revise listas, itens, edições, ordem, fontes e vínculos antes de confirmar. Uma ação de desfazer recupera o projeto anterior. Marque listas ou itens para exportar a seleção ou altere a indicação de colecionáveis em várias listas. **Exportar checklist** salva ou copia o JSON por escopo, edição e expansão.
 
