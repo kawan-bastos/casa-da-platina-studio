@@ -14,6 +14,15 @@ function campos(item: ObjetoJson, nomes: string[]) {
   return saida;
 }
 
+function inventario(item: ObjetoJson, nomes: string[]) {
+  const saida = campos(item, nomes);
+  for (const [campo, valor] of Object.entries(saida)) {
+    if (Array.isArray(valor)) saida[campo] = valor.filter(ehIdentificador);
+    else if (objeto(valor) || valor === null) delete saida[campo];
+  }
+  return saida;
+}
+
 function jogo(projeto: ProjetoDeGuia) {
   const id = identificarGuia(projeto);
   if (!id) throw new Error('Defina o ID do jogo antes de exportar.');
@@ -21,7 +30,7 @@ function jogo(projeto: ProjetoDeGuia) {
   return { id, ...(ehTexto(titulo) && { titulo }) };
 }
 
-function identidade(item: ObjetoJson, indice: number) {
+function identidade(item: ObjetoJson, indice: number): ObjetoJson {
   if (item.id === undefined) return { legado: indice + 1 };
   if (!ehIdentificador(item.id)) throw new Error('Corrija o ID de ' + nome(item) + '.');
   return { id: item.id };
@@ -95,24 +104,24 @@ export function exportarRoteiro(projeto: ProjetoDeGuia, selecao?: Set<number>) {
 
 export function contextoEditorial(projeto: ProjetoDeGuia) {
   const ficha = fichaDe(projeto.rascunho);
-  const edicoes = itens(ficha.edicoes).map(e => campos(e, ['id', 'rotulo', 'plataforma', 'platina']));
-  const expansoes = itens(ficha.expansoes).map(e => campos(e, ['id', 'titulo']));
-  const conquistas = itens(ficha.conquistas).map(m => campos(m,
+  const edicoes = itens(ficha.edicoes).map(e => inventario(e, ['id', 'rotulo', 'plataforma', 'platina']));
+  const expansoes = itens(ficha.expansoes).map(e => inventario(e, ['id', 'titulo']));
+  const conquistas = itens(ficha.conquistas).map(m => inventario(m,
     ['id', 'titulo', 'descricao', 'oculta', 'edicoes', 'expansao', 'capitulo', 'passos', 'listas', 'grau', 'gamerscore']));
   const capitulos = capitulosDe(projeto).map((c, i) => ({
-    ...identidade(c, i), ...campos(c, ['titulo', 'local', 'expansao', 'listas']),
-    passos: passosDe(c).map((p, j) => ({ ...identidade(p, j), ...campos(p, ['titulo', 'onde', 'itens']) })),
+    ...identidade(c, i), ...inventario(c, ['titulo', 'local', 'expansao', 'listas']),
+    passos: passosDe(c).map((p, j) => ({ ...identidade(p, j), ...inventario(p, ['titulo', 'onde', 'itens']) })),
   }));
   const listas = itens(ficha.listas).map(l => ({
-    ...campos(l, ['id', 'titulo', 'edicoes', 'colecionaveis']),
-    itens: itens(l.itens).map(i => campos(i, ['id', 'texto'])),
+    ...inventario(l, ['id', 'titulo', 'edicoes', 'colecionaveis']),
+    itens: itens(l.itens).map(i => inventario(i, ['id', 'texto'])),
   }));
   const regioes = itens(mapaDe(projeto).regioes).map(r => ({
-    ...campos(r, ['identificador', 'titulo']),
+    ...inventario(r, ['identificador', 'titulo']),
     marcadores: itens(r.marcadores).map(p => ({
-      ...campos(p, ['identificador', 'titulo', 'capitulo', 'passo', 'expansao', 'destinosNoMapa']),
-      passosRelacionados: itens(p.passosRelacionados).map(v => campos(v, ['capitulo', 'passo'])),
-      ...campos(objetoOuVazio(p.spoiler), ['revelar_na_etapa']),
+      ...inventario(p, ['identificador', 'titulo', 'capitulo', 'passo', 'expansao', 'destinosNoMapa', 'conquistas', 'itens']),
+      passosRelacionados: itens(p.passosRelacionados).map(v => inventario(v, ['capitulo', 'passo'])),
+      ...inventario(objetoOuVazio(p.spoiler), ['revelar_na_etapa']),
     })),
   }));
   return escreverIntercambio({ formato: 'contexto-editorial', versao: 1, jogo: jogo(projeto),

@@ -1,5 +1,5 @@
-import { ehIdentificador, ehTexto } from '../validacao-do-guia-online.ts';
-import { incluirUrl, indexarMidias } from './biblioteca.ts';
+import { ehIdentificador } from '../validacao-do-guia-online.ts';
+import { destino, incluirUrl, indexarMidias } from './biblioteca.ts';
 import { alterarGeral, aplica, fichaDe, guardarRegistro, ids, indexarIds, itens, nome, objetoOuVazio, texto } from './editores.ts';
 import { camposCapitulo, camposEtapa, listaDeIds, problemasDoRegistro, type LoteRoteiro } from './intercambio-roteiro.ts';
 import { jsonEquivalente, objeto, type Json, type ObjetoJson } from './json.ts';
@@ -73,11 +73,10 @@ function mesclar(linha: Linha, ajustes: AjustesRoteiro, etapa: boolean) {
     linha.alterada = false;
     if (etapa) linha.selecionada = false;
   }
-  erros.push(...problemasDoRegistro(linha.proposta, etapa));
 }
 
 function registros(entradas: ObjetoJson[], atuais: ObjetoJson[], publicados: ObjetoJson[],
-  ajustes: AjustesRoteiro, prefixo: string, pai?: Capitulo) {
+  ajustes: AjustesRoteiro, prefixo: string, pai?: Linha) {
   const porId = indexarIds(atuais);
   const reservados = new Set(publicados.map(v => v.id));
   const titulos = new Set(atuais.map(rotulo));
@@ -186,19 +185,38 @@ function prepararCapitulos(projeto: ProjetoDeGuia, lote: LoteRoteiro, ajustes: A
   const listas = indexarIds(itens(ficha.listas));
   const itensChecklist = indexarIds(itens(ficha.listas).flatMap(l => itens(l.itens)));
   const midias = new Set(indexarMidias(projeto).map(m => m.referencia));
+  const locais = new Set<string>();
+  const preparadas = new Map<string, string>();
+  for (const m of projeto.biblioteca ?? []) {
+    if ('dados' in m) {
+      locais.add(m.referencia);
+      const alvo = destino(projeto, m);
+      if (alvo?.pronto) preparadas.set(m.referencia, alvo.url);
+    }
+  }
   conferirEstrutura(atuais, ficha.capitulos, false, erros);
   const capitulos: Capitulo[] = registros(lote.capitulos, atuais, publicados, ajustes, 'c').map(linha => {
     const { anterior, entrada, chave, proposta } = linha;
     const passos = anterior ? passosDe(anterior) : [];
     const original = publicados.find(c => c.id === anterior?.id);
     const etapas = registros(passosDe(entrada), passos, original ? passosDe(original) : [], ajustes, chave + '/', linha);
+    linha.erros.push(...problemasDoRegistro(proposta, false));
     conferirEstrutura(passos, anterior?.passos, true, linha.erros);
     conferirReferencias(linha, 'listas', listas);
     if (proposta.expansao && !expansoes.has(texto(proposta.expansao))) linha.erros.push('Expansão inexistente · ' + proposta.expansao);
     for (const etapa of etapas) {
       conferirReferencias(etapa, 'itens', itensChecklist);
+      const imagemAtual = texto(objetoOuVazio(etapa.anterior?.foto).imagem);
+      const recebida = texto(objetoOuVazio(etapa.proposta.foto).imagem);
+      if (recebida && recebida === preparadas.get(imagemAtual)) {
+        etapa.proposta.foto = { ...objetoOuVazio(etapa.proposta.foto), imagem: imagemAtual };
+        etapa.alterada = !jsonEquivalente(etapa.anterior!, etapa.proposta);
+        etapa.avisos.push('A URL corresponde à foto local preparada. A biblioteca preserva o arquivo.');
+      }
       const foto = texto(objetoOuVazio(etapa.proposta.foto).imagem);
-      if (foto && foto !== objetoOuVazio(etapa.anterior?.foto).imagem) {
+      const preservada = foto === objetoOuVazio(etapa.anterior?.foto).imagem;
+      etapa.erros.push(...problemasDoRegistro(etapa.proposta, true, preservada ? locais : undefined));
+      if (foto && !preservada) {
         if (midias.has(foto)) etapa.avisos.push('URL repetida. A biblioteca reutiliza a imagem.');
         if (etapa.selecionada) midias.add(foto);
       }
@@ -222,7 +240,8 @@ function conferirConquista(linha: Vinculo, ficha: ObjetoJson, capitulo: ObjetoJs
   const { erros, avisos } = linha;
   const edicoes = itens(ficha.edicoes);
   const aplicaveis = edicoes.filter(e => aplica(meta, e));
-  if (!aplicaveis.length || ids(meta.edicoes).some(id => !edicoes.some(e => e.id === id))) erros.push('Confira as edições da conquista.');
+  if (!aplicaveis.length || meta.edicoes !== undefined && !listaDeIds(meta.edicoes) ||
+    ids(meta.edicoes).some(id => !edicoes.some(e => e.id === id))) erros.push('Confira as edições da conquista.');
   avisos.push('Edições · ' + aplicaveis.map(nome).join(', '));
   if (meta.capitulo !== undefined && meta.capitulo !== capitulo.id) erros.push('A conquista já pertence a outro capítulo · ' + meta.capitulo);
   if (meta.expansao !== capitulo.expansao) erros.push('Expansão da conquista incompatível com o capítulo.');

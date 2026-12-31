@@ -249,6 +249,14 @@
                 "destinosNoMapa": {
                   "$ref": "#/$defs/ids"
                 },
+                  "conquistas": {
+                    "type": "array",
+                    "items": { "$ref": "#/$defs/id" }
+                  },
+                  "itens": {
+                    "type": "array",
+                    "items": { "$ref": "#/$defs/id" }
+                  },
                 "passosRelacionados": {
                   "type": "array",
                   "items": {

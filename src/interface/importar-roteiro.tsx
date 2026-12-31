@@ -50,7 +50,7 @@ function exibir(valor: Json | undefined) {
 function Comparacao({ linha, campos, ajustes, mudar }: Revisao & { linha: Linha; campos: string[] }) {
   const { anterior, proposta, chave, entrada } = linha;
   const preservados = ajustes.preservar.get(chave) ?? new Set<string>();
-  const diferencas = campos.filter(c => entrada[c] !== undefined || !jsonEquivalente(anterior?.[c], proposta[c]));
+  const diferencas = campos.filter(c => entrada[c] !== undefined || anterior && !jsonEquivalente(anterior[c], proposta[c]));
   return <div className="comparacao-lote" data-atual={!!anterior}>
     <strong>Campo</strong>{anterior && <strong>Atual</strong>}<strong>Proposta</strong>
     {diferencas.map(c => <div key={c}>
@@ -191,7 +191,8 @@ function Revisar({ projeto, alterar, fechar, lote, voltar }: Props & { lote: Lot
   return <div className="lote-roteiro">
     <strong>{texto(lote.jogo.titulo)} · {texto(lote.jogo.id)}</strong>
     <small>{capitulos.length} capítulos · {capitulos.filter(c => !c.anterior).length} novos · {capitulos.filter(c => c.anterior).length} existentes
-      {' · '}{contarEtapas(lote)} etapas · {etapas.filter(e => !e.anterior).length} novas</small>
+      {' · '}{contarEtapas(lote)} etapas · {etapas.filter(e => !e.anterior).length} novas
+      {' · '}{linhas.filter(l => l.anterior && l.alterada).length} atualizações propostas</small>
     <div className="campos-lote">
       <label>Modo<select value={ajustes.atualizacoes ? 'todos' : 'novos'} onChange={e => mudar({ atualizacoes: e.currentTarget.value === 'todos' })}>
         <option value="novos">Apenas registros novos</option>

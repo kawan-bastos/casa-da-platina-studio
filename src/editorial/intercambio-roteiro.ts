@@ -73,7 +73,7 @@ export function listaDeIds(valor: Json | undefined) {
   return Array.isArray(valor) && valor.length > 0 && valor.every(ehIdentificador) && new Set(valor).size === valor.length;
 }
 
-export function problemasDoRegistro(item: ObjetoJson, etapa: boolean) {
+export function problemasDoRegistro(item: ObjetoJson, etapa: boolean, imagensLocais?: Set<string>) {
   const erros: string[] = [];
   const local = etapa ? 'onde' : 'local';
   for (const campo of ['titulo', local, ...(etapa ? ['conferir'] : [])]) {
@@ -87,7 +87,8 @@ export function problemasDoRegistro(item: ObjetoJson, etapa: boolean) {
     return erros;
   }
   if (!temTextos(item.instrucoes)) erros.push('Informe as instruções em ordem.');
-  if (item.foto !== undefined && (!objeto(item.foto) || !ehMidiaDeGuiaOficial(item.foto.imagem) || !ehTexto(item.foto.descricao))) {
+  if (item.foto !== undefined && (!objeto(item.foto) ||
+    !ehMidiaDeGuiaOficial(item.foto.imagem) && !imagensLocais?.has(texto(item.foto.imagem)) || !ehTexto(item.foto.descricao))) {
     erros.push('Foto inválida. Confira o endereço oficial e a descrição.');
   }
   if (item.video !== undefined && (!ehVideoDoGuia(item.video) || !objeto(item.video) ||

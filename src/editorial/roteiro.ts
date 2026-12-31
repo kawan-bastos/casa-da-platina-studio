@@ -3,7 +3,7 @@ import { validarPublicacaoDeGuia } from '../contrato-dos-guias/publicacao.ts';
 import { ehIdentificador, ehTexto, temTextos } from '../validacao-do-guia-online.ts';
 import { alterarCampos, alterarGeral, fichaDe, guardarRegistro, ids, itens, nome, objetoOuVazio, sugerirId, texto, type Campos } from './editores.ts';
 import type { Json, ObjetoJson } from './json.ts';
-import { mover, substituir } from './preparacao.ts';
+import { chave, mover, substituir } from './preparacao.ts';
 import type { ProjetoDeGuia } from './projeto.ts';
 
 export { chave } from './preparacao.ts';
@@ -92,7 +92,7 @@ export function conferirAncoras(p: ProjetoDeGuia) {
     throw new Error(resultado.problema.mensagem);
   }
   // O primeiro erro oficial pode ser anterior à conferência de destinos em rascunhos.
-  const capitulos = capitulosDe(p);
+  const capitulos = capitulosDe(p).filter(c => c.id !== undefined);
   const alvos = new Set(capitulos.map(c => alvoDoCapituloDoGuiaOficial(texto(c.id))));
   if (alvos.size !== capitulos.length) throw new Error('ID de capítulo repetido.');
   for (const c of capitulos) {

@@ -12,7 +12,7 @@ Consulte o [schema do inventário](contratos/contexto-editorial.schema.json) e o
 | `conquistas` | ID, título, descrição, estado oculto, grau, Gamerscore, edições, expansão, capítulo, passos e listas |
 | `capitulos` | ID ou posição legada, título, local, expansão, listas e passos com identidade, título, localização e itens |
 | `listas` | ID, título, edições, indicação de colecionáveis e itens com ID e texto |
-| `regioes` | Identificador, título e marcadores com identificador, título, expansão, vínculos de roteiro, destinos e capítulo de revelação |
+| `regioes` | Identificador, título e marcadores com identificador, título, expansão, vínculos de roteiro, conquistas, itens, destinos e capítulo de revelação |
 
 Use os IDs exatamente como aparecem. Em uma conquista ou lista, a ausência de `edicoes` indica todas as edições. Uma conquista sem `oculta` aparece como visível. Uma posição `legado` começa em 1 e exige conferência humana. Para obter instruções e avisos já escritos, exporte também o roteiro.
 
