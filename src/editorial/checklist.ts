@@ -1,7 +1,7 @@
 import { ehIdentificador, ehTexto } from '../validacao-do-guia-online.ts';
 import { alterarCampos, alterarGeral, aplica, edicoesAusentes, fichaDe, gerarId, guardarRegistro, ids, itens, nome, objetoOuVazio, texto } from './editores.ts';
 import type { Json, ObjetoJson } from './json.ts';
-import { mover, substituir } from './preparacao.ts';
+import { chave, manterChave, mover, substituir } from './preparacao.ts';
 import type { ProjetoDeGuia } from './projeto.ts';
 import { normalizar } from './roteiro.ts';
 
@@ -120,23 +120,24 @@ function brutos(valor: Json | undefined): Json[] {
   return valor;
 }
 
-function salvar(p: ProjetoDeGuia, listas: Json[]) {
+export function salvarChecklist(p: ProjetoDeGuia, listas: Json[]) {
   return alterarGeral(p, 'ficha', { listas });
 }
 
 function atualizar(p: ProjetoDeGuia, lista: ObjetoJson, nova?: ObjetoJson) {
-  return salvar(p, substituir(brutos(fichaDe(p.rascunho).listas), lista, nova));
+  return salvarChecklist(p, substituir(brutos(fichaDe(p.rascunho).listas), lista, nova));
 }
 
-export function alterarLista(p: ProjetoDeGuia, lista: ObjetoJson, campos: {
+type CamposLista = {
   titulo?: string; colecionaveis?: boolean; edicoes?: string[];
-}) {
+};
+
+export function prepararLista(p: ProjetoDeGuia, indice: IndiceChecklist, lista: ObjetoJson, campos: CamposLista) {
   if (Object.keys(campos).some(campo => !['titulo', 'colecionaveis', 'edicoes'].includes(campo))) {
     throw new Error('Preserve a identidade da lista e edite os itens individualmente.');
   }
   const nova = alterarCampos(lista, campos);
   if ('edicoes' in campos) {
-    const indice = indexarChecklist(p);
     const original = indice.publicadas.get(lista.id);
     const publicadas = p.original ? itens(fichaDe(p.original).edicoes) : [];
     if (original && publicadas.some(e => aplica(original, e) && !aplica(nova, e))) {
@@ -152,7 +153,22 @@ export function alterarLista(p: ProjetoDeGuia, lista: ObjetoJson, campos: {
       if (ausentes.length) throw new Error(nome(ref.meta) + ' precisa desta lista em ' + ausentes.map(nome).join(', ') + '.');
     }
   }
-  return atualizar(p, lista, nova);
+  return nova;
+}
+
+export function alterarLista(p: ProjetoDeGuia, lista: ObjetoJson, campos: CamposLista) {
+  return atualizar(p, lista, prepararLista(p, indexarChecklist(p), lista, campos));
+}
+
+export function marcarColecionaveis(p: ProjetoDeGuia, selecao: Set<number>, valor: boolean) {
+  const indice = indexarChecklist(p);
+  const listas = brutos(fichaDe(p.rascunho).listas);
+  if (listas.length !== indice.listas.length) throw new Error('Revise a estrutura das listas.');
+  const novas = indice.listas.map(l => {
+    if (!selecao.has(chave(l)) || !!l.colecionaveis === valor) return l;
+    return manterChave(l, prepararLista(p, indice, l, { colecionaveis: valor }));
+  });
+  return novas.some((l, i) => l !== listas[i]) ? salvarChecklist(p, novas) : p;
 }
 
 export function alterarItem(p: ProjetoDeGuia, lista: ObjetoJson, item: ObjetoJson, valor: string) {
@@ -161,7 +177,7 @@ export function alterarItem(p: ProjetoDeGuia, lista: ObjetoJson, item: ObjetoJso
 
 export function reordenarChecklist(p: ProjetoDeGuia, de: number, para: number, lista?: ObjetoJson) {
   if (lista) return atualizar(p, lista, { ...lista, itens: mover(brutos(lista.itens), de, para) });
-  return salvar(p, mover(brutos(fichaDe(p.rascunho).listas), de, para));
+  return salvarChecklist(p, mover(brutos(fichaDe(p.rascunho).listas), de, para));
 }
 
 export function removerChecklist(p: ProjetoDeGuia, lista: ObjetoJson, item?: ObjetoJson) {
@@ -184,7 +200,7 @@ export function transferirItem(p: ProjetoDeGuia, lista: ObjetoJson, item: Objeto
   }
   const origem = { ...lista, itens: substituir(brutos(lista.itens), item) };
   const listas = substituir(brutos(fichaDe(p.rascunho).listas), lista, origem);
-  return salvar(p, substituir(listas, destino, { ...destino, itens: [...brutos(destino.itens), item] }));
+  return salvarChecklist(p, substituir(listas, destino, { ...destino, itens: [...brutos(destino.itens), item] }));
 }
 
 function gerarItens(usados: Set<Json>, registros: ObjetoJson[]): (ObjetoJson & { id: string })[] {
@@ -202,7 +218,7 @@ export function criarLista(p: ProjetoDeGuia, titulo: string, copia?: ObjetoJson)
   const originais = itens(copia?.itens);
   if (copia && originais.length !== brutos(copia.itens).length) throw new Error('Revise os itens antes de duplicar.');
   const lista = { ...copia, id, titulo: titulo.trim(), itens: gerarItens(indice.idsItens, originais) };
-  return { projeto: salvar(p, [...brutos(fichaDe(p.rascunho).listas), lista]), lista };
+  return { projeto: salvarChecklist(p, [...brutos(fichaDe(p.rascunho).listas), lista]), lista };
 }
 
 export function preverItens(indice: IndiceChecklist, lista: ObjetoJson, entrada: string) {

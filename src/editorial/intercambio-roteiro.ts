@@ -18,7 +18,7 @@ export type LoteRoteiro = {
   fontes: ObjetoJson[];
 };
 
-function conferirObjeto(valor: Json, campos: string[], caminho: string) {
+export function conferirObjeto(valor: Json, campos: string[], caminho: string) {
   if (!objeto(valor)) throw new Error(caminho + ' deve ser um objeto.');
   for (const campo of Object.keys(valor)) {
     if (!campos.includes(campo)) throw new Error(caminho + ' · Campo desconhecido · ' + campo);
@@ -26,15 +26,15 @@ function conferirObjeto(valor: Json, campos: string[], caminho: string) {
   return valor;
 }
 
-function lista(valor: Json | undefined, campos: string[], caminho: string) {
+export function lista(valor: Json | undefined, campos: string[], caminho: string) {
   if (valor === undefined) return [];
   if (!Array.isArray(valor)) throw new Error(caminho + ' deve ser uma lista.');
   return valor.map((item, i) => conferirObjeto(item, campos, caminho + ' ' + (i + 1)));
 }
 
-function conferirTamanho(conteudo: string) {
+export function conferirTamanho(conteudo: string) {
   if (new TextEncoder().encode(conteudo).length > 16 * 1024 * 1024) {
-    throw new Error('Limite de 16 MiB. Divida o roteiro em arquivos menores.');
+    throw new Error('Limite de 16 MiB. Divida o conteúdo em arquivos menores.');
   }
 }
 

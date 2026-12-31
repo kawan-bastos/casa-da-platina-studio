@@ -8,7 +8,7 @@ import { identificarGuia, type ProjetoDeGuia } from './projeto.ts';
 import { enderecoDeFonte } from './referencias.ts';
 import { capitulosDe, chave, passosDe } from './roteiro.ts';
 
-function campos(item: ObjetoJson, nomes: string[]) {
+export function campos(item: ObjetoJson, nomes: string[]) {
   const saida: ObjetoJson = {};
   for (const campo of nomes) if (item[campo] !== undefined) saida[campo] = item[campo];
   return saida;
@@ -23,7 +23,7 @@ function inventario(item: ObjetoJson, nomes: string[]) {
   return saida;
 }
 
-function jogo(projeto: ProjetoDeGuia) {
+export function jogo(projeto: ProjetoDeGuia) {
   const id = identificarGuia(projeto);
   if (!id) throw new Error('Defina o ID do jogo antes de exportar.');
   const titulo = projeto.rascunho.catalogo?.titulo;
