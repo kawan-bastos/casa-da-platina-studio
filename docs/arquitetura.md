@@ -58,6 +58,14 @@ Cada origem JSON ou CSV de conquistas tem limite de 16 MiB e cada projeto, 128 M
 
 O diálogo recalcula a proposta diante da seleção e impede a confirmação se a base mudou. A confirmação revalida o lote e entrega um único projeto à sessão. O histórico, a recuperação e os snapshots usam o formato 1. `exportar-roteiro.ts` projeta campos explícitos para o roteiro e o inventário. O diálogo nativo de exportação compartilha os limites e a gravação atômica de conquistas. Consulte o [contrato](importacao-de-roteiros.md).
 
+## Intercâmbio de checklists
+
+`intercambio-checklist.ts` usa o leitor de chaves únicas e as verificações estruturais do roteiro. A cobertura explícita `"todas"` permite distinguir a escolha de todas as edições da omissão em um lote parcial. A projeção em `exportar-checklist.ts` seleciona os campos oficiais e recorta as referências por ID. A expansão é inferida pelos destinos vinculados.
+
+`lote-checklist.ts` indexa listas, itens e destinos e constrói a proposta por cópia dos objetos existentes. O ID de item tem escopo global. A mesclagem conserva as chaves de sessão e insere os novos registros em bloco. As operações do editor de checklist verificam a cobertura e as operações de conquista, roteiro e mapa acrescentam os vínculos nos objetos de origem. Uma falha descarta a proposta inteira.
+
+O diálogo mantém as escolhas em memória e compara a base com o projeto atual. A confirmação confere o tamanho serializado e entrega a proposta à sessão em uma única chamada. A sessão invalida a conferência editorial anterior e alimenta o histórico, a recuperação e o salvamento automático. Os diálogos de roteiro e checklist compartilham entrada JSON, paginação e exportação nativa. Consulte o [contrato de checklist](importacao-de-checklists.md).
+
 ## Visualização editorial
 
 `interface/edicao.tsx` entrega a revisão atual do projeto a `editorial/visualizacao.ts`. A projeção cria o envelope do protocolo 1 com os objetos internos de catálogo, ficha e mapa e as mídias usadas. A seleção de campos do catálogo exclui os metadados de publicação. As mudanças na projeção usam cópias dos caminhos afetados. A sessão continua responsável pela edição e pela persistência.

@@ -26,6 +26,10 @@ O [contrato editorial de conquistas](importacao-de-conquistas.md) tem versão pr
 
 O [contrato de roteiro](importacao-de-roteiros.md) e o [inventário editorial](contexto-editorial.md) têm versões próprias. A ficha recebe capítulos e passos, as conquistas recebem seus destinos e os marcadores recebem os vínculos do mapa. A posição legada é uma indicação de revisão exclusiva do intercâmbio. O [schema de roteiro](contratos/roteiros-importacao.schema.json) descreve os campos recebidos. A validação oficial avalia o guia completo.
 
+## Intercâmbio de checklists
+
+O [schema de checklist](contratos/checklists-importacao.schema.json) descreve o arquivo editorial versão 1. A [importação](importacao-de-checklists.md) grava listas e itens em `ficha.listas`. As referências de lista pertencem a conquistas e capítulos. As de item pertencem a etapas e marcadores. Os IDs de edição ficam na lista e a expansão é identificada pelos destinos vinculados. O [contexto editorial](contexto-editorial.md) fornece os IDs de referência.
+
 ## Conferência editorial e publicação
 
 A partir da 0.6.0, [Mídias e Fontes e créditos](midias.md) permitem completar a galeria e registrar as conferências. O Studio projeta apenas as referências locais dos campos oficiais de mídia para as cópias de revisão. As imagens com destino preparado exigem entrega separada. As demais referências locais ficam vazias nas cópias JSON e geram um aviso antes da exportação.

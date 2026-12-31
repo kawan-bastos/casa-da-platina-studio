@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.14.0-beta.1 · Beta interna
+
+- [Importação de checklists](importacao-de-checklists.md) em JSON por arquivo ou colagem. A revisão compara valores, sinaliza conflitos e permite ajustar cobertura, posição, fontes e destinos.
+- Uma confirmação reúne listas, itens e vínculos com conquistas, capítulos, etapas e marcadores em uma operação reversível. O Studio protege IDs, cobertura publicada e referências existentes.
+- Seleção múltipla, marcação de colecionáveis em massa e exportação para arquivo ou área de transferência com filtros de edição e expansão.
+- [Contexto editorial](contexto-editorial.md) com vínculos de mapas avançados e [orientação para produção com IA](producao-de-checklists-com-ia.md). O projeto local usa o formato 1.
+
 ## 0.13.0-beta.1 · Beta interna
 
 - [Roteiro](importacao-de-roteiros.md) em JSON versão 1 por arquivo ou colagem. Revisão de diferenças, correspondências, posições, referências, fontes e mídias.

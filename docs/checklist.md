@@ -1,4 +1,4 @@
-# Checklist na Casa da Platina Studio 0.5.0
+# Checklist na Casa da Platina Studio
 
 O projeto usa o formato 1 e o contrato `b6020645d944047829c8f04c8f45bf6b5e5da891`. Consulte a [matriz da RC1](matriz-de-aceitacao.md) para verificar a cobertura e os limites.
 
@@ -12,6 +12,14 @@ Abra **Checklist**. Selecione uma lista à esquerda para ver seus itens no centr
 4. Escolha as edições e confira as referências antes de mudar a cobertura ou remover conteúdo.
 
 O contrato exige `ficha.listas`, que pode ser vazia. Cada lista tem `id`, `titulo` e `itens` obrigatórios, além de `edicoes` e `colecionaveis` opcionais. Cada item tem `id` e `texto`. Cartas, armas, equipamentos, receitas, animais, missões e tarefas são escolhas editoriais. A marcação é booleana. Expresse quantidades no texto ou em itens separados. O formato é plano e a cobertura pertence à lista inteira.
+
+## Intercâmbio e seleção múltipla
+
+Use **Importar checklist** para analisar um JSON completo ou parcial. A revisão permite escolher listas e itens, comparar alterações e associar conquistas, capítulos, etapas e marcadores. Confira o [manual de intercâmbio](importacao-de-checklists.md).
+
+Marque as caixas junto aos registros para selecionar listas e itens de várias listas. Cada painel oferece a seleção dos registros visíveis pelos filtros atuais. A contagem inclui as marcações fora do filtro. **Limpar seleção** remove todas as marcas de seleção.
+
+Use **Marcar listas como colecionáveis** ou **Retirar marca de colecionáveis** para alterar as listas marcadas em uma única ação. Para exportar, use **Exportar seleção** ou **Exportar checklist**. A marcação de uma lista inclui seus itens na exportação. Para exportar itens avulsos, marque apenas os itens.
 
 ## Cadastro em massa
 

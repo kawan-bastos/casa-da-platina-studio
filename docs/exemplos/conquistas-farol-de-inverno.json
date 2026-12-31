@@ -1,0 +1,24 @@
+{
+  "formato": "conquistas",
+  "versao": 1,
+  "jogo": { "id": "farol-de-inverno", "titulo": "O Farol de Inverno" },
+  "edicoes": [{ "id": "pc", "plataforma": "steam", "appId": 1234567890 }],
+  "conquistas": [
+    {
+      "id": "primeira-luz",
+      "titulo": "Primeira luz",
+      "descricao": "Acenda a lanterna no cais.",
+      "oculta": false,
+      "edicoes": ["pc"],
+      "steam": { "pc": "FIRST_LIGHT" }
+    },
+    {
+      "id": "sinal",
+      "titulo": "Sinal na névoa",
+      "descricao": "Acione a sirene da ilha.",
+      "oculta": true,
+      "expansao": "nevoeiro",
+      "steam": { "pc": "ISLAND_SIGNAL" }
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 ## Decisão de lançamento
 
+Para produzir os checklists de Sekiro, exporte o [contexto editorial](contexto-editorial.md) atualizado e siga as [instruções de produção com IA](producao-de-checklists-com-ia.md). Revise o [lote de checklists](importacao-de-checklists.md) por edição. Guarde o relatório de pesquisa com os JSONs e retome os vínculos pendentes quando o roteiro e os marcadores estiverem disponíveis.
+
 Na autoria de Sekiro, depois de importar as [conquistas](importacao-de-conquistas.md), exporte o [contexto editorial](contexto-editorial.md). Use o inventário para [produzir o roteiro](producao-de-roteiros-com-ia.md) e revise o [lote de capítulos e etapas](importacao-de-roteiros.md) no Studio. Guarde os JSONs e o relatório de pesquisa. Confira os vínculos e as mídias na validação antes de preparar a contribuição.
 
 O mantenedor usará o Studio exclusivamente para produzir guias da Casa da Platina. A distribuição pública fica adiada até que o aplicativo principal chegue à versão 1.0.0. A prioridade agora é acompanhar o trabalho de autoria e corrigir os problemas que surgirem durante a produção.
@@ -18,7 +20,7 @@ O formato `.platina-studio` continua em `versaoProjeto: 1`, sem migração. A re
 2. Abra `src-tauri\target\release\casa-da-platina-studio.exe` com um duplo clique. Na raiz do repositório, o comando PowerShell equivalente é `& .\src-tauri\target\release\casa-da-platina-studio.exe`. Confira **Studio 0.13.0-beta.1** no rodapé.
 3. Use **Criar novo guia** ou **Abrir projeto**. Para um rascunho novo, pressione Ctrl+S e escolha uma pasta de trabalho. Aguarde **Projeto salvo**. A autoria local funciona offline. A consulta de mídias remotas exige conexão e ação do autor.
 
-O release x64 incorpora a interface e os recursos do Studio. A inspeção das importações identificou bibliotecas do Windows, incluindo o Universal CRT. O teste abriu uma cópia isolada do executável sem arquivos auxiliares. Para outro computador com Windows x64 e WebView2 atualizado, copie o `.exe` e os projetos desejados. Node.js, pnpm, Rust e as ferramentas de compilação são necessários apenas para desenvolvimento.
+O release x64 incorpora a interface e os recursos do Studio. Para outro computador com Windows x64 e WebView2 atualizado, copie o `.exe` e os projetos desejados. Node.js, pnpm, Rust e as ferramentas de compilação são necessários apenas para desenvolvimento.
 
 O Studio **dispensa instalação, mas não é portátil**. Cada perfil do Windows mantém seus próprios dados fora da pasta do executável. Para continuar um guia em outro computador, abra a cópia do projeto pelo seletor. A lista de recentes, a recuperação e o histórico ficam no perfil de origem.
 

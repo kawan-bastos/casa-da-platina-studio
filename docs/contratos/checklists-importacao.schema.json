@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Casa da Platina Studio · Checklist 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formato", "versao", "jogo", "listas"],
+  "properties": {
+    "formato": { "const": "checklist" },
+    "versao": { "const": 1 },
+    "jogo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "titulo": { "$ref": "#/$defs/texto" }
+      }
+    },
+    "listas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "titulo": { "$ref": "#/$defs/texto" },
+          "colecionaveis": { "type": "boolean" },
+          "edicoes": {
+            "oneOf": [{ "const": "todas" }, { "$ref": "#/$defs/ids" }]
+          },
+          "itens": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "texto"],
+              "properties": {
+                "id": { "$ref": "#/$defs/id" },
+                "texto": { "$ref": "#/$defs/texto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "conquistas": { "type": "array", "items": { "$ref": "#/$defs/vinculoLista" } },
+    "capitulos": { "type": "array", "items": { "$ref": "#/$defs/vinculoLista" } },
+    "passos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capitulo", "id", "itens"],
+        "properties": {
+          "capitulo": { "$ref": "#/$defs/id" },
+          "id": { "$ref": "#/$defs/id" },
+          "itens": { "$ref": "#/$defs/ids" }
+        }
+      }
+    },
+    "marcadores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["regiao", "identificador", "itens"],
+        "properties": {
+          "regiao": { "$ref": "#/$defs/id" },
+          "identificador": { "$ref": "#/$defs/id" },
+          "itens": { "$ref": "#/$defs/ids" }
+        }
+      }
+    },
+    "fontes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["titulo", "endereco"],
+        "properties": {
+          "titulo": { "$ref": "#/$defs/texto" },
+          "endereco": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^[Hh][Tt][Tt][Pp][Ss]://[^/\\s:@]+\\.[^/\\s:@]+(?:[/?#].*)?$"
+          },
+          "provedor": { "$ref": "#/$defs/texto" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "maxLength": 100, "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "texto": { "type": "string", "pattern": "\\S" },
+    "ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "vinculoLista": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "listas"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "listas": { "$ref": "#/$defs/ids" }
+      }
+    }
+  }
+}

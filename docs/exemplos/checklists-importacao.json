@@ -1,0 +1,43 @@
+{
+  "formato": "checklist",
+  "versao": 1,
+  "jogo": { "id": "farol-de-inverno", "titulo": "O Farol de Inverno" },
+  "listas": [
+    {
+      "id": "equipamento",
+      "titulo": "Equipamento",
+      "colecionaveis": true,
+      "edicoes": ["pc"],
+      "itens": [
+        { "id": "lanterna-de-oleo", "texto": "Lanterna de óleo" },
+        { "id": "pavio-reserva", "texto": "Pegue o pavio de reserva na caixa do armazém." }
+      ]
+    },
+    {
+      "id": "sinais-da-ilha",
+      "titulo": "Sinais da Ilha do Nevoeiro",
+      "edicoes": "todas",
+      "itens": [
+        { "id": "sinal-da-torre", "texto": "Acione a sirene na plataforma da torre." }
+      ]
+    }
+  ],
+  "conquistas": [
+    { "id": "primeira-luz", "listas": ["equipamento"] },
+    { "id": "sinal", "listas": ["sinais-da-ilha"] }
+  ],
+  "capitulos": [
+    { "id": "porto", "listas": ["equipamento"] },
+    { "id": "ilha", "listas": ["sinais-da-ilha"] }
+  ],
+  "passos": [
+    { "capitulo": "porto", "id": "lanterna", "itens": ["lanterna-de-oleo", "pavio-reserva"] },
+    { "capitulo": "ilha", "id": "sirene", "itens": ["sinal-da-torre"] }
+  ],
+  "marcadores": [
+    { "regiao": "costa", "identificador": "armazem", "itens": ["lanterna-de-oleo", "pavio-reserva"] }
+  ],
+  "fontes": [
+    { "titulo": "Manual do jogo fictício", "endereco": "https://example.org/farol/manual", "provedor": "Editora fictícia" }
+  ]
+}

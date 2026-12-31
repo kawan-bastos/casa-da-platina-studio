@@ -4,6 +4,8 @@ O projeto usa o formato 1 e o contrato `b6020645d944047829c8f04c8f45bf6b5e5da891
 
 ## Conferir o guia
 
+Após [importar checklists](importacao-de-checklists.md), confira a cobertura das listas, os objetivos vinculados e os créditos. Compare os IDs e as listas de origem com a referência publicada. Uma nova associação em um marcador altera o mapa. Confira a revisão correspondente e os limites oficiais de 1 MiB para o guia e 4 MiB para o mapa antes de preparar a contribuição.
+
 Após [importar o roteiro](importacao-de-roteiros.md), confira as conquistas, as etapas de destino, os marcadores, as fontes e a disponibilidade das imagens. Se a ficha ou o mapa publicado mudou, incremente manualmente a revisão correspondente. O JSON de autoria contém um recorte editorial. Use **Publicação** para preparar a contribuição completa.
 
 Abra **Validação** pela navegação lateral ou pelo estado no cabeçalho dos editores. Filtre por erro, aviso ou informação. Os grupos correspondem aos editores disponíveis. Use **Detalhes** para consultar o caminho e o código do contrato. Cada chamada oficial informa seu primeiro problema. A correção de um registro pode revelar outra pendência.

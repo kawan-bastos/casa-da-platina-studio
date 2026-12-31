@@ -1,0 +1,17 @@
+{
+  "formato": "checklist",
+  "versao": 1,
+  "jogo": { "id": "farol-de-inverno" },
+  "listas": [
+    {
+      "id": "equipamento",
+      "itens": [
+        { "id": "lanterna-de-oleo", "texto": "Recolha a lanterna de óleo na prateleira ao lado da janela." },
+        { "id": "frasco-de-oleo", "texto": "Pegue o frasco de óleo no balcão do armazém." }
+      ]
+    }
+  ],
+  "passos": [
+    { "capitulo": "porto", "id": "lanterna", "itens": ["frasco-de-oleo"] }
+  ]
+}

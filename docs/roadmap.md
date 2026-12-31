@@ -18,6 +18,7 @@
 | **0.11.1-beta.1** | Ampliação provisória dos [limites da visualização editorial](previa.md#rascunhos-e-limites) para a autoria de Sekiro. |
 | **0.12.0-beta.1** | [Intercâmbio de conquistas](importacao-de-conquistas.md) em JSON e CSV, comparação por campo, seleção múltipla e edição em massa. |
 | **0.13.0-beta.1** | [Intercâmbio de roteiros](importacao-de-roteiros.md), revisão de vínculos, seleção múltipla e [contexto editorial](contexto-editorial.md). |
+| **0.14.0-beta.1** | [Intercâmbio de checklists](importacao-de-checklists.md), gestão de colecionáveis em massa e [produção com IA](producao-de-checklists-com-ia.md) para a autoria de Sekiro. |
 
 ## Limites da 0.7.0
 
@@ -36,6 +37,8 @@ A [prévia interativa](previa.md) consulta os dados do projeto, incluindo imagen
 O [editor de mapas](mapas.md) cobre imagens raster e consulta de regiões em blocos. A cartografia importada tem proteção de imagem e dimensões. O formato interno continua em 1. A RC1 verificou os limites de renderização e a navegação em mapas extensos.
 
 ## Beta interna
+
+O próximo escopo de intercâmbio em avaliação é o de mapas e marcadores. A 0.14.0-beta.1 associa itens a marcadores já cadastrados.
 
 O uso do Studio na produção do guia de Sekiro motivou a integração com a ficha genérica do aplicativo principal. A prévia interna permanece como alternativa durante a avaliação do fluxo pelo mantenedor. A decisão sobre sua retirada fica para uma versão posterior.
 

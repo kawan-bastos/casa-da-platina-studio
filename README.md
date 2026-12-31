@@ -4,6 +4,10 @@ Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa 
 
 ## Versão 0.13.0-beta.1 · Beta interna
 
+Em **Checklist**, importe um JSON por arquivo ou colagem. Revise listas, itens, edições, ordem, fontes e vínculos antes de confirmar. Uma ação de desfazer recupera o projeto anterior. Marque listas ou itens para exportar a seleção ou altere a indicação de colecionáveis em várias listas. **Exportar checklist** salva ou copia o JSON por escopo, edição e expansão.
+
+Consulte o [manual de checklists](docs/importacao-de-checklists.md), o [schema](docs/contratos/checklists-importacao.schema.json), os exemplos [completo](docs/exemplos/checklists-importacao.json) e [parcial](docs/exemplos/checklists-importacao-parcial.json) e as [instruções de produção com IA](docs/producao-de-checklists-com-ia.md).
+
 Em **Roteiro**, use **Exportar contexto editorial** para compartilhar os IDs do projeto com uma ferramenta de pesquisa. **Importar roteiro** abre um arquivo JSON ou analisa o texto colado. Confira as diferenças, a ordem e os vínculos antes de confirmar. **Exportar roteiro** salva o roteiro inteiro ou a seleção e permite copiar o JSON. A seleção também permite preencher avisos em massa.
 
 Consulte o [manual de intercâmbio](docs/importacao-de-roteiros.md), o [schema](docs/contratos/roteiros-importacao.schema.json), os [exemplos](docs/exemplos/roteiros-importacao.json), o [contexto editorial](docs/contexto-editorial.md) e as [instruções de produção com IA](docs/producao-de-roteiros-com-ia.md).
@@ -88,7 +92,7 @@ Para abrir o executável local, use `& .\src-tauri\target\release\casa-da-platin
 - [Visualização na Casa da Platina e prévia interna](docs/previa.md)
 - [Validação, revisão, contribuição e aceitação pendente da 0.7.0](docs/publicacao.md)
 - [Mídias, fontes, créditos e aceitação pendente da 0.6.0](docs/midias.md)
-- [Checklists, colecionáveis e aceitação pendente da 0.5.0](docs/checklist.md)
+- [Checklists, colecionáveis e seleção múltipla](docs/checklist.md)
 - [Preparação, roteiro e aceitação da 0.4.0](docs/roteiro.md)
 - [Metadados, edições, expansões, conquistas e Steam](docs/editores.md)
 - [Arquitetura, formato de projeto e desenvolvimento](docs/arquitetura.md)
