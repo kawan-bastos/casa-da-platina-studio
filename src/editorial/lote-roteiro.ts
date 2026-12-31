@@ -135,11 +135,12 @@ function registros(entradas: ObjetoJson[], atuais: ObjetoJson[], publicados: Obj
 function inserir(atuais: ObjetoJson[], linhas: Linha[], posicao: number, erros: string[]) {
   const novos: ObjetoJson[] = [];
   const atualizacoes = new Map<ObjetoJson, Linha>();
+  const indices = new Map(atuais.map((v, i) => [v, i]));
   let ultima = -1;
   for (const linha of linhas) {
     if (!linha.selecionada) continue;
     if (linha.anterior) {
-      const indice = atuais.indexOf(linha.anterior);
+      const indice = indices.get(linha.anterior)!;
       if (indice < ultima) linha.avisos.push('Ordem diferente no arquivo. A posição atual será mantida.');
       ultima = indice;
       atualizacoes.set(linha.anterior, linha);
@@ -227,7 +228,8 @@ function conferirConquista(linha: Vinculo, ficha: ObjetoJson, capitulo: ObjetoJs
   if (meta.expansao !== capitulo.expansao) erros.push('Expansão da conquista incompatível com o capítulo.');
   if (meta.passos !== undefined && !listaDeIds(meta.passos)) erros.push('Corrija os passos da conquista no projeto.');
   const propostos = unir(meta.passos, passos);
-  if (propostos.some(id => !passosDe(capitulo).some(p => p.id === id))) erros.push('A conquista aponta para etapas inexistentes.');
+  const etapas = new Set(passosDe(capitulo).map(p => p.id));
+  if (propostos.some(id => !etapas.has(id))) erros.push('A conquista aponta para etapas inexistentes.');
   const listas = indexarIds(itens(ficha.listas));
   for (const id of ids(meta.listas)) {
     const lista = listas.get(id);
@@ -269,6 +271,8 @@ function revisarVinculos(projeto: ProjetoDeGuia, lote: LoteRoteiro, capitulos: C
   const regioes = indexarIds(itens(mapa.regioes), idMapa);
   const pontos = indexarIds(pontosDe(mapa), idMapa);
   const porCapitulo = new Map(capitulos.filter(c => c.selecionada).map(c => [texto(c.entrada.id), c]));
+  const etapasPorCapitulo = new Map(capitulos.map(c => [c, new Map(c.etapas.filter(e => e.selecionada)
+    .map(e => [texto(e.entrada.id), e]))]));
   const usados = new Set<string>();
   const marcadores = new Map<string, ObjetoJson>();
   const vinculos: Vinculo[] = [];
@@ -296,7 +300,7 @@ function revisarVinculos(projeto: ProjetoDeGuia, lote: LoteRoteiro, capitulos: C
     const passos = conquista ? dados.passos : dados.passo === undefined ? undefined : [dados.passo];
     if (passos !== undefined && !listaDeIds(passos)) erros.push('Confira os IDs das etapas vinculadas.');
     const destinos = ids(passos).map(id => {
-      const etapa = alvo?.etapas.find(e => e.selecionada && e.entrada.id === id);
+      const etapa = alvo && etapasPorCapitulo.get(alvo)?.get(id);
       if (!etapa || !ehIdentificador(etapa.proposta.id)) erros.push('Etapa ausente ou desmarcada · ' + id);
       return texto(etapa?.proposta.id);
     });

@@ -28,6 +28,10 @@ export function exportarConquistas(texto: string, csv: boolean) {
   return invoke<string | null>('exportar_conquistas', { texto, csv });
 }
 
+export function salvarIntercambio(texto: string, tipo: 'roteiro' | 'contexto') {
+  return invoke<string | null>('exportar_conquistas', { texto, csv: false, tipo });
+}
+
 export function selecionarProjeto(sessao: string) {
   return invoke<ProjetoAberto | null>('selecionar_projeto', { sessao });
 }

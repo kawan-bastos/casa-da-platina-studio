@@ -179,6 +179,22 @@ export function reorganizar(p: ProjetoDeGuia, c: ObjetoJson | undefined, de: num
     : atualizarCapitulos(p, mover(listaBruta(fichaDe(p.rascunho).capitulos), de, para));
 }
 
+export function acrescentarAviso(p: ProjetoDeGuia, selecao: Set<number>, aviso: string) {
+  if (!ehTexto(aviso)) throw new Error('Escreva o aviso.');
+  let novo = p;
+  for (const c of capitulosDe(p)) {
+    const atual = capitulosDe(novo).find(v => chave(v) === chave(c))!;
+    if (selecao.has(chave(c)) && c.aviso === undefined) novo = alterarCapitulo(novo, atual, { aviso });
+    for (const passo of passosDe(c)) {
+      if (!selecao.has(chave(passo)) || passo.aviso !== undefined) continue;
+      const capitulo = capitulosDe(novo).find(v => chave(v) === chave(c))!;
+      novo = alterarPasso(novo, capitulo, passo, { aviso });
+    }
+  }
+  if (novo === p) throw new Error('Os registros selecionados já têm avisos.');
+  return novo;
+}
+
 export function removerDoRoteiro(p: ProjetoDeGuia, c: ObjetoJson, passo?: ObjetoJson) {
   const bloqueio = impedimento(p, c, passo);
   if (bloqueio) throw new Error('Remoção bloqueada. ' + bloqueio);

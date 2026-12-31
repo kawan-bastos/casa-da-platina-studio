@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { acrescentarAviso } from '../editorial/roteiro.ts';
 import { ehTexto } from '../validacao-do-guia-online.ts';
 import { ids, nome, registros, sugerirId, texto, type Campos } from '../editorial/editores.ts';
 import type { ObjetoJson } from '../editorial/json.ts';
@@ -13,9 +14,13 @@ import { Referencias } from './referencias.tsx';
 import { MidiaEtapa } from './midia-etapa.tsx';
 
 export type Selecao = { capitulo: number; passo?: number };
+const ImportarRoteiro = lazy(() => import('./importar-roteiro.tsx'));
+const ExportarRoteiro = lazy(() => import('./exportar-roteiro.tsx'));
 type Acao = 'capitulo' | 'passo' | 'duplicar' | 'identificar' | 'remover' | 'transferir';
 
-function Lista({ lista, atual, etapa, selecionar, criar, mover }: {
+function Lista({ lista, atual, etapa, selecionar, criar, mover, marcados, marcar }: {
+  marcados: Set<number>;
+  marcar: (id: number) => void;
   lista: ObjetoJson[];
   atual?: ObjetoJson;
   etapa?: boolean;
@@ -43,10 +48,14 @@ function Lista({ lista, atual, etapa, selecionar, criar, mover }: {
     <div className="registros" ref={painel}>
       <Ordenacao {...ordem}>{linha => lista.map((item, i) => {
         const problema = pendencia(item, !!etapa);
-        return linha(i, <button className="registro" aria-current={item === atual} onClick={() => selecionar(item)}>
+        return linha(i, <div className="registro-selecionavel">
+          <input type="checkbox" aria-label={'Selecionar ' + nome(item)} checked={marcados.has(chave(item))}
+            onChange={() => marcar(chave(item))} />
+          <button className="registro" aria-current={item === atual} onClick={() => selecionar(item)}>
           <strong>{i + 1}. {texto(item.titulo) || 'Sem título'}</strong>
           <small>{[!etapa && passosDe(item).length + ' etapas', item.aviso && 'Aviso', problema].filter(Boolean).join(' · ')}</small>
-        </button>, chave(item));
+          </button>
+        </div>, chave(item));
       })}</Ordenacao>
     </div>
     {lista.length > 1 && <div className="acoes-lista"><BotoesDeOrdem {...ordem} /></div>}
@@ -126,8 +135,23 @@ export function Roteiro({ projeto, alterar, selecao, selecionar, abrir, abrirChe
   abrirChecklist: (lista: ObjetoJson, item?: ObjetoJson) => void;
 }) {
   const [acao, dialogo] = useState<Acao>();
+  const [lote, abrirLote] = useState<'importar' | 'exportar' | 'contexto' | 'aviso'>();
+  const [selecaoLote, selecionarLote] = useState(new Set<number>());
+  const [aviso, escreverAviso] = useState('');
   const [erro, avisar] = useState('');
   const capitulos = useMemo(() => capitulosDe(projeto), [projeto]);
+  const marcados = useMemo(() => new Set(capitulos.flatMap(c => [c, ...passosDe(c)]).map(chave)
+    .filter(id => selecaoLote.has(id))), [capitulos, selecaoLote]);
+  function marcar(id: number) {
+    const novo = new Set(marcados);
+    if (novo.has(id)) novo.delete(id);
+    else novo.add(id);
+    selecionarLote(novo);
+  }
+  function fecharLote() {
+    abrirLote(undefined);
+    escreverAviso('');
+  }
   const capitulo = capitulos.find(c => chave(c) === selecao?.capitulo)
     ?? (selecao?.passo ? capitulos.find(c => passosDe(c).some(p => chave(p) === selecao.passo)) : undefined)
     ?? capitulos[0];
@@ -183,12 +207,22 @@ export function Roteiro({ projeto, alterar, selecao, selecionar, abrir, abrirChe
   }
 
   return <div className="roteiro">
+    <div className="acoes-lista">
+      <button className="botao" onClick={() => abrirLote('importar')}>Importar roteiro</button>
+      <button className="botao" disabled={!capitulos.length} onClick={() => abrirLote('exportar')}>Exportar roteiro</button>
+      <button className="botao" onClick={() => abrirLote('contexto')}>Exportar contexto editorial</button>
+    </div>
+    {marcados.size > 0 && <div className="acoes-lista">
+      <small>{marcados.size} selecionados</small>
+      <button className="botao" onClick={() => abrirLote('aviso')}>Preencher avisos</button>
+      <button className="botao" onClick={() => selecionarLote(new Set())}>Limpar seleção</button>
+    </div>}
     <Busca capitulos={capitulos} ir={ir} />
     <div className="grade-roteiro">
       <div className="navegacao-roteiro">
-        <Lista lista={capitulos} atual={capitulo} selecionar={c => ir(c)}
+        <Lista {...{ marcados, marcar }} lista={capitulos} atual={capitulo} selecionar={c => ir(c)}
           criar={() => dialogo('capitulo')} mover={(de, para) => mover(undefined, de, para)} />
-        {capitulo && <Lista lista={etapas} atual={passo} etapa selecionar={p => ir(capitulo, p)}
+        {capitulo && <Lista {...{ marcados, marcar }} lista={etapas} atual={passo} etapa selecionar={p => ir(capitulo, p)}
           criar={() => dialogo('passo')} mover={(de, para) => mover(capitulo, de, para)} />}
         {capitulos.length > 1 && <p className="dica">A ordem dos capítulos afeta a progressão e pode antecipar spoilers.</p>}
       </div>
@@ -241,5 +275,25 @@ export function Roteiro({ projeto, alterar, selecao, selecionar, abrir, abrirChe
       </section> : <p className="dica">Crie o primeiro capítulo para organizar as etapas do roteiro.</p>}
     </div>
     {acao && <Operacao {...{ acao, capitulos, capitulo, passo, concluir }} fechar={() => dialogo(undefined)} />}
+    <Suspense fallback={<small>Carregando…</small>}>
+      {lote === 'importar' && <ImportarRoteiro {...{ projeto, alterar }} fechar={fecharLote} />}
+      {(lote === 'exportar' || lote === 'contexto') && <ExportarRoteiro projeto={projeto} selecao={marcados}
+        contexto={lote === 'contexto'} fechar={fecharLote} />}
+    </Suspense>
+    {lote === 'aviso' && <Dialogo titulo="Preencher avisos" fechar={fecharLote}>
+      <div className="formulario-dialogo">
+        <p>O aviso será aplicado apenas aos capítulos e etapas marcados que ainda não têm aviso.</p>
+        <label>Aviso<textarea rows={4} value={aviso} onChange={e => escreverAviso(e.currentTarget.value)} /></label>
+        {erro && <p className="texto-erro" role="alert">{erro}</p>}
+        <div className="acoes-dialogo">
+          <button className="botao" onClick={fecharLote}>Cancelar</button>
+          <button className="botao principal" disabled={!aviso.trim()} onClick={() => executar(() => {
+            const novo = acrescentarAviso(projeto, marcados, aviso.trim());
+            fecharLote();
+            return novo;
+          })}>Aplicar</button>
+        </div>
+      </div>
+    </Dialogo>}
   </div>;
 }

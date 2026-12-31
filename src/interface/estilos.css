@@ -419,6 +419,8 @@ dialog:has(.lote-conquistas, .lote-roteiro) { width: min(880px, calc(100% - 38px
 .navegacao-roteiro .registro strong { font-weight: 550; }
 .botao[aria-pressed=true] { background: var(--ciano-fundo); border-color: var(--ciano); color: var(--ciano); }
 .busca-roteiro { position: relative; max-width: 620px; margin-bottom: 18px; }
+.roteiro > .acoes-lista { margin-bottom: 12px; align-items: center; }
+.navegacao-roteiro .registro-selecionavel { flex: 1; min-width: 0; }
 .resultados-roteiro {
   background: var(--painel);
   position: absolute;

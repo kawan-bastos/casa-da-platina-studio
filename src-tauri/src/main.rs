@@ -55,18 +55,25 @@ async fn exportar_conquistas(
     janela: WebviewWindow,
     texto: String,
     csv: bool,
+    tipo: Option<String>,
 ) -> Result<Option<String>, String> {
     executar(move || {
         if texto.len() > 16 * 1024 * 1024 {
             return Err("O arquivo ultrapassa 16 MiB. Exporte uma seleção menor.".into());
         }
+        let (titulo, nome) = match tipo.as_deref() {
+            None => ("Exportar conquistas", "conquistas"),
+            Some("roteiro") if !csv => ("Exportar roteiro", "roteiro"),
+            Some("contexto") if !csv => ("Exportar contexto editorial", "contexto-editorial"),
+            _ => return Err("Formato de exportação inválido.".into()),
+        };
         let extensao = if csv { "csv" } else { "json" };
         let Some(selecionado) = janela
             .dialog()
             .file()
             .set_parent(&janela)
-            .set_title("Exportar conquistas")
-            .set_file_name(format!("conquistas.{extensao}"))
+            .set_title(titulo)
+            .set_file_name(format!("{nome}.{extensao}"))
             .add_filter(if csv { "CSV" } else { "JSON" }, &[extensao])
             .blocking_save_file()
         else {
