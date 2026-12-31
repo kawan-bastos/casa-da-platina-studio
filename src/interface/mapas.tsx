@@ -1,4 +1,7 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { identificarBases, indexarMarcadores } from '../editorial/lote-marcadores.ts';
+import type { BaseRaster } from '../editorial/intercambio-marcadores.ts';
+import { ImportarMarcadores } from './importar-marcadores.tsx';
 import { alterarCampos, alterarRevisaoDoMapa, itens, objetoOuVazio, texto, type Campos } from '../editorial/editores.ts';
 import { incluirUrl } from '../editorial/biblioteca.ts';
 import { avancada, alterarMapa, criarMapa, definirImagem, dependencias, editarEstrutura, guardarPonto, idMapa,
@@ -169,6 +172,17 @@ export function Mapas({ caminho }: { caminho?: string }) {
   const pedirConfirmacao = usarConfirmacao();
   const indice = useMemo(() => indexarMapa(projeto), [projeto.rascunho]);
   const { mapa, camadas, regioes, pontos } = indice;
+  const ctx = useMemo(() => indexarMarcadores(projeto, indice), [projeto, indice]);
+  const [bases, identificar] = useState<{ mapa: ObjetoJson; midias: ProjetoDeGuia['biblioteca']; dados: Map<string, BaseRaster> }>();
+  const [dialogo, abrirDialogo] = useState<'importar'>();
+  useEffect(() => {
+    let ativo = true;
+    identificarBases(projeto).then(dados => {
+      if (ativo) identificar({ mapa, midias: projeto.biblioteca, dados });
+    }).catch(falha => { if (ativo) avisar(mensagemDeErro(falha)); });
+    return () => { ativo = false; };
+  }, [mapa, projeto.biblioteca]);
+  const identificadas = bases?.mapa === mapa && bases.midias === projeto.biblioteca ? bases.dados : undefined;
   const { catalogo, mapa: fonte } = projeto.rascunho;
   const partes = caminho?.split('/') ?? [];
   const alvo = partes[2] === 'regioes' && Array.isArray(mapa.regioes) ? mapa.regioes[Number(partes[3])] : undefined;
@@ -307,6 +321,7 @@ export function Mapas({ caminho }: { caminho?: string }) {
   return <div className="editor-mapa" onKeyDown={e => {
     if (!criacao && e.key === 'Escape') { e.stopPropagation(); cancelar(); }
   }}>
+    {dialogo === 'importar' && identificadas && <ImportarMarcadores ctx={ctx} bases={identificadas} fechar={() => abrirDialogo(undefined)} />}
     {criacao && <Dialogo titulo={criacao === 'regioes' ? 'Nova região' : 'Nova camada'} fechar={() => criar(undefined)}>
       <form className="formulario-dialogo" onSubmit={e => {
         e.preventDefault();
@@ -322,6 +337,7 @@ export function Mapas({ caminho }: { caminho?: string }) {
     <div className="ferramentas-mapa">
       <button aria-pressed={lista} onClick={() => exibirLista(!lista)}>Explorar</button>
       <button disabled={bloqueado} onClick={() => selecionar('mapa')}>Mapa · {tituloMapa(mapa)}</button>
+      <button disabled={bloqueado || !identificadas} onClick={() => abrirDialogo('importar')}>Importar marcadores</button>
       <button disabled={bloqueado || !regiao || avancada(regiao) || !tamanho || !imagem || !camada || !indice.porCamada.has(idMapa(camada))}
         onClick={() => ferramenta({ modo: 'novo', base: projeto })}>Novo marcador</button>
       {bloqueado && <button onClick={cancelar}>Cancelar · Esc</button>}

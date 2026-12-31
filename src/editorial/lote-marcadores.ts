@@ -125,11 +125,10 @@ export type AjustesMarcador = {
   regiao?: string;
   camada?: string;
   aceitar?: boolean;
-  confirmar?: boolean;
 };
 
 export function revisarMarcadores(ctx: IndiceMarcadores, lote: LoteMarcadores, bases: Map<string, BaseRaster>,
-  ajustes: Map<number, AjustesMarcador>, atualizar: boolean, criar: Set<string>) {
+  ajustes: Map<number, AjustesMarcador>, atualizar: boolean, criar: Set<string>, conferidas: Set<string>) {
   const { p, indice, pendentes, pesquisas } = ctx;
   const erros: string[] = [];
   if (identificarGuia(p) !== lote.jogo.id || idMapa(indice.mapa) !== lote.mapa) erros.push('O jogo e o mapa devem coincidir com o projeto.');
@@ -168,13 +167,14 @@ export function revisarMarcadores(ctx: IndiceMarcadores, lote: LoteMarcadores, b
     if (atualizacao && !ajuste?.aceitar) conflitos.push('Confirme a identidade e os vínculos da atualização.');
     if (selecionada) contagem.set(id, (contagem.get(id) ?? 0) + 1);
     const podeConfirmar = !analise.problemas.length && !!analise.posicao;
-    const confirmar = selecionada && podeConfirmar && !!ajuste?.confirmar;
+    const confirmar = selecionada && podeConfirmar && conferidas.has(regiao);
     return { i, id, entrada, registro, analise, conflitos, atualizacao, selecionada, podeConfirmar, confirmar };
   });
   for (const linha of linhas) {
     if (linha.selecionada && (contagem.get(linha.id) ?? 0) > 1) linha.conflitos.push('ID repetido na seleção. Mantenha uma ocorrência.');
   }
-  return { base: p, linhas, erros, novas };
+  const usadas = new Set(linhas.filter(l => l.selecionada).map(l => l.registro.ponto.camada));
+  return { base: p, linhas, erros, novas: novas.filter(c => usadas.has(c.identificador)) };
 }
 
 export type RevisaoMarcadores = ReturnType<typeof revisarMarcadores>;

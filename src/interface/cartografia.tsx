@@ -18,6 +18,7 @@ type Props = {
   selecionar: (ponto: ObjetoJson) => void;
   posicionando?: (posicao: Posicao) => void;
   medir?: (tamanho: Tamanho) => void;
+  conferirImagem?: (igual: boolean) => void;
 };
 
 const Pontos = memo(function Pontos({ pontos, tamanho, selecionado, concluidos, selecionar }: Pick<Props, 'pontos' | 'tamanho' | 'selecionado' | 'concluidos' | 'selecionar'>) {
@@ -47,9 +48,12 @@ export function Cartografia(props: Props) {
   const altura = base?.altura;
   const inicial = area && area.largura && area.altura && base ? enquadrar(area, base) : undefined;
   const vista = camera ?? inicial;
-  const foco = selecionado && base && dentro(base, selecionado.x, selecionado.y)
-    ? { x: selecionado.x as number, y: selecionado.y as number } : undefined;
+  const foco = provisoria ?? (selecionado && base && dentro(base, selecionado.x, selecionado.y)
+    ? { x: selecionado.x as number, y: selecionado.y as number } : undefined);
   const emPosicionamento = Boolean(posicionando);
+  useEffect(() => {
+    props.conferirImagem?.(!!igual && !erro);
+  }, [igual, erro, props.conferirImagem]);
 
   useLayoutEffect(() => {
     // O botão que iniciou a operação pode desaparecer ou ficar desabilitado.
@@ -78,7 +82,7 @@ export function Cartografia(props: Props) {
   }, [area, largura, altura]);
   useLayoutEffect(() => {
     if (inicial && area && base && foco) mover(enquadrar(area, base, 2, foco));
-  }, [selecionado, area, largura, altura]);
+  }, [selecionado, provisoria?.x, provisoria?.y, area, largura, altura]);
 
   function zoom(fator: number, ancora?: Posicao) {
     if (!vista || !area || !inicial) return;

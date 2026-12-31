@@ -33,6 +33,11 @@ aside.painel-mapa { flex-basis: clamp(265px, 21vw, 360px); }
 .linha-vinculo > input[type=checkbox] { flex: none; width: 16px; height: 16px; accent-color: var(--ciano); }
 .ferramentas-mapa { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .ferramentas-mapa small { min-width: 46px; text-align: center; }
+.lote-marcadores { overflow-wrap: anywhere; }
+.lote-marcadores .cartografia { height: 300px; }
+.lote-marcadores .linha-vinculo { margin-block: 6px; }
+.lote-marcadores .linha-vinculo button { text-align: left; }
+.lote-marcadores button small { display: block; }
 .editor-mapa button, .cartografia button {
   color: var(--texto);
   background: #1b2b37;

@@ -42,7 +42,7 @@ export function ImportarJson<T>({ tipo, ler, fechar, revisarLote }: {
     {lote ? revisarLote(lote, () => revisar(undefined)) :
       <div className="formulario-dialogo">
         <button className="botao" disabled={!emDesktop || ocupado} onClick={abrir}>Selecionar arquivo JSON</button>
-        <label>Ou cole o JSON {tipo === 'roteiro' ? 'do roteiro' : 'do checklist'}
+        <label>Ou cole o JSON {tipo === 'marcadores' ? 'dos marcadores' : 'do ' + tipo}
           <textarea rows={10} disabled={ocupado} value={conteudo} onChange={e => definir(e.currentTarget.value)} />
         </label>
         {erro && <p className="texto-erro" role="alert">{erro}</p>}
