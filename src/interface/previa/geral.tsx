@@ -56,7 +56,8 @@ export function Geral() {
       <Galeria />
       <section>
         <h2 data-destino="secao" tabIndex={-1}>Sobre o jogo</h2>
-        <p>{texto(p.ficha.descricao) || <Pendencia caminho="/ficha/descricao">Descrição pendente.</Pendencia>}</p>
+        {texto(p.ficha.descricao).trim() ? texto(p.ficha.descricao).split(/\r?\n(?:[ \t]*\r?\n)+/).map((v, i) =>
+          <p key={i}>{v}</p>) : <Pendencia caminho="/ficha/descricao">Descrição pendente.</Pendencia>}
       </section>
       <section>
         <h2>Sobre a platina</h2>

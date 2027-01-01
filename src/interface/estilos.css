@@ -346,6 +346,12 @@ dialog:has(.lote-conquistas, .lote-roteiro) { width: min(880px, calc(100% - 38px
 .lote-conquistas, .lote-roteiro { display: grid; gap: 12px; overflow-wrap: anywhere; }
 .lote-conquistas summary, .lote-roteiro summary { cursor: pointer; color: var(--ciano); padding: 7px 0; }
 .lote-roteiro > * { min-width: 0; }
+.lote-informacoes .bloco-campos { margin: 8px 0; }
+.lote-informacoes p { white-space: pre-wrap; margin: 4px 0; }
+.lote-informacoes .check input { flex-shrink: 0; }
+.lote-informacoes .comparacao-lote { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.lote-informacoes .comparacao-lote > div { display: block; padding: 8px; background: var(--entrada); }
+.area-editor > .acoes-lista:has(.intercambio-informacoes) { margin-bottom: 16px; }
 .lote-roteiro .proposta-lote .proposta-lote { padding-left: 14px; }
 .lote-roteiro .comparacao-lote small { display: block; margin-top: 6px; }
 .lote-roteiro .linha-acao { flex-wrap: wrap; }

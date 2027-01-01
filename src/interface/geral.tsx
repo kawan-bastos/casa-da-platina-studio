@@ -63,7 +63,8 @@ export function Geral({ projeto, alterar, podeImportar, ocupado, importarCatalog
     {catalogo && <label data-campo="resumo">Resumo no catálogo<textarea value={texto(resumo.resumo)} rows={2} onChange={e => mudar('resumo', { resumo: e.currentTarget.value })} />
       {!texto(resumo.resumo).trim() && <small className="dica">Resumo pendente</small>}
     </label>}
-    <label data-campo="descricao">Descrição do guia<textarea value={texto(ficha.descricao)} rows={4} onChange={e => mudar('ficha', { descricao: e.currentTarget.value })} />
+    <label data-campo="descricao">Descrição do guia<textarea value={texto(ficha.descricao)} rows={5} onChange={e => mudar('ficha', { descricao: e.currentTarget.value })} />
+      <small>Separe os parágrafos com uma linha em branco.</small>
       {!texto(ficha.descricao).trim() && <small className="dica">Descrição pendente</small>}
     </label>
     {catalogo && <>
