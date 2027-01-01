@@ -1,4 +1,4 @@
-# Casa da Platina Studio 0.14.0-beta.1 · Beta interna
+# Casa da Platina Studio 0.15.0-beta.1 · Beta interna
 
 ## Decisão de lançamento
 
@@ -19,7 +19,7 @@ O formato `.platina-studio` continua em `versaoProjeto: 1`, sem migração. A re
 ## Como abrir o Studio
 
 1. No Windows x64, confira a presença do Microsoft Edge WebView2 Runtime atualizado. Se estiver ausente, instale a edição Evergreen. O Studio usa o runtime para renderizar a interface e preservar números JSON com precisão. [Instruções da Microsoft](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)
-2. Abra `src-tauri\target\release\casa-da-platina-studio.exe` com um duplo clique. Na raiz do repositório, o comando PowerShell equivalente é `& .\src-tauri\target\release\casa-da-platina-studio.exe`. Confira **Studio 0.14.0-beta.1** no rodapé.
+2. Abra `src-tauri\target\release\casa-da-platina-studio.exe` com um duplo clique. Na raiz do repositório, o comando PowerShell equivalente é `& .\src-tauri\target\release\casa-da-platina-studio.exe`. Confira **Studio 0.15.0-beta.1** no rodapé.
 3. Use **Criar novo guia** ou **Abrir projeto**. Para um rascunho novo, pressione Ctrl+S e escolha uma pasta de trabalho. Aguarde **Projeto salvo**. A autoria local funciona offline. A consulta de mídias remotas exige conexão e ação do autor.
 
 O release x64 incorpora a interface e os recursos do Studio. Para outro computador com Windows x64 e WebView2 atualizado, copie o `.exe` e os projetos desejados. Node.js, pnpm, Rust e as ferramentas de compilação são necessários apenas para desenvolvimento.
@@ -49,7 +49,7 @@ O Studio guarda as configurações editoriais no projeto. O histórico de desfaz
 
 ## Versionamento e distribuição
 
-O identificador editorial `0.14.0-beta.1` aparece nos manifestos, no bloqueio do Cargo, na interface e no relatório de exportação. A precedência SemVer é inferior à de `1.0.0-rc.2`. O Studio não possui atualizador, comparação de versões do aplicativo para abertura de projetos ou instalação gerenciada. Para trocar de versão, feche o Studio e execute o binário escolhido. O identificador de armazenamento permanece o mesmo.
+O identificador editorial `0.15.0-beta.1` aparece nos manifestos, no bloqueio do Cargo, na interface e no relatório de exportação. A precedência SemVer é inferior à de `1.0.0-rc.2`. O Studio não possui atualizador, comparação de versões do aplicativo para abertura de projetos ou instalação gerenciada. Para trocar de versão, feche o Studio e execute o binário escolhido. O identificador de armazenamento permanece o mesmo.
 
 O comando `pnpm exec tauri build --no-bundle` gera um executável local sem assinatura. A configuração `bundle.active: false` mantém desativada a geração de MSI e NSIS. Na 0.10.0-beta.1, o Tauri gravou `0.10.0-beta.1` nos campos textuais `FileVersion` e `ProductVersion`. Os campos numéricos do Windows usaram `0.10.0.0`, pois o quarto componente representa metadados numéricos de compilação. A compatibilidade de um futuro instalador deve ser avaliada quando houver decisão de distribuição. [Empacotamento Windows no Tauri](https://v2.tauri.app/distribute/windows-installer/)
 
