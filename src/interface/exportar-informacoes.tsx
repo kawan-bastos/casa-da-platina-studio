@@ -5,7 +5,7 @@ import { Dialogo } from './dialogo.tsx';
 import { ExportarJson } from './exportar-json.tsx';
 import { usarMidias } from './imagem.tsx';
 
-export function ExportarInformacoes({ fechar }: { fechar: () => void }) {
+export default function ExportarInformacoes({ fechar }: { fechar: () => void }) {
   const { projeto, secao } = usarMidias();
   const campos = camposDisponiveis(projeto);
   const grupoInicial = secao === 'preparacao' ? ['Preparação', 'Recomendações', 'Plano de ação']
@@ -24,6 +24,10 @@ export function ExportarInformacoes({ fechar }: { fechar: () => void }) {
       <small>O JSON inclui a identidade do jogo e as referências de edições e expansões. Revise os textos antes de compartilhar.</small>
       <div className="acoes-lista">
         <button className="botao" onClick={() => marcar(campos.map(c => c.caminho), true)}>Selecionar tudo</button>
+        {['catalogo.', 'ficha.'].map(destino => campos.some(c => c.caminho.startsWith(destino)) &&
+          <button className="botao" key={destino} onClick={() => escolher(new Set(campos.filter(c => c.caminho.startsWith(destino)).map(c => c.caminho)))}>
+            {destino === 'catalogo.' ? 'Só catálogo' : 'Só ficha'}
+          </button>)}
         <button className="botao" onClick={() => escolher(new Set())}>Limpar seleção</button>
       </div>
       {secoesInformacoes.map(secao => {

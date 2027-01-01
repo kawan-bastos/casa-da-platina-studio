@@ -443,7 +443,7 @@
         },
         {
           "format": "uri",
-          "pattern": "^https://(?:kawan-bastos\\.github\\.io/casa-da-platina/midias/|shared\\.fastly\\.steamstatic\\.com/(?:store_item_assets/steam/apps|community_assets/images/apps)/[0-9]+/|m\\.exophase\\.com/(?:steam|psn)/awards/)[^?#]*\\.(?:avif|webp|jpe?g|png)(?:[?#].*)?$"
+          "pattern": "^https://(?:kawan-bastos\\.github\\.io/casa-da-platina/midias/|shared\\.fastly\\.steamstatic\\.com/(?:store_item_assets/steam/apps|community_assets/images/apps)/[0-9]+/|m\\.exophase\\.com/(?:steam|psn)/awards/)[^?#]*\\.(?:[aA][vV][iI][fF]|[wW][eE][bB][pP]|[jJ][pP][eE]?[gG]|[pP][nN][gG])(?:[?#].*)?$"
         }
       ]
     }

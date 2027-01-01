@@ -53,6 +53,14 @@ function Revisar({ inicial, lote, fechar, voltar }: {
     selecionar(nova);
   }
 
+  function selecionarDestino(destino: string) {
+    const nova: SelecaoInformacoes = new Map();
+    for (const item of propostas) {
+      if (item.campo.caminho.startsWith(destino) && !item.bloqueio && !item.campo.curadoria) nova.set(item.id, undefined);
+    }
+    selecionar(nova);
+  }
+
   function linha(item: Proposta) {
     const { campo, id, existentes, valor, bloqueio, aviso } = item;
     const alvo = selecao.get(id);
@@ -89,6 +97,10 @@ function Revisar({ inicial, lote, fechar, voltar }: {
     <p>Selecione os campos que deseja aplicar. As imagens válidas do catálogo têm prioridade sobre as da ficha.</p>
     <div className="acoes-lista">
       <button className="botao" onClick={() => marcar(propostas.filter(i => !i.campo.curadoria), true)}>Selecionar elegíveis</button>
+      {['catalogo.', 'ficha.', 'ficha.preparacao.'].map(destino => propostas.some(i => i.campo.caminho.startsWith(destino)) &&
+        <button className="botao" key={destino} onClick={() => selecionarDestino(destino)}>
+          {destino === 'catalogo.' ? 'Só catálogo' : destino === 'ficha.' ? 'Só ficha' : 'Só preparação'}
+        </button>)}
       <button className="botao" onClick={() => marcar(propostas, false)}>Limpar seleção</button>
     </div>
     {secoesInformacoes.map(secao => {
@@ -114,10 +126,11 @@ function Revisar({ inicial, lote, fechar, voltar }: {
       </details>
     </>}
     {resultado.erro && <p className="texto-erro" role="alert">{resultado.erro}</p>}
+    {escolhidas.length > 0 && resultado.projeto === inicial.base && <small>A seleção já corresponde ao projeto.</small>}
     {mudou && <p className="texto-erro">O projeto mudou. Volte e analise o JSON novamente.</p>}
     <div className="acoes-dialogo">
       <button className="botao" onClick={voltar}>Voltar</button>
-      <button className="botao principal" disabled={!escolhidas.length || ocupado || mudou || !resultado.projeto}
+      <button className="botao principal" disabled={!escolhidas.length || ocupado || mudou || !resultado.projeto || resultado.projeto === inicial.base}
         onClick={() => executar(async () => {
           const novo = aplicarInformacoes(projeto, { ...inicial, propostas }, selecao);
           fechar();
@@ -130,7 +143,7 @@ function Revisar({ inicial, lote, fechar, voltar }: {
   </div>;
 }
 
-export function ImportarInformacoes({ fechar }: { fechar: () => void }) {
+export default function ImportarInformacoes({ fechar }: { fechar: () => void }) {
   const { projeto } = usarMidias();
   return <ImportarJson tipo="informações" fechar={fechar}
     ler={json => {

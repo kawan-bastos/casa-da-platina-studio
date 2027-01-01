@@ -50,6 +50,7 @@ function chave(caminho: string, item: Json) {
   if (caminho === 'ficha.capturas') return chaveDaCaptura(item);
   if (caminho === 'ficha.fontes') return enderecoDeFonte(objetoOuVazio(item).endereco);
   if (caminho === 'ficha.atualizacoes') return objetoOuVazio(item).data + ' ' + enderecoDeFonte(objetoOuVazio(item).endereco);
+  if (objeto(item)) return JSON.stringify(Object.entries(item).sort(([a], [b]) => a.localeCompare(b)));
   return JSON.stringify(item);
 }
 
@@ -74,6 +75,14 @@ function revisarCampo(p: ProjetoDeGuia, campo: Campo, recebido: Json) {
   const anterior = valorEm(dados, caminho);
   const existentes = campo.lista && Array.isArray(anterior) ? anterior : [];
   const vistos = new Set<string>();
+  const indices = new Map<string, number[]>();
+  for (const [i, item] of existentes.entries()) {
+    const identidade = chave(caminho, item);
+    if (!identidade) continue;
+    const posicoes = indices.get(identidade) ?? [];
+    posicoes.push(i);
+    indices.set(identidade, posicoes);
+  }
   const valores = conferirCampo(campo, recebido);
   return valores.map((valor, n) => {
     const proposta: Proposta = { id: caminho + ':' + n, campo, valor, existentes };
@@ -90,7 +99,7 @@ function revisarCampo(p: ProjetoDeGuia, campo: Campo, recebido: Json) {
       if (pai !== undefined && !objeto(pai)) proposta.bloqueio = 'Corrija a estrutura existente antes de importar.';
     }
     if (campo.lista && anterior !== undefined && !Array.isArray(anterior)) proposta.bloqueio = 'Corrija a lista existente no editor.';
-    if (ref) Object.assign(proposta, conferirImagem(p, ref));
+    if (ref && !proposta.bloqueio) Object.assign(proposta, conferirImagem(p, ref));
     if (caminho === 'catalogo.ficha.plataformasDeBusca' && Array.isArray(valor)) {
       const edicoes = registros(p.rascunho, 'edicoes');
       const permitidas = new Set(edicoes.flatMap(e => [texto(e.rotulo), texto(e.plataforma)]).map(v => v.trim().toLowerCase()));
@@ -102,17 +111,17 @@ function revisarCampo(p: ProjetoDeGuia, campo: Campo, recebido: Json) {
         proposta.aviso = 'O máximo atual será preservado. Confira o intervalo.';
         if (!campo.validar({ ...valor, maximo: objetoOuVazio(anterior).maximo })) proposta.bloqueio = 'O mínimo conflita com o máximo existente. Informe o intervalo completo.';
       }
-      if (anterior !== undefined && jsonEquivalente(anterior, valor)) proposta.bloqueio = 'Já consta no projeto.';
+      if (!proposta.bloqueio && anterior !== undefined && jsonEquivalente(anterior, valor)) proposta.bloqueio = 'Já consta no projeto.';
       return proposta;
     }
     const identidade = chave(caminho, valor)!;
-    const iguais = existentes.flatMap((item, i) => chave(caminho, item) === identidade ? [i] : []);
+    const iguais = indices.get(identidade) ?? [];
     if (iguais.length) {
       proposta.indice = iguais[0];
       proposta.atual = existentes[iguais[0]];
       if (caminho === 'ficha.capturas' && iguais.length === 1) {
         proposta.aviso = [proposta.aviso, 'Imagem já cadastrada. A seleção atualiza a descrição e permite reorganizar a galeria.'].filter(Boolean).join(' ');
-      } else proposta.bloqueio = 'Referência ou conteúdo já cadastrado. Confira o registro existente.';
+      } else if (!proposta.bloqueio) proposta.bloqueio = 'Referência ou conteúdo já cadastrado. Confira o registro existente.';
     }
     if (vistos.has(identidade)) proposta.bloqueio = 'Duplicado no arquivo.';
     vistos.add(identidade);
@@ -164,8 +173,10 @@ function aplicarCampo(p: ProjetoDeGuia, item: Proposta, alvo?: number) {
       return guardarBloco(p, filho, anterior, bloco);
     }
     if (indice === undefined) lista.push(valor);
-    else if (grupo === 'capturas') lista[indice] = { ...objetoOuVazio(lista[indice]), descricao: objetoOuVazio(valor).descricao };
-    else lista[indice] = objeto(lista[indice]) && objeto(valor) ? { ...objetoOuVazio(lista[indice]), ...valor } : valor;
+    else if (grupo === 'capturas') {
+      if (objetoOuVazio(lista[indice]).descricao === objetoOuVazio(valor).descricao) return p;
+      lista[indice] = { ...objetoOuVazio(lista[indice]), descricao: objetoOuVazio(valor).descricao };
+    } else lista[indice] = objeto(lista[indice]) && objeto(valor) ? { ...objetoOuVazio(lista[indice]), ...valor } : valor;
     novo = lista;
   }
   if (raiz === 'catalogo' && grupo === 'ficha') return alterarGeral(p, 'resumo', { [filho]: novo });

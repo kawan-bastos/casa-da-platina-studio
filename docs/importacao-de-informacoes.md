@@ -14,6 +14,8 @@ Consulte o [schema](contratos/informacoes-importacao.schema.json) e os exemplos 
 
 ## Envelope e cobertura
 
+**Só catálogo**, **Só ficha** e **Só preparação** substituem a seleção da revisão pelos campos elegíveis do destino. A curadoria continua individual. Na exportação, **Só catálogo** e **Só ficha** incluem todos os campos disponíveis do destino, independentemente da seção que os apresenta.
+
 Use `formato` igual a `"informacoes"`, `versao` igual a 1 e `jogo.id` idêntico ao identificador do projeto. Inclua pelo menos um campo de `catalogo` ou `ficha`. Os demais campos são opcionais. Omita dados ausentes. Nulos e textos em branco são inválidos. A versão do formato é independente do Studio, do projeto e das revisões públicas.
 
 `jogo.titulo` identifica o arquivo. Para propor a edição do nome, use `catalogo.titulo`. Uma divergência de título pede conferência. `jogo.edicoes` contém referências com `id`, `rotulo` e `plataforma` (steam, playstation ou xbox). `jogo.expansoes` contém `id` e `titulo`. Esses inventários podem ser parciais. IDs duplicados, referências inexistentes e diferenças nos dados informados impedem a aplicação. Use o rótulo cadastrado da edição nativa e descreva a retrocompatibilidade em texto.

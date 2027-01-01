@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from 'react';
+import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react';
 import { diagnosticarProjeto, type Diagnostico } from '../editorial/validacao.ts';
 import { editorDoCaminho, secoes, valorNoCaminho } from '../editorial/navegacao.ts';
 import { estados, Publicacao, Validacao } from './publicacao.tsx';
@@ -8,8 +8,6 @@ import { texto, type Secao } from '../editorial/editores.ts';
 import { Checklist, type SelecaoChecklist } from './checklist.tsx';
 import { objeto, type ObjetoJson } from '../editorial/json.ts';
 import { Geral } from './geral.tsx';
-import { ImportarInformacoes } from './importar-informacoes.tsx';
-import { ExportarInformacoes } from './exportar-informacoes.tsx';
 import { Colecoes } from './colecoes.tsx';
 import { Preparacao } from './preparacao.tsx';
 import { Roteiro, type Selecao } from './roteiro.tsx';
@@ -25,6 +23,9 @@ import { mensagemDeErro } from '../editorial/sessao.ts';
 import { emDesktop, visualizarGuia } from '../nativo/arquivos.ts';
 
 export { secoes };
+
+const ImportarInformacoes = lazy(() => import('./importar-informacoes.tsx'));
+const ExportarInformacoes = lazy(() => import('./exportar-informacoes.tsx'));
 
 export function Leitura({ projeto }: { projeto: ProjetoDeLeitura }) {
   const limite = 24_000;
@@ -57,8 +58,8 @@ export type EditorProps = {
 export function Editor(props: EditorProps) {
   const { projeto, secao, navegar, alterar, ocupado } = props;
   const [previa, mostrarPrevia] = useState(false);
-  const [importando, importar] = useState(false);
-  const [exportando, exportar] = useState(false);
+  const [intercambio, abrirIntercambio] = useState<'importar' | 'exportar'>();
+  const fecharIntercambio = () => abrirIntercambio(undefined);
   const [abrindo, setAbrindo] = useState(false);
   const [aviso, setAviso] = useState<{ erro: boolean; texto: string }>();
   const [alvoPrevia, focarPrevia] = useState<{ regiao: number; ponto: number }>();
@@ -229,12 +230,14 @@ export function Editor(props: EditorProps) {
     </div>}
     <fieldset className="area-editor" disabled={ocupado} aria-label={secoes[secao]}>
       {['geral', 'preparacao', 'midias', 'fontes'].includes(secao) && <div className="acoes-lista">
-        <button className="botao intercambio-informacoes" aria-haspopup="dialog" onClick={() => importar(true)}>
+        <button className="botao intercambio-informacoes" aria-haspopup="dialog" onClick={() => abrirIntercambio('importar')}>
           {secao === 'preparacao' ? 'Importar preparação' : 'Importar informações'}
         </button>
-        {importando && <ImportarInformacoes fechar={() => importar(false)} />}
-        <button className="botao" aria-haspopup="dialog" onClick={() => exportar(true)}>Exportar informações</button>
-        {exportando && <ExportarInformacoes fechar={() => exportar(false)} />}
+        <button className="botao" aria-haspopup="dialog" onClick={() => abrirIntercambio('exportar')}>Exportar informações</button>
+        <Suspense fallback={<small>Carregando…</small>}>
+          {intercambio === 'importar' && <ImportarInformacoes fechar={fecharIntercambio} />}
+          {intercambio === 'exportar' && <ExportarInformacoes fechar={fecharIntercambio} />}
+        </Suspense>
       </div>}
       {secao === 'validacao' ? <Validacao resultado={diagnostico} corrigir={d => ir(d.caminho!, d)} /> :
         secao === 'publicacao' ? <Publicacao resultado={diagnostico} corrigir={d => ir(d.caminho!, d)} /> :

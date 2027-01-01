@@ -21,7 +21,7 @@ const camposPorRegistro: Record<string, string[]> = {
 function privado(valor: Json): boolean {
   if (Array.isArray(valor)) return valor.some(privado);
   if (objeto(valor)) return Object.values(valor).some(privado);
-  return typeof valor === 'string' && /(?:[a-z]:[\\/]|\\\\|\/(?:home|Users|var|tmp|mnt)\/|file:|data:|blob:|;base64,|[A-Za-z0-9+/]{128,})/i.test(valor);
+  return typeof valor === 'string' && /(?:\b[a-z]:[\\/]|\\\\|\/(?:home|Users|var|tmp|mnt)\/|file:|data:|blob:|;base64,|[A-Za-z0-9+/]{128,})/i.test(valor);
 }
 
 export function camposDisponiveis(p: ProjetoDeGuia) {

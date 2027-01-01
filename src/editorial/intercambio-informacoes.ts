@@ -1,6 +1,6 @@
 import { colecoesOficiais } from '../contrato-dos-guias/catalogo.ts';
 import { gruposDeFontesDaFicha } from '../contrato-dos-guias/ficha.ts';
-import { ehMidiaDeGuiaOficial } from '../midias-dos-guias-oficiais.ts';
+import { referenciaImagem } from './intercambio-marcadores.ts';
 import { ehIdentificador, ehTexto, temTextos } from '../validacao-do-guia-online.ts';
 import { erroEstimativa, objetoOuVazio, plataformas } from './editores.ts';
 import { conferirObjeto, conferirTamanho, lista } from './intercambio-roteiro.ts';
@@ -22,7 +22,7 @@ type Campo = {
   curadoria?: boolean;
 };
 
-const imagem = (v: Json) => ehMidiaDeGuiaOficial(v) || typeof v === 'string' && /^studio:[0-9a-f]{32}$/.test(v);
+const imagem = referenciaImagem;
 const estimativa = (limite: number): Regra => v => objeto(v) && !erroEstimativa(v, limite)
   && Object.keys(v).every(k => k === 'minimo' || k === 'maximo');
 const registro = (regras: Record<string, Regra>, opcionais: string[] = []): Regra => v =>
