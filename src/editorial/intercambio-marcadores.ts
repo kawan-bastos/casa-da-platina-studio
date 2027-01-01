@@ -135,4 +135,3 @@ export function cartografiaValida(valor: Json | undefined) {
       && new Set(pesquisas.map(r => r.identificador)).size === pesquisas.length;
   } catch { return false; }
 }
-

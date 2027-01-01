@@ -4,7 +4,7 @@ import type { BaseRaster, RegistroMarcador } from '../editorial/intercambio-marc
 import { avaliarMarcador, type IndiceMarcadores } from '../editorial/lote-marcadores.ts';
 import { idMapa, tituloMapa } from '../editorial/mapas.ts';
 import { normalizar } from '../editorial/roteiro.ts';
-import { PreviaImagem } from './imagem.tsx';
+import { PreviaImagem, usarMidias } from './imagem.tsx';
 import { Associar, DadosMarcador } from './importar-marcadores.tsx';
 import { Pagina } from './intercambio.tsx';
 import { VinculosMapa } from './vinculos-mapa.tsx';
@@ -59,6 +59,7 @@ export function PainelPendente({ ctx, bases, registro, posicao, mudar, posiciona
   movendo: boolean;
 }) {
   const { ponto, pesquisa } = registro;
+  const { indice: midias } = usarMidias();
   const [aviso, avisar] = useState('');
   const analise = avaliarMarcador(ctx, registro, bases);
   const { regiao, base, referencias, conflitos } = analise;
@@ -80,6 +81,15 @@ export function PainelPendente({ ctx, bases, registro, posicao, mudar, posiciona
     </div>
     <button onClick={() => guardar(!registro.fora)}>{registro.fora ? 'Voltar à revisão' : 'Deixar fora da publicação'}</button>
     <DadosMarcador registro={registro} />
+    {ponto.icone && <label>Ícone do marcador
+      <select value={texto(ponto.icone)} onChange={e => mudar({ ...registro,
+        ponto: alterarCampos(ponto, { icone: e.currentTarget.value || undefined }) })}>
+        <option value="">Usar ícone da camada</option>
+        {!midias.some(m => m.referencia === ponto.icone && !m.invalida) &&
+          <option value={texto(ponto.icone)}>Indisponível · {texto(ponto.icone)}</option>}
+        {midias.filter(m => !m.video && !m.invalida).map(m => <option key={m.referencia} value={m.referencia}>{m.nome}</option>)}
+      </select>
+    </label>}
     {ids(pesquisa?.imagens).map((ref, i) => <details key={i}><summary>Imagem de referência {i + 1}</summary>
       <PreviaImagem referencia={ref} /></details>)}
     {ids(pesquisa?.videos).map((url, i) => <button key={i} onClick={async () => {

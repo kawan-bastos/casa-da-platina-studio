@@ -178,6 +178,10 @@ export function revisarMarcadores(ctx: IndiceMarcadores, lote: LoteMarcadores, b
     const pesquisa = { ...pesquisas.get(id), ...pendente?.pesquisa, ...entrada.pesquisa };
     const registro = { ...entrada, regiao, ponto, ...(Object.keys(pesquisa).length && { pesquisa }) };
     const analise = avaliarMarcador(ctx, registro, bases);
+    if (registro.posicao && !analise.posicao && registro.estado !== 'proposta') {
+      registro.estado = 'proposta';
+      analise.problemas.push('Aguardando revisão visual.');
+    }
     conflitos.push(...analise.conflitos);
     if (camadaNova.has(camada)) {
       analise.problemas = analise.problemas.filter(m => m !== 'Camada inválida');
@@ -185,7 +189,7 @@ export function revisarMarcadores(ctx: IndiceMarcadores, lote: LoteMarcadores, b
     }
     if (atualizacao && !ajuste?.aceitar) conflitos.push('Confirme a identidade e os vínculos da atualização.');
     if (selecionada) contagem.set(id, (contagem.get(id) ?? 0) + 1);
-    const podeConfirmar = !analise.problemas.length && !!analise.posicao;
+    const podeConfirmar = !conflitos.length && !analise.problemas.length && !!analise.posicao;
     const confirmar = selecionada && podeConfirmar && conferidas.has(regiao);
     return { i, id, entrada, registro, analise, conflitos, atualizacao, selecionada, podeConfirmar, confirmar };
   });

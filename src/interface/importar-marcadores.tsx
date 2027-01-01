@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ids, texto } from '../editorial/editores.ts';
+import { ids, itens, objetoOuVazio, texto } from '../editorial/editores.ts';
 import { lerMarcadores, type BaseRaster, type LoteMarcadores, type RegistroMarcador } from '../editorial/intercambio-marcadores.ts';
 import { importarMarcadores, revisarMarcadores, type AjustesMarcador, type IndiceMarcadores } from '../editorial/lote-marcadores.ts';
 import { avancada, idMapa, tituloMapa } from '../editorial/mapas.ts';
@@ -18,7 +18,9 @@ export function DadosMarcador({ registro }: { registro: RegistroMarcador }) {
     <small>Conquistas · {ids(ponto.conquistas).join(', ') || '—'} · Itens · {ids(ponto.itens).join(', ') || '—'}</small>
     <small>Destinos · {ids(ponto.destinosNoMapa).join(', ') || '—'}</small>
     {ponto.capitulo && <small>Roteiro · {texto(ponto.capitulo)} {texto(ponto.passo)}</small>}
-    {ponto.spoiler && <small>Com spoiler</small>}
+    {itens(ponto.passosRelacionados).map((ref, i) => <small key={i}>Etapa relacionada · {texto(ref.capitulo)} / {texto(ref.passo)}</small>)}
+    {ponto.spoiler && <small>Spoiler · Revelar em {texto(objetoOuVazio(ponto.spoiler).revelar_na_etapa)}</small>}
+    {ponto.icone && <small>Ícone · {texto(ponto.icone)}</small>}
     {posicao && <small>X {posicao.x} · Y {posicao.y} px</small>}
     {base && <small>Origem · {base.regiao} · {base.largura} × {base.altura} px · {base.imagem} {base.sha256}</small>}
     {pesquisa && Object.entries(pesquisa).map(([campo, dado]) =>
