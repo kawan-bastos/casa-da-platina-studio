@@ -66,6 +66,7 @@ async fn exportar_conquistas(
             Some("roteiro") if !csv => ("Exportar roteiro", "roteiro"),
             Some("checklist") if !csv => ("Exportar checklist", "checklist"),
             Some("marcadores") if !csv => ("Exportar marcadores", "marcadores"),
+            Some("informacoes") if !csv => ("Exportar informações", "informacoes"),
             Some("contexto") if !csv => ("Exportar contexto editorial", "contexto-editorial"),
             _ => return Err("Formato de exportação inválido.".into()),
         };

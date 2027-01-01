@@ -9,6 +9,7 @@ import { Checklist, type SelecaoChecklist } from './checklist.tsx';
 import { objeto, type ObjetoJson } from '../editorial/json.ts';
 import { Geral } from './geral.tsx';
 import { ImportarInformacoes } from './importar-informacoes.tsx';
+import { ExportarInformacoes } from './exportar-informacoes.tsx';
 import { Colecoes } from './colecoes.tsx';
 import { Preparacao } from './preparacao.tsx';
 import { Roteiro, type Selecao } from './roteiro.tsx';
@@ -57,6 +58,7 @@ export function Editor(props: EditorProps) {
   const { projeto, secao, navegar, alterar, ocupado } = props;
   const [previa, mostrarPrevia] = useState(false);
   const [importando, importar] = useState(false);
+  const [exportando, exportar] = useState(false);
   const [abrindo, setAbrindo] = useState(false);
   const [aviso, setAviso] = useState<{ erro: boolean; texto: string }>();
   const [alvoPrevia, focarPrevia] = useState<{ regiao: number; ponto: number }>();
@@ -231,6 +233,8 @@ export function Editor(props: EditorProps) {
           {secao === 'preparacao' ? 'Importar preparação' : 'Importar informações'}
         </button>
         {importando && <ImportarInformacoes fechar={() => importar(false)} />}
+        <button className="botao" aria-haspopup="dialog" onClick={() => exportar(true)}>Exportar informações</button>
+        {exportando && <ExportarInformacoes fechar={() => exportar(false)} />}
       </div>}
       {secao === 'validacao' ? <Validacao resultado={diagnostico} corrigir={d => ir(d.caminho!, d)} /> :
         secao === 'publicacao' ? <Publicacao resultado={diagnostico} corrigir={d => ir(d.caminho!, d)} /> :
