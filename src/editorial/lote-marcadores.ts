@@ -6,7 +6,7 @@ import { manterChave } from './preparacao.ts';
 import { aplica, fichaDe, ids, indexarIds, itens, objetoOuVazio, texto } from './editores.ts';
 import { camposPonto, conferirPonto, type BaseRaster, type LoteMarcadores, type RegistroMarcador } from './intercambio-marcadores.ts';
 import { type Json, type ObjetoJson } from './json.ts';
-import { avancada, alterarMapa, idMapa, indexarMapa, mapaDe, pontosDe, tamanhoRegiao, type IndiceMapa } from './mapas.ts';
+import { avancada, alterarMapa, idMapa, indexarMapa, mapaDe, pontosDe, tamanhoRegiao } from './mapas.ts';
 import { identificarGuia, type ProjetoDeGuia } from './projeto.ts';
 
 const hashes = new WeakMap<ImagemLocal, Promise<string>>();
@@ -168,7 +168,7 @@ export function revisarMarcadores(ctx: IndiceMarcadores, lote: LoteMarcadores, b
     const atualizacao = !!anterior || !!pendente;
     const selecionada = (!atualizacao || atualizar) && !ajuste?.ignorar;
     const regiao = ajuste?.regiao ?? entrada.regiao;
-    const camada = ajuste?.camada ?? entrada.ponto.camada;
+    const camada = ajuste?.camada ?? texto(entrada.ponto.camada);
     let ponto: ObjetoJson = { ...entrada.ponto, camada };
     const conflitos: string[] = [];
     try {

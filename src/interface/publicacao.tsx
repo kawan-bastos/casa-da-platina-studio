@@ -59,6 +59,12 @@ function Resumo({ resultado }: Pick<Props, 'resultado'>) {
       <span>{resultado.revisado ? 'Revisão editorial registrada' : (projeto.revisaoEditorial?.length ?? 0) + ' de ' + criterios.length + ' conferências registradas'}</span>
     </div>
     <p>{resultado.compatibilidade}</p>
+    {!!projeto.cartografia?.pendentes.length && <>
+      <strong>Marcadores pendentes · {projeto.cartografia.pendentes.length}</strong>
+      <p>{projeto.cartografia.pendentes.filter(r => r.fora).length} fora da publicação por decisão do autor.
+        Conclua os demais ou deixe-os fora em Mapas. Atualizações pendentes preservam a versão confirmada.</p>
+      <button className="botao" onClick={() => navegar('mapas')}>Abrir Mapas</button>
+    </>}
     <dl>
       <dt>Guia</dt><dd>{texto(catalogo?.id) || 'ID pendente'} · {texto(catalogo?.versao) || 'Revisão pendente'}
         {anterior && ' · Base ' + texto(anterior.versao)}</dd>
@@ -104,12 +110,6 @@ export function Validacao({ resultado, corrigir }: Props) {
   const visiveis = resultado.diagnosticos.filter(d => !nivel || d.nivel === nivel);
   return <div className="painel-revisao">
     <Resumo resultado={resultado} />
-    {!!projeto.cartografia?.pendentes.length && <section className="resumo-revisao">
-      <strong>Marcadores pendentes · {projeto.cartografia.pendentes.length}</strong>
-      <p>{projeto.cartografia.pendentes.filter(r => r.fora).length} fora da publicação por decisão do autor.
-        Conclua os demais ou deixe-os fora em Mapas. Atualizações pendentes preservam a versão confirmada.</p>
-      <button className="botao" onClick={() => navegar('mapas')}>Abrir Mapas</button>
-    </section>}
     <Comparacao resultado={resultado} />
     <div className="cabecalho-lista">
       <div className="acoes-lista" aria-label="Filtrar diagnósticos">
