@@ -4,6 +4,8 @@ Abra um projeto e escolha uma seção na lateral. O cabeçalho reúne as operaç
 
 ## Informações gerais
 
+Na 0.16.0-beta.1, [Importar informações](importacao-de-informacoes.md) abre a revisão por grupo e campo. A descrição usa um único texto com linhas em branco entre parágrafos. A prévia interna apresenta esses parágrafos em sequência. **Exportar informações** permite selecionar os campos do projeto.
+
 Edite nome, revisão, resumo de catálogo e descrição da ficha. A revisão segue o formato 1.0.0 e acompanha a versão do envelope quando ele existe. A dificuldade aceita valores maiores que zero até 10. O tempo em horas aceita valores maiores que zero até 10.000. O máximo é opcional e deve ser igual ou superior ao mínimo. A pergunta sobre perdíveis grava a resposta inversa em `semPerdiveis`.
 
 O catálogo reúne coleção, destaque no carrossel, nomes usados nas buscas e fonte da dificuldade. Informe um nome de plataforma por linha e use HTTPS para a fonte. A ficha mantém informações em pares de título e texto e parágrafos sobre a platina. Use **Arquivos do guia** para anexar catálogo e mapa. Uma fonte importada sem catálogo permite editar a ficha enquanto aguarda a entrada correspondente.

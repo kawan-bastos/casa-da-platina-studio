@@ -1,0 +1,22 @@
+{
+  "formato": "informacoes",
+  "versao": 1,
+  "jogo": {
+    "id": "farol-de-inverno"
+  },
+  "ficha": {
+    "preparacao": {
+      "blocos": [
+        {
+          "titulo": "Antes de acionar o sino",
+          "paragrafos": [
+            "Confira se o bilhete do cais aparece no diário."
+          ]
+        }
+      ]
+    },
+    "sobrePlatina": [
+      "Reserve tempo para explorar a cabine antes de partir."
+    ]
+  }
+}

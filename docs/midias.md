@@ -4,6 +4,8 @@ O projeto usa o formato 1 e o contrato `b6020645d944047829c8f04c8f45bf6b5e5da891
 
 ## Biblioteca
 
+O [intercâmbio de informações](importacao-de-informacoes.md) oferece seleção de capa e panorama por destino, revisão da galeria e inclusão de fontes e créditos. A seleção registra URLs na biblioteca. O carregamento remoto exige ação do autor. Identificadores locais dependem da biblioteca do projeto. Prepare os destinos e confira a disponibilidade antes da contribuição.
+
 Abra **Mídias** e escolha **Biblioteca**. A lista reúne as referências ativas do rascunho e os registros cadastrados pelo autor, inclusive imagens sem associação. Busque pelo nome, pelo endereço ou pelo uso. Filtre por tipo, origem, vínculo ou problema. Selecione uma entrada para consultar a prévia, a localização e as utilizações. A lista usa botões com foco de teclado. O painel de propriedades passa para baixo em janelas estreitas.
 
 O índice de `src/editorial/biblioteca.ts` é derivado dos objetos brutos. Uma referência que também aparece nos campos oficiais da base importada recebe a indicação **Importada**. O índice distingue arquivos locais, URLs e identificadores de vídeo. A mesma imagem pode aparecer em vários lugares. Cada uso mostra o caminho no JSON e, quando o Studio oferece um editor, a ação **Editar**.

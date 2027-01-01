@@ -6,6 +6,8 @@ O núcleo vem do commit `b6020645d944047829c8f04c8f45bf6b5e5da891` da Casa da Pl
 
 ## Fluxo no Studio
 
+O [schema de informações 1](contratos/informacoes-importacao.schema.json) reúne propostas para o catálogo e a ficha. O [manual](importacao-de-informacoes.md) descreve os destinos, as referências de leitura e as restrições de atualização. A sessão aplica os campos selecionados ao contrato existente. O formato do projeto, a contribuição e o protocolo de visualização conservam suas versões.
+
 O [schema de marcadores 1](contratos/marcadores-importacao.schema.json) define o intercâmbio de autoria. O [contexto editorial 2](contratos/contexto-editorial.schema.json) inventaria o projeto. O formato oficial de mapa 2 recebe somente os pontos confirmados, com `x` e `y` no próprio marcador. Os campos de pesquisa, a base de origem, o estado editorial e a fila pertencem ao projeto. A publicação conserva o contrato incorporado e a revisão independente do mapa.
 
 1. Crie o projeto ou selecione a fonte editorial com `ficha` ou o pacote publicado no esquema 2. Ao importar, o Studio guarda a identidade e a revisão do pacote. O nome do arquivo editorial pode sugerir o ID para a seleção posterior.

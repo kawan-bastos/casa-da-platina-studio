@@ -4,6 +4,8 @@ O projeto usa o formato 1 e o contrato `b6020645d944047829c8f04c8f45bf6b5e5da891
 
 ## Conferir o guia
 
+Após [importar informações](importacao-de-informacoes.md), reveja os diagnósticos de catálogo, ficha, galeria, fontes e mídias. Confirme as URLs, os destinos locais, os créditos e as autorizações. Uma alteração do rascunho invalida as declarações anteriores. Revise a versão pública manualmente. O JSON editorial serve para autoria e a contribuição segue as regras oficiais.
+
 Após [importar marcadores](importacao-de-marcadores.md), abra os diagnósticos de **Marcadores pendentes**. A fila ativa impede a contribuição. Resolva posições, imagens, associações e vínculos em **Mapas** ou use **Deixar fora da publicação** em cada registro. A escolha gera um aviso e aparece no relatório. A contribuição usa a versão já confirmada de um ponto com atualização pendente. A pesquisa e as propostas ficam no projeto.
 
 Confira os créditos das imagens, as licenças e a autorização das fontes. A confirmação de um ponto altera o mapa. Se já publicado, incremente a revisão do mapa manualmente. O limite de 4 MiB considera o pacote oficial, incluindo o envelope.

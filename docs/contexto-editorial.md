@@ -1,5 +1,7 @@
 # Contexto editorial
 
+Para [produzir informações gerais](producao-de-informacoes-com-ia.md), use este inventário 2 com uma seleção de **Exportar informações**. Escolha apenas os textos, estimativas e blocos pertinentes à pesquisa. A seleção complementa o inventário sem ampliar o contexto com dados privados ou duplicar o projeto.
+
 Em **Roteiro → Exportar contexto editorial**, salve `contexto-editorial.json` ou copie o JSON. Entregue o inventário à ferramenta de pesquisa com o contrato de [roteiro](contratos/roteiros-importacao.schema.json), [checklist](contratos/checklists-importacao.schema.json) ou [marcadores](contratos/marcadores-importacao.schema.json). O Studio identifica o inventário por `formato: "contexto-editorial"` e `versao: 2`. Para importar, produza o arquivo específico de cada seção.
 
 Consulte o [schema do inventário](contratos/contexto-editorial.schema.json) e o [exemplo fictício](exemplos/contexto-editorial.json). As coleções aparecem mesmo quando vazias. O Studio inclui os campos disponíveis no rascunho.

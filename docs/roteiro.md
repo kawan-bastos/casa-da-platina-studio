@@ -2,6 +2,8 @@
 
 ## Antes de começar
 
+Use [Importar preparação](importacao-de-informacoes.md) para selecionar o aviso, recomendações, acompanhamento e ações. Escolha o destino de cada bloco para atualizar um registro existente. **Exportar informações** começa com esses grupos selecionados. O plano permanece independente dos capítulos.
+
 Escreva o aviso inicial em `ficha.preparacao.aviso`. Use **Novo bloco** para acrescentar recomendações. Em **Exibição**, escolha **Orientações de acompanhamento** para gravar `grupo: "acompanhamento"`. O aplicativo apresenta esses blocos na área de acompanhamento. A recomendação inicial omite `grupo`.
 
 Cada bloco tem título e pelo menos um parágrafo. Selecione um bloco na lista para editar os parágrafos individualmente. **Duplicar** conserva o grupo e o conteúdo. Os indicadores de pendência apontam títulos e parágrafos vazios.

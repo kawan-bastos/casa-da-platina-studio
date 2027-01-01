@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.16.0-beta.1 · Beta interna
+
+- [Intercâmbio de informações 1](importacao-de-informacoes.md) por arquivo ou colagem, com revisão por campo, grupo, bloco, captura e fonte. Exportação seletiva para JSON ou área de transferência.
+- Uma operação de histórico reúne catálogo, ficha, preparação e referências. Coleção e destaque exigem seleção individual. A galeria preserva as cenas ausentes da seleção e a biblioteca conserva os arquivos locais.
+- [Schema](contratos/informacoes-importacao.schema.json), exemplos [completo](exemplos/informacoes-importacao.json) e [parcial](exemplos/informacoes-importacao-parcial.json) e [instruções de produção com IA](producao-de-informacoes-com-ia.md). O contexto editorial 2 e o projeto 1 continuam compatíveis.
+
 ## 0.15.0-beta.1 · Beta interna
 
 - [Intercâmbio de marcadores](importacao-de-marcadores.md) em JSON versão 1 por arquivo ou colagem. Revisão de identidades, camadas, vínculos, fontes e correspondência da imagem base. Exportação por seleção, região, camada e estado.

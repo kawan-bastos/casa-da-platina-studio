@@ -1,0 +1,141 @@
+{
+  "formato": "informacoes",
+  "versao": 1,
+  "jogo": {
+    "id": "farol-de-inverno",
+    "titulo": "Farol de Inverno",
+    "edicoes": [
+      {
+        "id": "steam",
+        "rotulo": "Steam",
+        "plataforma": "steam"
+      }
+    ],
+    "expansoes": []
+  },
+  "catalogo": {
+    "titulo": "Farol de Inverno",
+    "semPerdiveis": false,
+    "estimativas": {
+      "dificuldade": {
+        "minimo": 3,
+        "maximo": 4
+      },
+      "tempo": {
+        "minimo": 8,
+        "maximo": 12
+      }
+    },
+    "ficha": {
+      "resumo": "Explore o arquipélago e restabeleça o sinal do farol.",
+      "colecao": "descobrir",
+      "destaque": true,
+      "plataformasDeBusca": [
+        "Steam"
+      ],
+      "fonteDaDificuldade": {
+        "nome": "Guia da campanha",
+        "url": "https://example.org/guia"
+      },
+      "imagem": "https://kawan-bastos.github.io/casa-da-platina/midias/farol-de-inverno/capa.webp",
+      "arte": "https://kawan-bastos.github.io/casa-da-platina/midias/farol-de-inverno/panorama.webp"
+    }
+  },
+  "ficha": {
+    "descricao": "Uma tempestade interrompeu a comunicação entre as ilhas. A zeladora do farol precisa chegar à torre antes do anoitecer.\n\nA exploração combina travessias de barco e enigmas de luz.",
+    "sobrePlatina": [
+      "A dificuldade varia com a familiaridade com os enigmas.",
+      "O objetivo de 100% inclui todas as conquistas da edição Steam. Revise os bilhetes antes de partir."
+    ],
+    "informacoes": [
+      {
+        "titulo": "Desenvolvedora",
+        "texto": "Estúdio Boreal"
+      },
+      {
+        "titulo": "Gênero",
+        "texto": "Aventura e enigmas"
+      },
+      {
+        "titulo": "Modo de jogo",
+        "texto": "Um jogador"
+      }
+    ],
+    "preparacao": {
+      "aviso": "Recolha o bilhete do cais antes de embarcar.",
+      "blocos": [
+        {
+          "titulo": "Explore o cais",
+          "paragrafos": [
+            "O barco parte assim que você aciona o sino. Examine a cabine primeiro."
+          ]
+        },
+        {
+          "titulo": "Acompanhe a coleção",
+          "grupo": "acompanhamento",
+          "paragrafos": [
+            "Consulte o diário antes de deixar cada ilha."
+          ]
+        }
+      ],
+      "plano": [
+        {
+          "titulo": "Primeira travessia",
+          "paragrafos": [
+            "Resolva os enigmas do cais e recolha o bilhete."
+          ]
+        },
+        {
+          "titulo": "Retorno à torre",
+          "paragrafos": [
+            "Confira o diário e acenda o farol."
+          ]
+        }
+      ]
+    },
+    "capa": "https://kawan-bastos.github.io/casa-da-platina/midias/farol-de-inverno/capa-ficha.webp",
+    "arte": "https://kawan-bastos.github.io/casa-da-platina/midias/farol-de-inverno/arte-ficha.webp",
+    "capturas": [
+      {
+        "imagem": "https://kawan-bastos.github.io/casa-da-platina/midias/farol-de-inverno/cena-1.webp",
+        "descricao": "O cais ao amanhecer."
+      },
+      {
+        "imagem": "https://kawan-bastos.github.io/casa-da-platina/midias/farol-de-inverno/cena-2.webp",
+        "descricao": "A cabine do barco."
+      },
+      {
+        "imagem": "https://kawan-bastos.github.io/casa-da-platina/midias/farol-de-inverno/cena-3.webp",
+        "descricao": "O enigma da lente."
+      },
+      {
+        "imagem": "https://kawan-bastos.github.io/casa-da-platina/midias/farol-de-inverno/cena-4.webp",
+        "descricao": "A escada da torre."
+      }
+    ],
+    "justificativaDasCapturas": "As quatro cenas cobrem os locais acessíveis antes da revelação final.",
+    "fontes": [
+      {
+        "titulo": "Manual da edição Steam",
+        "endereco": "https://example.org/manual",
+        "provedor": "Estúdio Boreal",
+        "grupo": "jogo"
+      }
+    ],
+    "creditosDeMidia": [
+      "Capturas da campanha por Ana Lima."
+    ],
+    "validacao": {
+      "fontes": "Conferência do manual da edição Steam.",
+      "jogo": "Rota do cais conferida na versão 1.2."
+    },
+    "atualizacoes": [
+      {
+        "titulo": "Correções do diário",
+        "endereco": "https://example.org/atualizacao",
+        "data": "2026-05-10",
+        "resumo": "A versão 1.2 corrige a contagem de bilhetes."
+      }
+    ]
+  }
+}

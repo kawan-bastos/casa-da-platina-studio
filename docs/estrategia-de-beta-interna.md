@@ -2,6 +2,8 @@
 
 ## Decisão de lançamento
 
+Para concluir a apresentação de Sekiro, use o [contexto editorial](contexto-editorial.md) e a [produção de informações com IA](producao-de-informacoes-com-ia.md). Revise o [lote de informações](importacao-de-informacoes.md), confira as imagens e o plano e visualize o rascunho na Casa da Platina. A prioridade desta beta é a autoria de guias reais.
+
 Para a autoria de mapas, exporte o [contexto editorial](contexto-editorial.md), siga as [instruções de pesquisa](producao-de-mapas-com-ia.md) e revise o [intercâmbio de marcadores](importacao-de-marcadores.md) por região. Guarde os relatórios de pesquisa e confirme cada proposta visual. A fila acompanha o projeto 1. Para retomar uma sessão, abra o projeto salvo ou a recuperação. A contribuição exige resolver ou excluir explicitamente cada pendência.
 
 Para produzir os checklists de Sekiro, exporte o [contexto editorial](contexto-editorial.md) atualizado e siga as [instruções de produção com IA](producao-de-checklists-com-ia.md). Revise o [lote de checklists](importacao-de-checklists.md) por edição. Guarde o relatório de pesquisa com os JSONs e retome os vínculos pendentes quando o roteiro e os marcadores estiverem disponíveis.

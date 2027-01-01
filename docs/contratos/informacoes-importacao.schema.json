@@ -1,0 +1,451 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Casa da Platina Studio · Informações 1",
+  "type": "object",
+  "additionalProperties": false,
+  "minProperties": 1,
+  "properties": {
+    "formato": {
+      "const": "informacoes"
+    },
+    "versao": {
+      "const": 1
+    },
+    "jogo": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "titulo": {
+          "$ref": "#/$defs/texto"
+        },
+        "edicoes": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "plataforma": {
+                "enum": [
+                  "steam",
+                  "playstation",
+                  "xbox"
+                ]
+              },
+              "rotulo": {
+                "$ref": "#/$defs/texto"
+              }
+            },
+            "required": [
+              "id",
+              "plataforma",
+              "rotulo"
+            ]
+          }
+        },
+        "expansoes": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "titulo": {
+                "$ref": "#/$defs/texto"
+              }
+            },
+            "required": [
+              "id",
+              "titulo"
+            ]
+          }
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "catalogo": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "titulo": {
+          "$ref": "#/$defs/texto"
+        },
+        "semPerdiveis": {
+          "type": "boolean"
+        },
+        "estimativas": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "dificuldade": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "minimo": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 10
+                },
+                "maximo": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 10,
+                  "description": "Igual ou superior ao mínimo."
+                }
+              },
+              "required": [
+                "minimo"
+              ]
+            },
+            "tempo": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "minimo": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000
+                },
+                "maximo": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000,
+                  "description": "Igual ou superior ao mínimo."
+                }
+              },
+              "required": [
+                "minimo"
+              ]
+            }
+          }
+        },
+        "ficha": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "resumo": {
+              "$ref": "#/$defs/texto"
+            },
+            "colecao": {
+              "enum": [
+                "remakes",
+                "novos",
+                "atualizados",
+                "descobrir"
+              ]
+            },
+            "destaque": {
+              "const": true
+            },
+            "plataformasDeBusca": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/texto"
+              }
+            },
+            "fonteDaDificuldade": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "nome": {
+                  "$ref": "#/$defs/texto"
+                },
+                "url": {
+                  "$ref": "#/$defs/endereco"
+                }
+              },
+              "required": [
+                "nome",
+                "url"
+              ]
+            },
+            "imagem": {
+              "$ref": "#/$defs/imagem"
+            },
+            "arte": {
+              "$ref": "#/$defs/imagem"
+            }
+          }
+        }
+      }
+    },
+    "ficha": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "descricao": {
+          "$ref": "#/$defs/texto"
+        },
+        "sobrePlatina": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/texto"
+          }
+        },
+        "informacoes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "titulo": {
+                "$ref": "#/$defs/texto"
+              },
+              "texto": {
+                "$ref": "#/$defs/texto"
+              }
+            },
+            "required": [
+              "titulo",
+              "texto"
+            ]
+          }
+        },
+        "preparacao": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "aviso": {
+              "$ref": "#/$defs/texto"
+            },
+            "blocos": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "titulo": {
+                    "$ref": "#/$defs/texto"
+                  },
+                  "paragrafos": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/texto"
+                    }
+                  },
+                  "grupo": {
+                    "const": "acompanhamento"
+                  }
+                },
+                "required": [
+                  "titulo",
+                  "paragrafos"
+                ]
+              }
+            },
+            "plano": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                  "titulo": {
+                    "$ref": "#/$defs/texto"
+                  },
+                  "paragrafos": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/texto"
+                    }
+                  }
+                },
+                "required": [
+                  "titulo",
+                  "paragrafos"
+                ]
+              }
+            }
+          }
+        },
+        "capa": {
+          "$ref": "#/$defs/imagem"
+        },
+        "arte": {
+          "$ref": "#/$defs/imagem"
+        },
+        "capturas": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "imagem": {
+                "$ref": "#/$defs/imagem"
+              },
+              "descricao": {
+                "$ref": "#/$defs/texto"
+              }
+            },
+            "required": [
+              "imagem",
+              "descricao"
+            ]
+          }
+        },
+        "justificativaDasCapturas": {
+          "$ref": "#/$defs/texto"
+        },
+        "fontes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "titulo": {
+                "$ref": "#/$defs/texto"
+              },
+              "endereco": {
+                "$ref": "#/$defs/endereco"
+              },
+              "provedor": {
+                "$ref": "#/$defs/texto"
+              },
+              "grupo": {
+                "enum": [
+                  "jogo",
+                  "conquistas",
+                  "roteiro"
+                ]
+              }
+            },
+            "required": [
+              "titulo",
+              "endereco"
+            ]
+          }
+        },
+        "creditosDeMidia": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/texto"
+          }
+        },
+        "validacao": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "fontes": {
+              "$ref": "#/$defs/texto"
+            },
+            "jogo": {
+              "$ref": "#/$defs/texto"
+            }
+          }
+        },
+        "atualizacoes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "titulo": {
+                "$ref": "#/$defs/texto"
+              },
+              "endereco": {
+                "$ref": "#/$defs/endereco"
+              },
+              "data": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "resumo": {
+                "$ref": "#/$defs/texto"
+              }
+            },
+            "required": [
+              "titulo",
+              "endereco",
+              "data"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "formato",
+    "versao",
+    "jogo"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "catalogo"
+      ]
+    },
+    {
+      "required": [
+        "ficha"
+      ]
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 100
+    },
+    "texto": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "endereco": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://(?![0-9.]+(?:[/?#]|$))[^\\s:/@?#]+\\.[^\\s:/@?#]+(?:[/?#].*)?$"
+    },
+    "imagem": {
+      "type": "string",
+      "anyOf": [
+        {
+          "pattern": "^studio:[0-9a-f]{32}$"
+        },
+        {
+          "format": "uri",
+          "pattern": "^https://(?:kawan-bastos\\.github\\.io/casa-da-platina/midias/|shared\\.fastly\\.steamstatic\\.com/(?:store_item_assets/steam/apps|community_assets/images/apps)/[0-9]+/|m\\.exophase\\.com/(?:steam|psn)/awards/)[^?#]*\\.(?:avif|webp|jpe?g|png)(?:[?#].*)?$"
+        }
+      ]
+    }
+  }
+}

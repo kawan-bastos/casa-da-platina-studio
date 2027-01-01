@@ -4,6 +4,10 @@ Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa 
 
 ## Versão 0.15.0-beta.1 · Beta interna
 
+Em **Informações gerais**, use **Importar informações** para revisar o catálogo, a ficha, a preparação, as imagens, a galeria, as fontes e os créditos. Abra um JSON ou cole o conteúdo. Selecione os campos e confirme o conjunto em uma ação de histórico. **Exportar informações** salva ou copia a seleção. Em **Antes de começar**, use **Importar preparação**.
+
+Consulte o [manual](docs/importacao-de-informacoes.md), o [schema](docs/contratos/informacoes-importacao.schema.json), os exemplos [completo](docs/exemplos/informacoes-importacao.json) e [parcial](docs/exemplos/informacoes-importacao-parcial.json) e as [instruções para Casa da Platina — Informações Gerais](docs/producao-de-informacoes-com-ia.md).
+
 Em **Mapas**, use **Importar marcadores** para revisar um JSON por arquivo ou colagem. Confira as imagens, as associações e os vínculos. **Marcadores pendentes** reúne objetivos sem coordenadas, propostas e referências a resolver. Selecione um objetivo, clique na imagem e confirme. **Exportar marcadores** salva ou copia a seleção editorial por região, camada e estado.
 
 Consulte o [manual de intercâmbio](docs/importacao-de-marcadores.md), o [schema](docs/contratos/marcadores-importacao.schema.json), os [exemplos](docs/exemplos/marcadores-importacao.json), o [posicionamento assistido](docs/posicionamento-assistido.md) e as [instruções para Casa da Platina — Mapas](docs/producao-de-mapas-com-ia.md).

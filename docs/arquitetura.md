@@ -4,6 +4,10 @@ O Studio é um aplicativo desktop independente. React, TypeScript e CSS compõem
 
 ## Diretórios
 
+O [intercâmbio de informações](importacao-de-informacoes.md) usa uma tabela de destinos em `intercambio-informacoes.ts`. A leitura confere o envelope e os grupos. `lote-informacoes.ts` resolve referências e prepara propostas sobre o rascunho atual. A confirmação reaplica a seleção com as operações dos editores e a sessão verifica a identidade do projeto antes da troca. O histórico, o salvamento e a recuperação usam o projeto 1. A revisão é transitória.
+
+`exportar-informacoes.ts` projeta os campos selecionados e reaproveita a leitura do intercâmbio. Listas sem identidade admitem inserção ou atualização explícita. A chave de captura e o endereço de fonte permitem detectar duplicatas. A projeção mantém referências locais opacas. A contribuição usa a projeção de mídias e a validação oficial.
+
 O [intercâmbio de marcadores](importacao-de-marcadores.md) usa `intercambio-marcadores.ts` para leitura estrita, `lote-marcadores.ts` para indexação, revisão e aplicação e `exportar-marcadores.ts` para a seleção editorial. O editor compartilha a câmera e os seletores de vínculos. A revisão pagina os registros e a imagem usa a amostra existente. O SHA-256 local é calculado sob demanda e mantido em memória por objeto de mídia.
 
 A extensão opcional `cartografia` na raiz do projeto 1 contém `pendentes` e `pesquisas`. Cada pendência preserva o registro de intercâmbio e o sinalizador privado `fora`. A pesquisa confirmada usa o identificador do ponto. A ausência da extensão representa uma fila vazia. A abertura valida o formato e a unicidade dos IDs da fila. A sessão recebe uma única cópia após a confirmação e invalida as declarações editoriais. A serialização integral inclui a extensão nos arquivos, na recuperação e no histórico.

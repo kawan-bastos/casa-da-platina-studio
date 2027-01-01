@@ -20,6 +20,7 @@
 | **0.13.0-beta.1** | [Intercâmbio de roteiros](importacao-de-roteiros.md), revisão de vínculos, seleção múltipla e [contexto editorial](contexto-editorial.md). |
 | **0.14.0-beta.1** | [Intercâmbio de checklists](importacao-de-checklists.md), gestão de colecionáveis em massa e [produção com IA](producao-de-checklists-com-ia.md) para a autoria de Sekiro. |
 | **0.15.0-beta.1** | [Intercâmbio de marcadores](importacao-de-marcadores.md), [posicionamento assistido](posicionamento-assistido.md) e contexto editorial de mapas. |
+| **0.16.0-beta.1** | [Intercâmbio de informações](importacao-de-informacoes.md), preparação, galeria, fontes e créditos com revisão conjunta. |
 
 ## Limites da 0.7.0
 
@@ -38,6 +39,8 @@ A [prévia interativa](previa.md) consulta os dados do projeto, incluindo imagen
 O [editor de mapas](mapas.md) cobre imagens raster e consulta de regiões em blocos. A cartografia importada tem proteção de imagem e dimensões. O formato interno continua em 1. A RC1 verificou os limites de renderização e a navegação em mapas extensos.
 
 ## Beta interna
+
+Após a 0.16.0-beta.1, a prioridade é produzir guias reais com o Studio, começando por Sekiro. O mantenedor avaliará as próximas funcionalidades conforme os problemas e necessidades da autoria. O intercâmbio integrado de um guia completo fica para avaliação posterior.
 
 A produção cartográfica usa imagens independentes por região. A avaliação da beta prioriza a precisão das bases raster, a revisão das propostas e a preservação do progresso por ID. A calibração entre mapas e a edição do terreno em blocos ficam para avaliação futura.
 
