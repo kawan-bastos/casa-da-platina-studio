@@ -2,7 +2,7 @@
 
 Ferramenta desktop para criar, revisar e exportar guias de platina para a [Casa da Platina](https://github.com/kawan-bastos/casa-da-platina). O Studio é independente, gratuito, offline e licenciado sob a [GNU GPLv3](LICENSE).
 
-## Versão 0.15.0-beta.1 · Beta interna
+## Versão 0.16.0-beta.1 · Beta interna
 
 Em **Informações gerais**, use **Importar informações** para revisar o catálogo, a ficha, a preparação, as imagens, a galeria, as fontes e os créditos. Abra um JSON ou cole o conteúdo. Selecione os campos e confirme o conjunto em uma ação de histórico. **Exportar informações** salva ou copia a seleção. Em **Antes de começar**, use **Importar preparação**.
 
